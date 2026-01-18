@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Domain\Enums\UserStatus;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -16,6 +18,8 @@ class UserFactory extends Factory
      */
     protected static ?string $password;
 
+    protected $model = User::class;
+
     /**
      * Define the model's default state.
      *
@@ -24,10 +28,17 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'phone' => fake()->phoneNumber(),
+            'address' => fake()->address(),
+            'siglas' => strtoupper(fake()->unique()->lexify('???')),
+            'color' => fake()->hexColor(),
+            'status' => fake()->randomElement(['active', 'inactive', 'change_password']),
             'password' => static::$password ??= Hash::make('password'),
+            'observations' => fake()->optional()->sentence(),
+            'email_verified_at' => now(),
             'remember_token' => Str::random(10),
         ];
     }
@@ -39,6 +50,27 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => UserStatus::ACTIVE->value,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => UserStatus::INACTIVE->value,
+        ]);
+    }
+
+    public function needsPasswordChange(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => UserStatus::CHANGE_PASSWORD->value,
         ]);
     }
 }

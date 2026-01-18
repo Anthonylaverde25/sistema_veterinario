@@ -14,11 +14,19 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('last_name')->nullable();
             $table->string('email')->unique();
+            $table->string('phone')->nullable();
+            $table->string('address')->nullable();
+            $table->string('siglas', 3)->default('AAA');
+            $table->string('color', 7)->default('#000000');
+            $table->enum('status', ['active', 'inactive', 'change_password'])->default('change_password');
             $table->timestamp('email_verified_at')->nullable();
+            $table->longText('observations')->nullable();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Domain\Entities\Users;
+
+use App\Domain\Enums\UserStatus;
+use InvalidArgumentException;
+
+class User
+{
+    public function __construct(
+        private readonly ?int $id,
+        private readonly string $name,
+        private readonly ?string $lastName,
+        private readonly string $email,
+        private readonly ?string $phone,
+        private readonly ?string $address,
+        private readonly string $siglas,
+        private readonly string $color,
+        private readonly UserStatus $status,
+        private readonly ?string $password,
+        private readonly ?string $observations = null,
+        private readonly ?string $emailVerifiedAt = null,
+    ) {
+        $this->validate();
+    }
+
+    private function validate(): void
+    {
+        $this->validateEmail($this->email);
+        $this->validateName($this->name);
+        $this->validateSiglas($this->siglas);
+        $this->validateColor($this->color);
+    }
+
+    private function validateEmail(string $email): void
+    {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException("Invalid email format: {$email}");
+        }
+    }
+
+    private function validateName(string $name): void
+    {
+        if (empty(trim($name))) {
+            throw new InvalidArgumentException("Name cannot be empty");
+        }
+
+        if (strlen($name) > 255) {
+            throw new InvalidArgumentException("Name cannot exceed 255 characters");
+        }
+    }
+
+    private function validateSiglas(string $siglas): void
+    {
+        if (strlen($siglas) !== 3) {
+            throw new InvalidArgumentException("Siglas must be exactly 3 characters");
+        }
+
+        if (!ctype_upper($siglas)) {
+            throw new InvalidArgumentException("Siglas must be uppercase");
+        }
+    }
+
+    private function validateColor(string $color): void
+    {
+        if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
+            throw new InvalidArgumentException("Color must be a valid hex color code");
+        }
+    }
+
+    // Business Logic Methods
+    public function activate(): User
+    {
+        return new self(
+            $this->id,
+            $this->name,
+            $this->lastName,
+            $this->email,
+            $this->phone,
+            $this->address,
+            $this->siglas,
+            $this->color,
+            UserStatus::ACTIVE,
+            $this->password,
+            $this->observations,
+            $this->emailVerifiedAt,
+        );
+    }
+
+    public function deactivate(): User
+    {
+        return new self(
+            $this->id,
+            $this->name,
+            $this->lastName,
+            $this->email,
+            $this->phone,
+            $this->address,
+            $this->siglas,
+            $this->color,
+            UserStatus::INACTIVE,
+            $this->password,
+            $this->observations,
+            $this->emailVerifiedAt,
+        );
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::ACTIVE;
+    }
+
+    public function needsPasswordChange(): bool
+    {
+        return $this->status === UserStatus::CHANGE_PASSWORD;
+    }
+
+    public function getFullName(): string
+    {
+        return trim("{$this->name} {$this->lastName}");
+    }
+
+    // Getters
+    public function getId(): ?int { return $this->id; }
+    public function getName(): string { return $this->name; }
+    public function getLastName(): ?string { return $this->lastName; }
+    public function getEmail(): string { return $this->email; }
+    public function getPhone(): ?string { return $this->phone; }
+    public function getAddress(): ?string { return $this->address; }
+    public function getSiglas(): string { return $this->siglas; }
+    public function getColor(): string { return $this->color; }
+    public function getStatus(): UserStatus { return $this->status; }
+    public function getPassword(): ?string { return $this->password; }
+    public function getObservations(): ?string { return $this->observations; }
+    public function getEmailVerifiedAt(): ?string { return $this->emailVerifiedAt; }
+}
