@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->statefulApi();
+        // For stateless API using Bearer tokens, we don't need statefulApi()
+        // statefulApi() is only needed for cookie-based SPA authentication
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
