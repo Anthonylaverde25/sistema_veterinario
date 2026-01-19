@@ -7,24 +7,25 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class UserCollection extends ResourceCollection
 {
+    public static $wrap = 'users';
+
     public function toArray(Request $request): array
     {
+        return parent::toArray($request);
+    }
+
+    public function with(Request $request): array
+    {
         return [
-            'data' => UserResource::collection($this->collection),
             'meta' => [
-                'total' => $this->resource->total() ?? $this->collection->count(),
-                'per_page' => $this->resource->perPage() ?? 15,
-                'current_page' => $this->resource->currentPage() ?? 1,
-                'last_page' => $this->resource->lastPage() ?? 1,
-                'from' => $this->resource->firstItem() ?? 1,
-                'to' => $this->resource->lastItem() ?? $this->collection->count(),
-            ],
-            'links' => [
-                'first' => $this->resource->url(1) ?? null,
-                'last' => $this->resource->url($this->resource->lastPage() ?? 1) ?? null,
-                'prev' => $this->resource->previousPageUrl(),
-                'next' => $this->resource->nextPageUrl(),
+                'total' => $this->total(),
+                'per_page' => $this->perPage(),
+                'current_page' => $this->currentPage(),
+                'last_page' => $this->lastPage(),
+                'from' => $this->firstItem(),
+                'to' => $this->lastItem(),
             ],
         ];
     }
 }
+
