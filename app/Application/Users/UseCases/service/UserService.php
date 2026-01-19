@@ -20,27 +20,27 @@ final class UserService
   ){}
 
 
-  public function listUsers(int $perPage = 15)
+  public function index(int $perPage = 15)
   {
     return $this->listUsersUseCase->execute($perPage);
   }
 
-  public function createUser(array $data)
+  public function create(array $data)
   {
     return $this->createUserUseCase->execute($data);
   }
 
-  public function getUser(int $id)
+  public function show(int $id)
   {
     return $this->getUserUseCase->execute($id);
   }
 
-  public function updateUser(int $id, array $data)
+  public function update(int $id, array $data)
   {
     return $this->updateUserUseCase->execute($id, $data);
   }
 
-  public function deleteUser(int $id)
+  public function delete(int $id)
   {
     return $this->deleteUserUseCase->execute($id);
   }
