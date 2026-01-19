@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Auth;
 
 use App\Domain\Entities\Users\User;
+use App\Http\Resources\Roles\RoleResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,9 @@ class AuthResource extends JsonResource
     {
         parent::__construct($resource);
     }
+
+    public static $wrap = 'auth';
+
 
     public function toArray(Request $request): array
     {
@@ -33,6 +37,7 @@ class AuthResource extends JsonResource
                 'address' => $user->getAddress(),
                 'siglas' => $user->getSiglas(),
                 'color' => $user->getColor(),
+                'role' => $user->getRole() ? new RoleResource($user->getRole()) : null,
                 'status' => [
                     'value' => $user->getStatus()->value,
                     'label' => $user->getStatus()->label(),
@@ -42,6 +47,14 @@ class AuthResource extends JsonResource
             ],
             'token' => $token,
             'token_type' => 'Bearer',
+        ];
+
+
+    }
+    public function with(Request $request): array
+    {
+        return [
+            'message' => 'Bienvenido de vuelta'
         ];
     }
 }

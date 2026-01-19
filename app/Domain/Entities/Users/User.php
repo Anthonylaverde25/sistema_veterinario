@@ -2,6 +2,7 @@
 
 namespace App\Domain\Entities\Users;
 
+use App\Domain\Entities\Roles\Role;
 use App\Domain\Enums\UserStatus;
 use InvalidArgumentException;
 
@@ -20,6 +21,8 @@ class User
         private readonly ?string $password,
         private readonly ?string $observations = null,
         private readonly ?string $emailVerifiedAt = null,
+        private readonly ?Role $role = null,
+
     ) {
         $this->validate();
     }
@@ -121,16 +124,56 @@ class User
     }
 
     // Getters
-    public function getId(): ?int { return $this->id; }
-    public function getName(): string { return $this->name; }
-    public function getLastName(): ?string { return $this->lastName; }
-    public function getEmail(): string { return $this->email; }
-    public function getPhone(): ?string { return $this->phone; }
-    public function getAddress(): ?string { return $this->address; }
-    public function getSiglas(): string { return $this->siglas; }
-    public function getColor(): string { return $this->color; }
-    public function getStatus(): UserStatus { return $this->status; }
-    public function getPassword(): ?string { return $this->password; }
-    public function getObservations(): ?string { return $this->observations; }
-    public function getEmailVerifiedAt(): ?string { return $this->emailVerifiedAt; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+    public function getName(): string
+    {
+        return $this->name;
+    }
+    public function getLastName(): ?string
+    {
+        return $this->lastName;
+    }
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+    public function getSiglas(): string
+    {
+        return $this->siglas;
+    }
+    public function getColor(): string
+    {
+        return $this->color;
+    }
+    public function getStatus(): UserStatus
+    {
+        return $this->status;
+    }
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+    public function getObservations(): ?string
+    {
+        return $this->observations;
+    }
+    public function getEmailVerifiedAt(): ?string
+    {
+        return $this->emailVerifiedAt;
+    }
+    public function getRole(): ?Role
+    {
+        return $this->role;
+    }
 }

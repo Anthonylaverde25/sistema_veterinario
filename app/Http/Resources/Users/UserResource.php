@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Users;
 
 use App\Domain\Entities\Users\User;
+use App\Http\Resources\Roles\RoleResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,6 +37,7 @@ class UserResource extends JsonResource
             'needs_password_change' => $user->needsPasswordChange(),
             'observations' => $user->getObservations(),
             'email_verified_at' => $user->getEmailVerifiedAt(),
+            'role' => $user->getRole() ? new RoleResource($user->getRole()) : null,
         ];
     }
 }

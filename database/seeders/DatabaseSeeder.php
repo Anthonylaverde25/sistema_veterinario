@@ -12,7 +12,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            UserSeeder::class,
+            RoleSeeder::class,  // Primero crear roles
+            UserSeeder::class,  // Luego crear usuarios con roles asignados
         ]);
     }
 }
