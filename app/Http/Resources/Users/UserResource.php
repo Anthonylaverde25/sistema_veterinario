@@ -14,6 +14,8 @@ class UserResource extends JsonResource
         parent::__construct($resource);
     }
 
+    public static $wrap = 'user';
+
     public function toArray(Request $request): array
     {
         /** @var User $user */
