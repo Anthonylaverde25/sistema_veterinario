@@ -37,7 +37,7 @@ class UserResource extends JsonResource
             'needs_password_change' => $user->needsPasswordChange(),
             'observations' => $user->getObservations(),
             'email_verified_at' => $user->getEmailVerifiedAt(),
-            'role' => $user->getRole() ? new RoleResource($user->getRole()) : null,
+            'role_id' => $user->getRoleId(),
         ];
     }
 }

@@ -2,11 +2,10 @@
 
 namespace App\Application\Users\UseCases\CRUD;
 
-use App\Domain\Entities\Users\User;
-use App\Domain\Enums\UserStatus;
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
+use App\Domain\Entities\Users\DTOs\CreateUserData;
 use App\Infrastructure\Events\Users\UserCreated;
-use Illuminate\Support\Facades\Hash;
+use App\Domain\Entities\Users\User;
 
 class CreateUserUseCase
 {
@@ -16,9 +15,9 @@ class CreateUserUseCase
 
     public function execute(array $data): User
     {
-        $user = $this->toEntity($data);
+        $user = $this->toEntity( CreateUserData::fromArray($data) );
 
-        $savedUser = $this->repository->save($user);
+        $savedUser = $this->repository->store($user);
 
         // Dispatch event
         event(new UserCreated($savedUser));
@@ -26,20 +25,8 @@ class CreateUserUseCase
         return $savedUser;
     }
 
-    public function toEntity(array $data): User
+    private function toEntity(CreateUserData $userData): User
     {
-        return new User(
-            id: null,
-            name: $data['name'],
-            lastName: $data['last_name'] ?? null,
-            email: $data['email'],
-            phone: $data['phone'] ?? null,
-            address: $data['address'] ?? null,
-            siglas: $data['siglas'] ?? 'AAA',
-            color: $data['color'] ?? '#000000',
-            status: UserStatus::CHANGE_PASSWORD,
-            password: Hash::make($data['password']),
-            observations: $data['observations'] ?? null,
-        );
+        return new User(...$userData->toArray());
     }
 }

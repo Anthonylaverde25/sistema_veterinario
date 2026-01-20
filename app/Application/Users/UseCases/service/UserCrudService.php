@@ -1,5 +1,5 @@
 <?php
-declare(strict_types=1);
+
 namespace App\Application\Users\UseCases\service;
 
 use App\Application\Users\UseCases\CRUD\CreateUserUseCase;
@@ -8,7 +8,7 @@ use App\Application\Users\UseCases\CRUD\GetUserUseCase;
 use App\Application\Users\UseCases\CRUD\ListUsersUseCase;
 use App\Application\Users\UseCases\CRUD\UpdateUserUseCase;
 
-final class UserService
+final class UserCrudService
 {
   public function __construct(
     private readonly CreateUserUseCase $createUserUseCase,
@@ -25,7 +25,7 @@ final class UserService
     return $this->listUsersUseCase->execute($perPage);
   }
 
-  public function create(array $data)
+  public function store(array $data)
   {
     return $this->createUserUseCase->execute($data);
   }

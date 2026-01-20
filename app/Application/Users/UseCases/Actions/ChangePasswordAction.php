@@ -16,8 +16,20 @@ class ChangePasswordAction
 
     public function execute(int $userId, string $newPassword): User
     {
-        $user = $this->repository->findByIdOrFail($userId);
-        $updatedUser = new User(
+        $user = $this->repository->show($userId);
+
+        $updatedUser = $this->updateUser($user, $newPassword);
+
+        $savedUser = $this->repository->update($updatedUser);
+
+        event(new UserUpdated($savedUser, $user));
+
+        return $savedUser;
+    }
+
+    private function updateUser(User $user, string $newPassword): User
+    {
+        return new User(
             id: $user->getId(),
             name: $user->getName(),
             lastName: $user->getLastName(),
@@ -26,16 +38,11 @@ class ChangePasswordAction
             address: $user->getAddress(),
             siglas: $user->getSiglas(),
             color: $user->getColor(),
-            status: UserStatus::ACTIVE, // Change status to active after password change
+            status: UserStatus::ACTIVE,
             password: Hash::make($newPassword),
             observations: $user->getObservations(),
             emailVerifiedAt: $user->getEmailVerifiedAt(),
+            roleId: $user->getRoleId(),
         );
-
-        $savedUser = $this->repository->update($updatedUser);
-
-        event(new UserUpdated($savedUser, $user));
-
-        return $savedUser;
     }
 }

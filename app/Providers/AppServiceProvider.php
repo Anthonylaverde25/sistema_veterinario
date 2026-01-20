@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
-use App\Infrastructure\Persistence\Eloquent\Repositories\UserRepository;
+use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentUserRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
         // Repository bindings
         $this->app->bind(
             UserRepositoryInterface::class,
-            UserRepository::class
+            EloquentUserRepository::class
         );
     }
 

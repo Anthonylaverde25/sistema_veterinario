@@ -13,6 +13,6 @@ class GetUserUseCase
 
     public function execute(int $id): User
     {
-        return $this->repository->findByIdOrFail($id);
+        return $this->repository->show($id);
     }
 }

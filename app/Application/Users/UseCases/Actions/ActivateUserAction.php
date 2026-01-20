@@ -14,8 +14,10 @@ class ActivateUserAction
 
     public function execute(int $userId): User
     {
-        $user = $this->repository->findByIdOrFail($userId);
+        $user = $this->repository->show($userId);
+
         $activatedUser = $user->activate();
+        
         $updatedUser = $this->repository->update($activatedUser);
 
         event(new UserUpdated($updatedUser, $user));

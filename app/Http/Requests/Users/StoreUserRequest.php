@@ -15,6 +15,7 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'role_id' => ['required', 'exists:roles,id'],
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -30,6 +31,8 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'role_id.required' => 'The role is required.',
+            'role_id.exists' => 'The role does not exist.',
             'email.unique' => 'This email is already registered.',
             'siglas.regex' => 'Siglas must be exactly 3 uppercase letters.',
             'color.regex' => 'Color must be a valid hex color code.',

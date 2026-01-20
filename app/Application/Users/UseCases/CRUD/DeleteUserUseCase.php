@@ -13,8 +13,8 @@ class DeleteUserUseCase
 
     public function execute(int $id): void
     {
-        $this->repository->findByIdOrFail($id);
-        $this->repository->delete($id);
+        $this->repository->show($id);
+        $this->repository->destroy($id);
 
         event(new UserDeleted($id));
     }

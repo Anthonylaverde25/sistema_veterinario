@@ -2,7 +2,7 @@
 
 namespace App\Domain\Entities\Users;
 
-use App\Domain\Entities\Roles\Role;
+use App\Models\User as UserModel;
 use App\Domain\Enums\UserStatus;
 use InvalidArgumentException;
 
@@ -19,20 +19,27 @@ class User
         private readonly string $color,
         private readonly UserStatus $status,
         private readonly ?string $password,
+        private readonly int | string $roleId,
         private readonly ?string $observations = null,
         private readonly ?string $emailVerifiedAt = null,
-        private readonly ?Role $role = null,
-
     ) {
         $this->validate();
     }
 
     private function validate(): void
     {
+        $this->validateRoleId($this->roleId);
         $this->validateEmail($this->email);
         $this->validateName($this->name);
         $this->validateSiglas($this->siglas);
         $this->validateColor($this->color);
+    }
+
+    private function validateRoleId(int | string $roleId): void
+    {
+        if (!is_int($roleId) && !is_string($roleId)) {
+            throw new InvalidArgumentException("Role ID must be an integer or a string");
+        }
     }
 
     private function validateEmail(string $email): void
@@ -85,9 +92,23 @@ class User
             $this->color,
             UserStatus::ACTIVE,
             $this->password,
+            $this->roleId,
             $this->observations,
             $this->emailVerifiedAt,
         );
+    }
+
+    public function toModel(): UserModel
+    {
+        $attributes = $this->toArray();
+
+        if ($this->id) {
+            $model = UserModel::find($this->id);
+            $model?->fill($attributes);
+            return $model ?? new UserModel($attributes);
+        }
+
+        return new UserModel($attributes);
     }
 
     public function deactivate(): User
@@ -103,6 +124,7 @@ class User
             $this->color,
             UserStatus::INACTIVE,
             $this->password,
+            $this->roleId,
             $this->observations,
             $this->emailVerifiedAt,
         );
@@ -172,8 +194,27 @@ class User
     {
         return $this->emailVerifiedAt;
     }
-    public function getRole(): ?Role
+    public function getRoleId(): int | string
     {
-        return $this->role;
+        return $this->roleId;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'last_name' => $this->lastName,
+            'email' => $this->email,
+            'phone' => $this->phone,
+            'address' => $this->address,
+            'siglas' => $this->siglas,
+            'color' => $this->color,
+            'status' => $this->status->value,
+            'password' => $this->password,
+            'observations' => $this->observations,
+            'email_verified_at' => $this->emailVerifiedAt,
+            'role_id' => $this->roleId,
+        ];
     }
 }

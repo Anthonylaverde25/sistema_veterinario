@@ -14,8 +14,19 @@ class VerifyEmailAction
 
     public function execute(int $userId): User
     {
-        $user = $this->repository->findByIdOrFail($userId);
-        $verifiedUser = new User(
+        $user = $this->repository->show($userId);
+        $verifiedUser = $this->updateUser($user);
+
+        $savedUser = $this->repository->update($verifiedUser);
+
+        event(new UserUpdated($savedUser, $user));
+
+        return $savedUser;
+    }
+
+    private function updateUser(User $user): User
+    {
+        return new User(
             id: $user->getId(),
             name: $user->getName(),
             lastName: $user->getLastName(),
@@ -28,12 +39,7 @@ class VerifyEmailAction
             password: $user->getPassword(),
             observations: $user->getObservations(),
             emailVerifiedAt: now()->toDateTimeString(),
+            roleId: $user->getRoleId(),
         );
-
-        $savedUser = $this->repository->update($verifiedUser);
-
-        event(new UserUpdated($savedUser, $user));
-
-        return $savedUser;
     }
 }

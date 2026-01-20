@@ -2,12 +2,12 @@
 declare(strict_types=1);
 namespace App\Domain\Entities\Roles;
 
-use App\Domain\Entities\Roles\DTOs\CreateRoleData;
+use App\Domain\Entities\Roles\DTOs\{CreateRoleData, UpdateRoleData};
 
 final class Role
 {
     private function __construct(
-        private int $id,
+        private int | null $id,
         private string $name,
         private string $code,
         private string $description,
@@ -27,7 +27,26 @@ final class Role
     public static function create(CreateRoleData $data): self
     {
         return new self(
-            id: 0,
+            id: null,
+            name: $data->name,
+            code: $data->code,
+            description: $data->description,
+            active: $data->active,
+        );
+    }
+
+    /**
+     * Summary of update
+     * @param UpdateRoleData $data
+     * @return Role
+     * El propio objeto se encarga de validar los datos al momento de actualizarlos, momento previo a la persistencia de los datos
+     * de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
+     */
+
+    public static function update(UpdateRoleData $data): self
+    {
+        return new self(
+            id: $data->id,
             name: $data->name,
             code: $data->code,
             description: $data->description,

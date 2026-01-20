@@ -14,8 +14,10 @@ class DeactivateUserAction
 
     public function execute(int $userId): User
     {
-        $user = $this->repository->findByIdOrFail($userId);
+        $user = $this->repository->show($userId);
+
         $deactivatedUser = $user->deactivate();
+        
         $updatedUser = $this->repository->update($deactivatedUser);
 
         event(new UserUpdated($updatedUser, $user));

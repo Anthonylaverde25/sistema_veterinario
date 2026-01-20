@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+
+use App\Models\User as UserModel;
+use App\Domain\Entities\Users\User;
+use App\Domain\Interfaces\Users\UserRepositoryInterface;
+
+class EloquentUserRepository implements UserRepositoryInterface
+{
+    public function show(int $id): User
+    {
+        $model = UserModel::with('role')->findOrFail($id);
+
+        return $model->toEntity();
+    }
+
+    public function index(): array
+    {
+        return UserModel::with('role')
+            ->get()
+            ->map(fn($model) => $model->toEntity())
+            ->toArray();
+    }
+
+    public function paginate(int $perPage = 15): array
+    {
+        $paginator = UserModel::with('role')->paginate($perPage);
+
+        return [
+            'data' => $paginator->items(),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
+        ];
+    }
+
+    public function store(User $user): User
+    {
+        $model = $user->toModel();
+        $model->save();
+
+        return $model->toEntity();
+    }
+
+    public function update(User $user): User
+    {
+        $model = UserModel::findOrFail($user->getId());
+        $model->fill($user->toArray());
+        $model->save();
+
+        return $model->toEntity();
+    }
+
+    public function destroy(int $id): bool
+    {
+        return UserModel::destroy($id) > 0;
+    }
+}
+

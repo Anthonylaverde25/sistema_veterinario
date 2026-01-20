@@ -14,14 +14,13 @@ class UpdateUserRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->route('id');
+        $userId = $this->route('user');
 
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
             'email' => [
-                'sometimes',
-                'required',
+                'sometimes', 'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($userId),

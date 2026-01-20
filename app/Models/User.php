@@ -3,12 +3,14 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Domain\Entities\Users\User as EntityUser;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Domain\Enums\UserStatus;
 
 class User extends Authenticatable
 {
@@ -56,6 +58,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function toEntity(): EntityUser
+    {
+        return new EntityUser(
+            id: $this->id,
+            name: $this->name,
+            lastName: $this->last_name,
+            email: $this->email,
+            phone: $this->phone,
+            address: $this->address,
+            siglas: $this->siglas,
+            color: $this->color,
+            status: UserStatus::from($this->status),
+            password: $this->password,
+            observations: $this->observations,
+            emailVerifiedAt: $this->email_verified_at,
+            roleId: $this->role_id,
+        );
     }
 
 

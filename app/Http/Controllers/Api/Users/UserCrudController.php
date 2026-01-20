@@ -2,24 +2,16 @@
 
 namespace App\Http\Controllers\Api\Users;
 
-use App\Application\Users\UseCases\CRUD\CreateUserUseCase;
-use App\Application\Users\UseCases\CRUD\DeleteUserUseCase;
-use App\Application\Users\UseCases\CRUD\GetUserUseCase;
-use App\Application\Users\UseCases\CRUD\ListUsersUseCase;
-use App\Application\Users\UseCases\CRUD\UpdateUserUseCase;
-use App\Application\Users\UseCases\service\UserService;
+use App\Http\Requests\Users\{StoreUserRequest, UpdateUserRequest};
+use App\Http\Resources\Users\{UserCollection, UserResource};
+use App\Application\Users\UseCases\service\UserCrudService;
+use Illuminate\Http\{JsonResponse, Request};
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Users\StoreUserRequest;
-use App\Http\Requests\Users\UpdateUserRequest;
-use App\Http\Resources\Users\UserResource;
-use App\Http\Resources\Users\UserCollection;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class UserCrudController extends Controller
 {
     public function __construct(
-        private readonly UserService $service
+        private readonly UserCrudService $service
     ) {}
 
     public function index(Request $request): UserCollection
@@ -32,7 +24,7 @@ class UserCrudController extends Controller
 
     public function store(StoreUserRequest $request): JsonResponse
     {
-        $user = $this->service->create($request->validated());
+        $user = $this->service->store($request->validated());
         
         return (new UserResource($user))
             ->response()
