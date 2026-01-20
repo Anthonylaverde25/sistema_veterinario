@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
+use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentRoleRepository;
 use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentUserRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             UserRepositoryInterface::class,
             EloquentUserRepository::class
+        );
+
+        $this->app->bind(
+            RoleRepositoryInterface::class,
+            EloquentRoleRepository::class
         );
     }
 

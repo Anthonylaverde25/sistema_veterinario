@@ -76,6 +76,7 @@ class User extends Authenticatable
             observations: $this->observations,
             emailVerifiedAt: $this->email_verified_at,
             roleId: $this->role_id,
+            role: $this->relationLoaded('role') && $this->role ? $this->role->toEntity() : null,
         );
     }
 

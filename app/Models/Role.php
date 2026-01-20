@@ -24,9 +24,8 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
-
-
-
-
-
+    public function toEntity(): \App\Domain\Entities\Roles\Role
+    {
+        return \App\Domain\Entities\Roles\Role::fromPrimitives($this);
+    }
 }

@@ -4,38 +4,41 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories;
 
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Domain\Entities\Roles\Role;
-use App\Models\Role as RoleModel;
+use App\Models\Role as EloquentRole;
 
-class RoleRepository implements RoleRepositoryInterface
+class EloquentRoleRepository implements RoleRepositoryInterface
 {
+
+    public function index(int $perPage = 15): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        return EloquentRole::paginate($perPage)
+            ->through(fn($r) => Role::fromPrimitives($r));
+    }
+
+
     public function show(int $id): ?Role
     {
-        $model = RoleModel::find($id);
+        $model = EloquentRole::find($id);
         return $model ? $this->toEntity($model) : null;
     }
 
     public function findByIdOrFail(int $id): Role
     {
-        $model = RoleModel::findOrFail($id);
+        $model = EloquentRole::findOrFail($id);
         return $this->toEntity($model);
     }
 
     public function findByCode(string $code): ?Role
     {
-        $model = RoleModel::where('code', $code)->first();
+        $model = EloquentRole::where('code', $code)->first();
         return $model ? $this->toEntity($model) : null;
     }
 
-    public function index(int $perPage = 15): array
-    {
-        return RoleModel::paginate($perPage)
-            ->map(fn($model) => $this->toEntity($model))
-            ->toArray();
-    }
+
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = RoleModel::paginate($perPage);
+        $paginator = EloquentRole::paginate($perPage);
 
         return [
             'data' => $paginator->items(),
@@ -62,7 +65,7 @@ class RoleRepository implements RoleRepositoryInterface
             throw new \InvalidArgumentException("Role ID is required for update");
         }
 
-        $model = RoleModel::findOrFail($role->getId());
+        $model = EloquentRole::findOrFail($role->getId());
         $model->fill($this->roleToArray($role));
         $model->save();
 
@@ -71,31 +74,25 @@ class RoleRepository implements RoleRepositoryInterface
 
     public function delete(int $id): bool
     {
-        return RoleModel::destroy($id) > 0;
+        return EloquentRole::destroy($id) > 0;
     }
 
-    public function toModel(Role $role): RoleModel
+    public function toModel(Role $role): EloquentRole
     {
         $attributes = $this->roleToArray($role);
 
         if ($role->getId()) {
-            $model = RoleModel::find($role->getId());
+            $model = EloquentRole::find($role->getId());
             $model?->fill($attributes);
-            return $model ?? new RoleModel($attributes);
+            return $model ?? new EloquentRole($attributes);
         }
 
-        return new RoleModel($attributes);
+        return new EloquentRole($attributes);
     }
 
-    public function toEntity(RoleModel $model): Role
+    public function toEntity(EloquentRole $model): Role
     {
-        return Role::fromPrimitives(
-            id: $model->id,
-            name: $model->name,
-            code: $model->code,
-            description: $model->description,
-            active: (bool) $model->active,
-        );
+        return Role::fromPrimitives($model);
     }
 
     private function roleToArray(Role $role): array

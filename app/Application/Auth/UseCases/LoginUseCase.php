@@ -25,16 +25,16 @@ class LoginUseCase
     public function execute(string $email, string $password): array
     {
         // Find user by email
-        try {
-            $user = $this->userRepository->findByEmailOrFail($email);
-        } catch (\Exception $e) {
+        $user = $this->userRepository->findByEmail($email);
+
+        if (!$user) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
 
         // Get the Eloquent model for token generation
-        $userModel = $this->userRepository->toModel($user);
+        $userModel = $user->toModel();
 
         // Verify password
         if (!Hash::check($password, $userModel->password)) {

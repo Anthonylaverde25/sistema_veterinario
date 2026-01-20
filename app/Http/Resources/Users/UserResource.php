@@ -29,6 +29,7 @@ class UserResource extends JsonResource
             'address' => $user->getAddress(),
             'siglas' => $user->getSiglas(),
             'color' => $user->getColor(),
+            'role' => $user->getRole() ? new RoleResource($user->getRole()) : null,
             'status' => [
                 'value' => $user->getStatus()->value,
                 'label' => $user->getStatus()->label(),

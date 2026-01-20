@@ -2,12 +2,14 @@
 declare(strict_types=1);
 namespace App\Domain\Entities\Roles;
 
+
 use App\Domain\Entities\Roles\DTOs\{CreateRoleData, UpdateRoleData};
+use App\Models\Role as EloquentRole;
 
 final class Role
 {
     private function __construct(
-        private int | null $id,
+        private int|null $id,
         private string $name,
         private string $code,
         private string $description,
@@ -59,21 +61,17 @@ final class Role
      * La idea de este metodo es convertir un array en un objeto de entidad
      * @return Role
      */
-    public static function fromPrimitives(
-        ?int $id,
-        string $name,
-        string $code,
-        string $description,
-        bool $active,
-    ): self {
+    public static function fromPrimitives(EloquentRole $role): self
+    {
         return new self(
-            id: $id,
-            name: $name,
-            code: $code,
-            description: $description,
-            active: $active,
+            id: $role->id,
+            name: $role->name,
+            code: $role->code,
+            description: $role->description,
+            active: (bool) $role->active
         );
     }
+
 
     public function getId(): int
     {

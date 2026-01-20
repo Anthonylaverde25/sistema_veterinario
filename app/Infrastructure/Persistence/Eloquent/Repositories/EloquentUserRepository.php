@@ -59,5 +59,12 @@ class EloquentUserRepository implements UserRepositoryInterface
     {
         return UserModel::destroy($id) > 0;
     }
+
+    public function findByEmail(string $email): ?User
+    {
+        $model = UserModel::with('role')->where('email', $email)->first();
+
+        return $model?->toEntity();
+    }
 }
 

@@ -11,4 +11,5 @@ interface UserRepositoryInterface
     public function store(User $user): User;
     public function update(User $user): User;
     public function destroy(int $id): bool;
+    public function findByEmail(string $email): ?User;
 }

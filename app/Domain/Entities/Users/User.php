@@ -2,6 +2,7 @@
 
 namespace App\Domain\Entities\Users;
 
+use App\Domain\Entities\Roles\Role;
 use App\Models\User as UserModel;
 use App\Domain\Enums\UserStatus;
 use InvalidArgumentException;
@@ -19,9 +20,10 @@ class User
         private readonly string $color,
         private readonly UserStatus $status,
         private readonly ?string $password,
-        private readonly int | string $roleId,
+        private readonly int|string $roleId,
         private readonly ?string $observations = null,
         private readonly ?string $emailVerifiedAt = null,
+        private readonly ?Role $role = null,
     ) {
         $this->validate();
     }
@@ -35,7 +37,7 @@ class User
         $this->validateColor($this->color);
     }
 
-    private function validateRoleId(int | string $roleId): void
+    private function validateRoleId(int|string $roleId): void
     {
         if (!is_int($roleId) && !is_string($roleId)) {
             throw new InvalidArgumentException("Role ID must be an integer or a string");
@@ -95,6 +97,7 @@ class User
             $this->roleId,
             $this->observations,
             $this->emailVerifiedAt,
+            $this->role,
         );
     }
 
@@ -127,6 +130,7 @@ class User
             $this->roleId,
             $this->observations,
             $this->emailVerifiedAt,
+            $this->role,
         );
     }
 
@@ -194,9 +198,14 @@ class User
     {
         return $this->emailVerifiedAt;
     }
-    public function getRoleId(): int | string
+    public function getRoleId(): int|string
     {
         return $this->roleId;
+    }
+
+    public function getRole(): ?Role
+    {
+        return $this->role;
     }
 
     public function toArray(): array
