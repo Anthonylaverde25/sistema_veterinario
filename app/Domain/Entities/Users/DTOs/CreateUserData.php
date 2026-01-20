@@ -22,7 +22,7 @@ final readonly class CreateUserData
         public string $password,
         public ?string $observations,
         public ?DateTime $emailVerifiedAt,
-        public int | string $roleId,
+        public int|string $roleId,
     ) {
     }
 

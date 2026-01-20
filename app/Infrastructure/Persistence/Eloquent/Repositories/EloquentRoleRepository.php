@@ -5,11 +5,12 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories;
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Domain\Entities\Roles\Role;
 use App\Models\Role as EloquentRole;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentRoleRepository implements RoleRepositoryInterface
 {
 
-    public function index(int $perPage = 15): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    public function index(int $perPage = 15): LengthAwarePaginator
     {
         return EloquentRole::paginate($perPage)
             ->through(fn($r) => Role::fromPrimitives($r));
