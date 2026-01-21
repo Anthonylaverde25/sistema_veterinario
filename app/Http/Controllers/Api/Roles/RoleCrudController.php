@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Roles;
 
 use App\Application\Roles\UseCases\service\RoleService;
+use App\Domain\Entities\Roles\DTOs\CreateRoleData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Roles\StoreRoleRequest;
 use App\Http\Requests\Roles\UpdateRoleRequest;
@@ -28,7 +29,8 @@ class RoleCrudController extends Controller
 
     public function store(StoreRoleRequest $request): JsonResponse
     {
-        $role = $this->service->create($request->validated());
+        $data = CreateRoleData::fromArray($request->validated());
+        $role = $this->service->create($data);
 
         return (new RoleResource($role))
             ->response()

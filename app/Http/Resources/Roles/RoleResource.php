@@ -13,9 +13,9 @@ class RoleResource extends JsonResource
         parent::__construct($resource);
     }
 
+    public static $wrap = 'role';
     public function toArray(Request $request): array
     {
-        /** @var Role $role */
         $role = $this->resource;
 
         return [
@@ -26,4 +26,7 @@ class RoleResource extends JsonResource
             'active' => $role->isActive(),
         ];
     }
+
+
+
 }

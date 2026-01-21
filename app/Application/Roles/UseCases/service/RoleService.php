@@ -7,6 +7,7 @@ use App\Application\Roles\UseCases\CRUD\DeleteRoleUseCase;
 use App\Application\Roles\UseCases\CRUD\GetRoleUseCase;
 use App\Application\Roles\UseCases\CRUD\ListRolesUseCase;
 use App\Application\Roles\UseCases\CRUD\UpdateRoleUseCase;
+use App\Domain\Entities\Roles\DTOs\CreateRoleData;
 
 final class RoleService
 {
@@ -26,7 +27,7 @@ final class RoleService
         return $this->listRolesUseCase->execute($perPage);
     }
 
-    public function create(array $data)
+    public function create(CreateRoleData $data)
     {
         return $this->createRoleUseCase->execute($data);
     }

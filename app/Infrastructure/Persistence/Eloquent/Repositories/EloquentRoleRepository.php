@@ -4,6 +4,7 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories;
 
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Domain\Entities\Roles\Role;
+use App\Infrastructure\Persistence\Mappers\Role\RoleMapper;
 use App\Models\Role as EloquentRole;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -16,12 +17,39 @@ class EloquentRoleRepository implements RoleRepositoryInterface
             ->through(fn($r) => Role::fromPrimitives($r));
     }
 
-
-    public function show(int $id): ?Role
+    public function show(int $id): Role
     {
-        $model = EloquentRole::find($id);
-        return $model ? $this->toEntity($model) : null;
+        $eloquetRole = EloquentRole::findOrFail($id);
+        return RoleMapper::toDomain($eloquetRole);
+
     }
+
+
+    // public function show(int $id): ?Role
+    // {
+    //     $model = EloquentRole::find($id);
+    //     return $model ? $this->toEntity($model) : null;
+    // }
+
+    public function create(Role $role): Role
+    {
+        $eloquentRole = EloquentRole::create(RoleMapper::toEloquent($role));
+        return $this->toEntity($eloquentRole);
+    }
+
+
+
+
+
+    //antigua funcion de crear
+
+    // public function save(Role $role): Role
+    // {
+    //     $model = $this->toModel($role);
+    //     $model->save();
+
+    //     return $this->toEntity($model);
+    // }
 
     public function findByIdOrFail(int $id): Role
     {
@@ -52,13 +80,7 @@ class EloquentRoleRepository implements RoleRepositoryInterface
         ];
     }
 
-    public function save(Role $role): Role
-    {
-        $model = $this->toModel($role);
-        $model->save();
 
-        return $this->toEntity($model);
-    }
 
     public function update(Role $role): Role
     {

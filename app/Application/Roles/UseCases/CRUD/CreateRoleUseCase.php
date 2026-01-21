@@ -13,18 +13,10 @@ class CreateRoleUseCase
     ) {
     }
 
-    public function execute(array $data): Role
+    public function execute(CreateRoleData $data): Role
     {
-        $roleData = new CreateRoleData(
-            $data['name'],
-            $data['code'],
-            $data['description'] ?? '',
-            $data['active'] ?? true,
-        );
-
-        $role = Role::create($roleData);
-
-        $savedRole = $this->repository->save($role);
+        $role = Role::create($data);
+        $savedRole = $this->repository->create($role);
 
         return $savedRole;
     }
