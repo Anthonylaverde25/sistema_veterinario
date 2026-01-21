@@ -24,13 +24,6 @@ class EloquentRoleRepository implements RoleRepositoryInterface
 
     }
 
-
-    // public function show(int $id): ?Role
-    // {
-    //     $model = EloquentRole::find($id);
-    //     return $model ? $this->toEntity($model) : null;
-    // }
-
     public function create(Role $role): Role
     {
         $eloquentRole = EloquentRole::create(RoleMapper::toEloquent($role));
@@ -47,32 +40,7 @@ class EloquentRoleRepository implements RoleRepositoryInterface
 
 
 
-    // public function update(Role $role): Role
-    // {
-    //     if ($role->getId() === null) {
-    //         throw new \InvalidArgumentException("Role ID is required for update");
-    //     }
 
-    //     $model = EloquentRole::findOrFail($role->getId());
-    //     $model->fill($this->roleToArray($role));
-    //     $model->save();
-
-    //     return $this->toEntity($model);
-    // }
-
-
-
-
-
-    //antigua funcion de crear
-
-    // public function save(Role $role): Role
-    // {
-    //     $model = $this->toModel($role);
-    //     $model->save();
-
-    //     return $this->toEntity($model);
-    // }
 
     public function findByIdOrFail(int $id): Role
     {

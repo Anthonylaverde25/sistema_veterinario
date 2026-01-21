@@ -12,7 +12,6 @@ interface RoleRepositoryInterface
     public function show(int $id): Role;
 
     public function create(Role $role): Role;
-    // public function save(Role $role): Role;
 
     public function findByIdOrFail(int $id): Role;
     public function findByCode(string $code): ?Role;

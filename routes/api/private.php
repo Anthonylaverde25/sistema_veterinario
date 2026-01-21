@@ -9,3 +9,4 @@ Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout
 // Users module
 require __DIR__ . '/modules/users.php';
 require __DIR__ . '/modules/roles.php';
+require __DIR__ . '/modules/bank_accounts.php';

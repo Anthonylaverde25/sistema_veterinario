@@ -52,12 +52,6 @@ class RoleCrudController extends Controller
         return new RoleResource($role);
     }
 
-    // public function update(UpdateRoleRequest $request, int $id): RoleResource
-    // {
-    //     $role = $this->service->update($id, $request->validated());
-
-    //     return new RoleResource($role);
-    // }
 
     public function destroy(int $id): JsonResponse
     {

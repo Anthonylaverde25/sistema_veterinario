@@ -25,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
             RoleRepositoryInterface::class,
             EloquentRoleRepository::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentBankAccountRepository::class
+        );
     }
 
     /**

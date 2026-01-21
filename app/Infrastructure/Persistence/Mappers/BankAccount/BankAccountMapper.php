@@ -1,0 +1,25 @@
+<?php
+namespace App\Infrastructure\Persistence\Mappers\BankAccount;
+
+use App\Models\BankAccount as EloquentBankAccount;
+use App\Domain\Entities\BankAccounts\BankAccount;
+
+class BankAccountMapper
+{
+    public static function toDomain(EloquentBankAccount $eloquentBankAccount): BankAccount
+    {
+        return BankAccount::fromPrimitives(
+            $eloquentBankAccount
+        );
+    }
+
+    public static function toEloquent(BankAccount $bankAccount): array
+    {
+        return [
+            'name' => $bankAccount->getName(),
+            'account_holder' => $bankAccount->getAccountHolder(),
+            'account_number' => $bankAccount->getAccountNumber(),
+            'swift' => $bankAccount->getSwift()
+        ];
+    }
+}
