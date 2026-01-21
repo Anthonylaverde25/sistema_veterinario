@@ -8,6 +8,7 @@ use App\Application\Roles\UseCases\CRUD\GetRoleUseCase;
 use App\Application\Roles\UseCases\CRUD\ListRolesUseCase;
 use App\Application\Roles\UseCases\CRUD\UpdateRoleUseCase;
 use App\Domain\Entities\Roles\DTOs\CreateRoleData;
+use App\Domain\Entities\Roles\DTOs\UpdateRoleData;
 
 final class RoleService
 {
@@ -37,7 +38,7 @@ final class RoleService
         return $this->getRoleUseCase->execute($id);
     }
 
-    public function update(int $id, array $data)
+    public function update(int $id, UpdateRoleData $data)
     {
         return $this->updateRoleUseCase->execute($id, $data);
     }

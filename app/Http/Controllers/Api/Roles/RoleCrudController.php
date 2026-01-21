@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Roles;
 
 use App\Application\Roles\UseCases\service\RoleService;
 use App\Domain\Entities\Roles\DTOs\CreateRoleData;
+use App\Domain\Entities\Roles\DTOs\UpdateRoleData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Roles\StoreRoleRequest;
 use App\Http\Requests\Roles\UpdateRoleRequest;
@@ -46,10 +47,17 @@ class RoleCrudController extends Controller
 
     public function update(UpdateRoleRequest $request, int $id): RoleResource
     {
-        $role = $this->service->update($id, $request->validated());
-
+        $data = UpdateRoleData::fromArray($request->validated());
+        $role = $this->service->update($id, $data);
         return new RoleResource($role);
     }
+
+    // public function update(UpdateRoleRequest $request, int $id): RoleResource
+    // {
+    //     $role = $this->service->update($id, $request->validated());
+
+    //     return new RoleResource($role);
+    // }
 
     public function destroy(int $id): JsonResponse
     {

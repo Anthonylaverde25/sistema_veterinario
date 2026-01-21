@@ -14,6 +14,7 @@ class UpdateRoleRequest extends FormRequest
 
     public function rules(): array
     {
+        // The route parameter is 'id' (customized via ->parameters(['roles' => 'id']))
         $roleId = $this->route('id');
 
         return [

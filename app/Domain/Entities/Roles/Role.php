@@ -45,10 +45,10 @@ final class Role
      * de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
      */
 
-    public static function update(UpdateRoleData $data): self
+    public static function update(int $id, UpdateRoleData $data): self
     {
         return new self(
-            id: $data->id,
+            id: $id,
             name: $data->name,
             code: $data->code,
             description: $data->description,

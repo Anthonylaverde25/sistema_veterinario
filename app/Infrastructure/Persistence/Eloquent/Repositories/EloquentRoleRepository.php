@@ -37,6 +37,29 @@ class EloquentRoleRepository implements RoleRepositoryInterface
         return $this->toEntity($eloquentRole);
     }
 
+    public function update(Role $role): Role
+    {
+
+        $eloquentRole = EloquentRole::findOrFail($role->getId());
+        $eloquentRole->update(RoleMapper::toEloquent($role));
+        return RoleMapper::toDomain($eloquentRole);
+    }
+
+
+
+    // public function update(Role $role): Role
+    // {
+    //     if ($role->getId() === null) {
+    //         throw new \InvalidArgumentException("Role ID is required for update");
+    //     }
+
+    //     $model = EloquentRole::findOrFail($role->getId());
+    //     $model->fill($this->roleToArray($role));
+    //     $model->save();
+
+    //     return $this->toEntity($model);
+    // }
+
 
 
 
@@ -82,18 +105,6 @@ class EloquentRoleRepository implements RoleRepositoryInterface
 
 
 
-    public function update(Role $role): Role
-    {
-        if ($role->getId() === null) {
-            throw new \InvalidArgumentException("Role ID is required for update");
-        }
-
-        $model = EloquentRole::findOrFail($role->getId());
-        $model->fill($this->roleToArray($role));
-        $model->save();
-
-        return $this->toEntity($model);
-    }
 
     public function delete(int $id): bool
     {
