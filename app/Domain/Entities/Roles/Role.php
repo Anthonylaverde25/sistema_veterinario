@@ -68,7 +68,7 @@ final class Role
             name: $role->name,
             code: $role->code,
             description: $role->description,
-            active: (bool) $role->active
+            active: (bool) $role->is_active
         );
     }
 

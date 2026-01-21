@@ -32,6 +32,12 @@ class Role extends Model
         return $this->hasMany(User::class);
     }
 
+    // Accessor to allow accessing is_active as active
+    public function getActiveAttribute(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
     public function toEntity(): \App\Domain\Entities\Roles\Role
     {
         return \App\Domain\Entities\Roles\Role::fromPrimitives($this);

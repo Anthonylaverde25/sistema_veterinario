@@ -19,7 +19,7 @@ class RoleMapper
             'name' => $role->getName(),
             'code' => $role->getCode(),
             'description' => $role->getDescription(),
-            'active' => $role->isActive()
+            'is_active' => $role->isActive()
         ];
     }
 }
