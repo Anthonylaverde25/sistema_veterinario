@@ -5,9 +5,10 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories;
 use App\Domain\Interfaces\Companies\CompanyRepositoryInterface;
 use App\Domain\Entities\Companies\Company;
 use App\Infrastructure\Persistence\Mappers\Company\CompanyMapper;
+use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
+use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Company as EloquentCompany;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 
 class EloquentCompanyRepository implements CompanyRepositoryInterface
 {
@@ -27,29 +28,28 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
 
     public function create(Company $company): Company
     {
-        return DB::transaction(function () use ($company) {
-            // Create the company
-            $eloquentCompany = EloquentCompany::create(CompanyMapper::toEloquent($company));
+        // Create the company
+        $eloquentCompany = EloquentCompany::create(CompanyMapper::toEloquent($company));
 
-            // Create addresses if provided
-            if (!empty($company->getAddresses())) {
-                foreach ($company->getAddresses() as $addressData) {
-                    $eloquentCompany->addresses()->create($addressData);
-                }
+        // Create addresses if provided
+        if (!empty($company->getAddresses())) {
+            foreach ($company->getAddresses() as $address) {
+                $eloquentCompany->addresses()->create(AddressMapper::toEloquent($address));
             }
+        }
 
-            // Create contacts if provided
-            if (!empty($company->getContacts())) {
-                foreach ($company->getContacts() as $contactData) {
-                    $eloquentCompany->contacts()->create($contactData);
-                }
+        // Create contacts if provided
+        if (!empty($company->getContacts())) {
+            foreach ($company->getContacts() as $contact) {
+                $eloquentCompany->contacts()->create(ContactMapper::toEloquent($contact));
             }
+        }
 
-            // Reload with relationships
-            $eloquentCompany->load(['addresses', 'contacts']);
+        // Reload with relationships
+        $eloquentCompany->load(['addresses', 'contacts']);
 
-            return $this->toEntity($eloquentCompany);
-        });
+        return $this->toEntity($eloquentCompany);
+
     }
 
     public function update(Company $company): Company
