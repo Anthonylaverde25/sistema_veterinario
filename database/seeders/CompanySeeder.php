@@ -1,0 +1,193 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Company;
+use App\Models\Address;
+use App\Models\Contact;
+use Illuminate\Database\Seeder;
+
+class CompanySeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        // Empresa 1: Empresa Principal
+        $company1 = Company::create([
+            'name' => 'Tech Solutions Argentina S.A.',
+            'cif' => '30-71234567-8',
+        ]);
+
+        // Crear direcciones para la empresa 1
+        $company1->addresses()->createMany([
+            [
+                'street' => 'Av. Corrientes 1234',
+                'street_2' => 'Piso 5, Oficina 502',
+                'city' => 'Buenos Aires',
+                'state' => 'CABA',
+                'postal_code' => '1043',
+                'country' => 'Argentina',
+            ],
+            [
+                'street' => 'Av. Santa Fe 5678',
+                'street_2' => 'Local 3',
+                'city' => 'Buenos Aires',
+                'state' => 'CABA',
+                'postal_code' => '1425',
+                'country' => 'Argentina',
+            ],
+        ]);
+
+        // Crear contactos para la empresa 1
+        $company1->contacts()->createMany([
+            [
+                'email' => 'contacto@techsolutions.com.ar',
+                'phone' => '+54 11 4567-8901',
+            ],
+            [
+                'email' => 'ventas@techsolutions.com.ar',
+                'phone' => '+54 11 4567-8902',
+            ],
+        ]);
+
+        // Empresa 2
+        $company2 = Company::create([
+            'name' => 'Inversiones del Sur S.R.L.',
+            'cif' => '30-65432109-4',
+        ]);
+
+        $company2->addresses()->create([
+            'street' => 'San Martín 987',
+            'street_2' => null,
+            'city' => 'Córdoba',
+            'state' => 'Córdoba',
+            'postal_code' => '5000',
+            'country' => 'Argentina',
+        ]);
+
+        // Crear contactos para la empresa 2
+        $company2->contacts()->create([
+            'email' => 'info@inversiones-sur.com.ar',
+            'phone' => '+54 351 123-4567',
+        ]);
+
+        // Empresa 3
+        $company3 = Company::create([
+            'name' => 'Comercial Norte S.A.',
+            'cif' => '30-98765432-1',
+        ]);
+
+        $company3->addresses()->createMany([
+            [
+                'street' => 'Belgrano 456',
+                'street_2' => 'Galpón 2',
+                'city' => 'Rosario',
+                'state' => 'Santa Fe',
+                'postal_code' => '2000',
+                'country' => 'Argentina',
+            ],
+            [
+                'street' => 'Mitre 789',
+                'street_2' => null,
+                'city' => 'Rosario',
+                'state' => 'Santa Fe',
+                'postal_code' => '2001',
+                'country' => 'Argentina',
+            ],
+            [
+                'street' => 'Laprida 321',
+                'street_2' => 'Oficina Central',
+                'city' => 'Rosario',
+                'state' => 'Santa Fe',
+                'postal_code' => '2002',
+                'country' => 'Argentina',
+            ],
+        ]);
+
+        // Crear contactos para la empresa 3
+        $company3->contacts()->createMany([
+            [
+                'email' => 'administracion@comercialnorte.com',
+                'phone' => '+54 341 555-1234',
+            ],
+            [
+                'email' => 'logistica@comercialnorte.com',
+                'phone' => '+54 341 555-1235',
+            ],
+            [
+                'email' => 'ventas@comercialnorte.com',
+                'phone' => '+54 341 555-1236',
+            ],
+        ]);
+
+        // Empresa 4
+        $company4 = Company::create([
+            'name' => 'Logística Express S.A.',
+            'cif' => '30-11223344-5',
+        ]);
+
+        $company4->addresses()->create([
+            'street' => 'Ruta Nacional 9, Km 45',
+            'street_2' => 'Parque Industrial',
+            'city' => 'Pilar',
+            'state' => 'Buenos Aires',
+            'postal_code' => '1629',
+            'country' => 'Argentina',
+        ]);
+
+        // Crear contactos para la empresa 4
+        $company4->contacts()->createMany([
+            [
+                'email' => 'despacho@logisticaexpress.com.ar',
+                'phone' => '+54 230 456-7890',
+            ],
+            [
+                'email' => 'atencion@logisticaexpress.com.ar',
+                'phone' => '+54 230 456-7891',
+            ],
+        ]);
+
+        // Empresa 5
+        $company5 = Company::create([
+            'name' => 'Servicios Profesionales del Oeste',
+            'cif' => '30-55667788-9',
+        ]);
+
+        $company5->addresses()->createMany([
+            [
+                'street' => 'Av. Rivadavia 12345',
+                'street_2' => null,
+                'city' => 'Mendoza',
+                'state' => 'Mendoza',
+                'postal_code' => '5500',
+                'country' => 'Argentina',
+            ],
+            [
+                'street' => 'San Juan 678',
+                'street_2' => 'Piso 3',
+                'city' => 'Mendoza',
+                'state' => 'Mendoza',
+                'postal_code' => '5501',
+                'country' => 'Argentina',
+            ],
+        ]);
+
+        // Crear contactos para la empresa 5
+        $company5->contacts()->createMany([
+            [
+                'email' => 'contacto@serviciosprofoeste.com',
+                'phone' => '+54 261 789-0123',
+            ],
+            [
+                'email' => 'consultoria@serviciosprofoeste.com',
+                'phone' => '+54 261 789-0124',
+            ],
+        ]);
+
+        $this->command->info('✅ Se crearon 5 empresas con sus direcciones y contactos asociados');
+        $this->command->info('📍 Total de direcciones creadas: ' . Address::count());
+        $this->command->info('📧 Total de contactos creados: ' . Contact::count());
+    }
+}

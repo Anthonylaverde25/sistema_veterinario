@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Address extends Model
+{
+    use SoftDeletes;
+    protected $fillable = [
+        'street',
+        'street_2',
+        'city',
+        'state',
+        'postal_code',
+        'country',
+        'addressable_id',
+        'addressable_type',
+    ];
+
+    /**
+     * Relación polimórfica inversa.
+     * Una dirección pertenece a un modelo (Company, User, etc.)
+     */
+    public function addressable()
+    {
+        return $this->morphTo();
+    }
+}
