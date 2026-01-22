@@ -11,5 +11,21 @@ class BankAccount extends Model
         'account_holder',
         'account_number',
         'swift',
+        'default',
+        'bankable_id',
+        'bankable_type',
     ];
+
+    protected $casts = [
+        'default' => 'boolean',
+    ];
+
+    /**
+     * Relación polimórfica inversa.
+     * Una cuenta bancaria pertenece a un modelo (Company, User, etc.)
+     */
+    public function bankable()
+    {
+        return $this->morphTo();
+    }
 }

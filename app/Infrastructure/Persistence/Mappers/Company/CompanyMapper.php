@@ -1,0 +1,21 @@
+<?php
+namespace App\Infrastructure\Persistence\Mappers\Company;
+
+use App\Models\Company as EloquentCompany;
+use App\Domain\Entities\Companies\Company;
+
+class CompanyMapper
+{
+    public static function toDomain(EloquentCompany $eloquentCompany): Company
+    {
+        return Company::fromPrimitives($eloquentCompany);
+    }
+
+    public static function toEloquent(Company $company): array
+    {
+        return [
+            'name' => $company->getName(),
+            'cif' => $company->getCif(),
+        ];
+    }
+}

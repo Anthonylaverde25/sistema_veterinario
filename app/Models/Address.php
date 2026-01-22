@@ -17,6 +17,11 @@ class Address extends Model
         'country',
         'addressable_id',
         'addressable_type',
+        'default',
+    ];
+
+    protected $casts = [
+        'default' => 'boolean',
     ];
 
     /**

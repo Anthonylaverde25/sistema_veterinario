@@ -9,22 +9,21 @@ use App\Models\BankAccount as EloquentBankAccount;
 final class BankAccount
 {
     private function __construct(
-        private int|null $id,
-        private string $name,
-        private string $accountHolder,
-        private string $accountNumber,
-        private string|null $swift,
-
+        private readonly int|null $id,
+        private readonly string $name,
+        private readonly string $accountHolder,
+        private readonly string $accountNumber,
+        private readonly string|null $swift,
+        private readonly bool $default,
+        private readonly int|null $bankableId,
+        private readonly string|null $bankableType,
     ) {
     }
 
-
     /**
-     * Summary of create
+     * Create a new BankAccount entity
      * @param CreateBankAccountData $data
      * @return BankAccount
-     * The object itself is responsible for validating the data at the moment of creation, prior to data persistence
-     * this way we ensure that our entity is mapped correctly
      */
     public static function create(CreateBankAccountData $data): self
     {
@@ -34,17 +33,18 @@ final class BankAccount
             accountHolder: $data->accountHolder,
             accountNumber: $data->accountNumber,
             swift: $data->swift,
+            default: $data->isDefault,
+            bankableId: null,
+            bankableType: null,
         );
     }
 
     /**
-     * Summary of update
+     * Update an existing BankAccount entity
+     * @param int $id
      * @param UpdateBankAccountData $data
      * @return BankAccount
-     * The object itself is responsible for validating the data at the moment of updating, prior to data persistence
-     * this way we ensure that our entity is mapped correctly
      */
-
     public static function update(int $id, UpdateBankAccountData $data): self
     {
         return new self(
@@ -53,12 +53,15 @@ final class BankAccount
             accountHolder: $data->accountHolder,
             accountNumber: $data->accountNumber,
             swift: $data->swift,
+            default: $data->isDefault,
+            bankableId: null,
+            bankableType: null,
         );
     }
 
-
     /**
-     * The idea of this method is to convert an Eloquent model to a domain entity
+     * Convert Eloquent model to domain entity
+     * @param EloquentBankAccount $bankAccount
      * @return BankAccount
      */
     public static function fromPrimitives(EloquentBankAccount $bankAccount): self
@@ -68,12 +71,15 @@ final class BankAccount
             name: $bankAccount->name,
             accountHolder: $bankAccount->account_holder,
             accountNumber: $bankAccount->account_number,
-            swift: $bankAccount->swift
+            swift: $bankAccount->swift,
+            default: $bankAccount->default ?? false,
+            bankableId: $bankAccount->bankable_id,
+            bankableType: $bankAccount->bankable_type,
         );
     }
 
-
-    public function getId(): int
+    // Getters
+    public function getId(): ?int
     {
         return $this->id;
     }
@@ -98,24 +104,18 @@ final class BankAccount
         return $this->swift;
     }
 
-    // Setters
-    public function setName(string $name): void
+    public function getDefault(): bool
     {
-        $this->name = $name;
+        return $this->default;
     }
 
-    public function setAccountHolder(string $accountHolder): void
+    public function getBankableId(): ?int
     {
-        $this->accountHolder = $accountHolder;
+        return $this->bankableId;
     }
 
-    public function setAccountNumber(string $accountNumber): void
+    public function getBankableType(): ?string
     {
-        $this->accountNumber = $accountNumber;
-    }
-
-    public function setSwift(?string $swift): void
-    {
-        $this->swift = $swift;
+        return $this->bankableType;
     }
 }

@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Resources\Companies;
+
+use App\Domain\Entities\Companies\Company;
+use App\Http\Resources\Addresses\AddressResource;
+use App\Http\Resources\Contacts\ContactResource;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class CompanyResource extends JsonResource
+{
+    public function __construct($resource)
+    {
+        parent::__construct($resource);
+    }
+
+    public static $wrap = 'company';
+
+    public function toArray(Request $request): array
+    {
+        /** @var Company $company */
+        $company = $this->resource;
+
+        // Handle if resource is already an Eloquent model with relationships
+        if ($company instanceof \App\Models\Company) {
+            return [
+                'id' => $company->id,
+                'name' => $company->name,
+                'cif' => $company->cif,
+                'addresses' => AddressResource::collection($company->addresses),
+                'contacts' => ContactResource::collection($company->contacts),
+            ];
+        }
+
+        // Handle Domain Entity (doesn't have loaded relationships)
+        return [
+            'id' => $company->getId(),
+            'name' => $company->getName(),
+            'cif' => $company->getCif(),
+        ];
+    }
+}

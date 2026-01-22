@@ -30,6 +30,21 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentBankAccountRepository::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Companies\CompanyRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentCompanyRepository::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Addresses\AddressRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentAddressRepository::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Contacts\ContactRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentContactRepository::class
+        );
     }
 
     /**

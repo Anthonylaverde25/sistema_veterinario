@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+namespace App\Application\Companies\UseCases\service;
+
+use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
+use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
+use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
+use App\Application\Companies\UseCases\CRUD\ShowCompanyUseCase;
+use App\Application\Companies\UseCases\CRUD\UpdateCompanyUseCase;
+use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
+use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
+
+final class CompanyService
+{
+    public function __construct(
+        private readonly CreateCompanyUseCase $createCompanyUseCase,
+        private readonly ShowCompanyUseCase $showCompanyUseCase,
+        private readonly UpdateCompanyUseCase $updateCompanyUseCase,
+        private readonly DeleteCompanyUseCase $deleteCompanyUseCase,
+        private readonly ListCompaniesUseCase $listCompaniesUseCase,
+    ) {
+    }
+
+    public function index(int $perPage = 15)
+    {
+        return $this->listCompaniesUseCase->execute($perPage);
+    }
+
+    public function create(CreateCompanyData $data)
+    {
+        return $this->createCompanyUseCase->execute($data);
+    }
+
+    public function show(int $id)
+    {
+        return $this->showCompanyUseCase->execute($id);
+    }
+
+    public function update(int $id, UpdateCompanyData $data)
+    {
+        return $this->updateCompanyUseCase->execute($id, $data);
+    }
+
+    public function delete(int $id)
+    {
+        return $this->deleteCompanyUseCase->execute($id);
+    }
+}

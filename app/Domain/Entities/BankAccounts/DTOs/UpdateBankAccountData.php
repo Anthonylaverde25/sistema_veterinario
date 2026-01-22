@@ -8,6 +8,7 @@ final readonly class UpdateBankAccountData
         public string $accountHolder,
         public string $accountNumber,
         public ?string $swift,
+        public bool $isDefault = false,
     ) {
     }
 
@@ -19,6 +20,7 @@ final readonly class UpdateBankAccountData
             accountHolder: $data['account_holder'],
             accountNumber: $data['account_number'],
             swift: $data['swift'] ?? null,
+            isDefault: $data['default'] ?? false,
         );
     }
 
@@ -30,6 +32,7 @@ final readonly class UpdateBankAccountData
             'account_holder' => $this->accountHolder,
             'account_number' => $this->accountNumber,
             'swift' => $this->swift,
+            'default' => $this->isDefault,
         ];
     }
 }

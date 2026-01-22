@@ -19,7 +19,10 @@ class BankAccountMapper
             'name' => $bankAccount->getName(),
             'account_holder' => $bankAccount->getAccountHolder(),
             'account_number' => $bankAccount->getAccountNumber(),
-            'swift' => $bankAccount->getSwift()
+            'swift' => $bankAccount->getSwift(),
+            'default' => $bankAccount->getDefault(),
+            'bankable_id' => $bankAccount->getBankableId(),
+            'bankable_type' => $bankAccount->getBankableType(),
         ];
     }
 }
