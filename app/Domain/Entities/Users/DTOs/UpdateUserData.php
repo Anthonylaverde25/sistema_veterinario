@@ -21,7 +21,8 @@ final readonly class UpdateUserData
         public ?string $password,
         public ?string $observations,
         public ?string $emailVerifiedAt,
-        public ?int $roleId,
+        public int|string|null $roleId,
+        public ?UserStatus $status,
     ) {
     }
 
@@ -29,23 +30,24 @@ final readonly class UpdateUserData
     {
         return new self(
             id: $id,
-            name: $data['name'] ?? null,
-            lastName: $data['last_name'] ?? null,
-            email: $data['email'] ?? null,
-            phone: $data['phone'] ?? null,
-            address: $data['address'] ?? null,
-            siglas: $data['siglas'] ?? 'AAA',
-            color: $data['color'] ?? '#000000',
-            password: $data['password'] ?? null,
-            observations: $data['observations'] ?? null,
-            emailVerifiedAt: $data['email_verified_at'] ?? null,
-            roleId: $data['role_id'] ?? null,
+            name: array_key_exists('name', $data) ? $data['name'] : null,
+            lastName: array_key_exists('last_name', $data) ? $data['last_name'] : null,
+            email: array_key_exists('email', $data) ? $data['email'] : null,
+            phone: array_key_exists('phone', $data) ? $data['phone'] : null,
+            address: array_key_exists('address', $data) ? $data['address'] : null,
+            siglas: array_key_exists('siglas', $data) ? $data['siglas'] : null,
+            color: array_key_exists('color', $data) ? $data['color'] : null,
+            password: array_key_exists('password', $data) ? $data['password'] : null,
+            observations: array_key_exists('observations', $data) ? $data['observations'] : null,
+            emailVerifiedAt: array_key_exists('email_verified_at', $data) ? $data['email_verified_at'] : null,
+            roleId: array_key_exists('role_id', $data) ? $data['role_id'] : null,
+            status: array_key_exists('status', $data) ? UserStatus::from($data['status']) : null,
         );
     }
 
     public function toArray(): array
     {
-        return [
+        $array = [
             'id' => $this->id,
             'name' => $this->name,
             'lastName' => $this->lastName,
@@ -54,11 +56,16 @@ final readonly class UpdateUserData
             'address' => $this->address,
             'siglas' => $this->siglas,
             'color' => $this->color,
-            'status' => UserStatus::CHANGE_PASSWORD,
-            'password' => Hash::make($this->password),
+            'password' => $this->password ? Hash::make($this->password) : null,
             'observations' => $this->observations,
             'emailVerifiedAt' => $this->emailVerifiedAt,
             'roleId' => $this->roleId,
         ];
+
+        if ($this->status !== null) {
+            $array['status'] = $this->status;
+        }
+
+        return $array;
     }
 }

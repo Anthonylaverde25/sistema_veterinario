@@ -31,20 +31,39 @@ class UpdateUserUseCase
 
     private function updateEntity(User $existingUser, UpdateUserData $userData): User
     {
-        return new User(
+        // Combinar valores: si viene en userData, usar ese; si no, conservar el existente
+        $name = $userData->name ?? $existingUser->getName();
+        $lastName = $userData->lastName ?? $existingUser->getLastName();
+        $email = $userData->email ?? $existingUser->getEmail();
+        $phone = $userData->phone ?? $existingUser->getPhone();
+        $address = $userData->address ?? $existingUser->getAddress();
+        $siglas = $userData->siglas ?? $existingUser->getSiglas();
+        $color = $userData->color ?? $existingUser->getColor();
+        $status = $userData->status ?? $existingUser->getStatus();
+        // Si viene password nuevo, hashearlo; si no, mantener el existente (ya hasheado)
+        $password = $userData->password ? Hash::make($userData->password) : $existingUser->getPassword();
+        $observations = $userData->observations ?? $existingUser->getObservations();
+        $emailVerifiedAt = $existingUser->getEmailVerifiedAt();
+        $roleId = $userData->roleId ?? $existingUser->getRoleId();
+
+        // Crear UpdateUserData con los valores combinados
+        // El password ya está hasheado si se proporcionó uno nuevo
+        $mergedData = new UpdateUserData(
             id: $existingUser->getId(),
-            name: $userData->name ?? $existingUser->getName(),
-            lastName: $userData->lastName ?? $existingUser->getLastName(),
-            email: $userData->email ?? $existingUser->getEmail(),
-            phone: $userData->phone ?? $existingUser->getPhone(),
-            address: $userData->address ?? $existingUser->getAddress(),
-            siglas: $userData->siglas ?? $existingUser->getSiglas(),
-            color: $userData->color ?? $existingUser->getColor(),
-            status: $existingUser->getStatus(),
-            password: $userData->password ? Hash::make($userData->password) : $existingUser->getPassword(),
-            observations: $userData->observations ?? $existingUser->getObservations(),
-            emailVerifiedAt: $existingUser->getEmailVerifiedAt(),
-            roleId: $userData->roleId ?? $existingUser->getRoleId(),
+            name: $name,
+            lastName: $lastName,
+            email: $email,
+            phone: $phone,
+            address: $address,
+            siglas: $siglas,
+            color: $color,
+            password: $password, // Password ya hasheado o el existente
+            observations: $observations,
+            emailVerifiedAt: $emailVerifiedAt,
+            roleId: $roleId,
+            status: $status,
         );
-    }
+
+        return User::update($existingUser->getId(), $mergedData);
+    } 
 }

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Users;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Domain\Enums\UserStatus;
 
 class StoreUserRequest extends FormRequest
 {
@@ -23,6 +24,7 @@ class StoreUserRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:500'],
             'siglas' => ['nullable', 'string', 'size:3', 'regex:/^[A-Z]{3}$/'],
             'color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'status' => ['nullable', 'string', Rule::in(UserStatus::cases())],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'observations' => ['nullable', 'string'],
         ];

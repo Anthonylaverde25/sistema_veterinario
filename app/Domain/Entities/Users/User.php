@@ -2,6 +2,7 @@
 
 namespace App\Domain\Entities\Users;
 
+use App\Domain\Entities\Users\DTOs\{CreateUserData, UpdateUserData};
 use App\Domain\Entities\Roles\Role;
 use App\Models\User as UserModel;
 use App\Domain\Enums\UserStatus;
@@ -26,6 +27,80 @@ class User
         private readonly ?Role $role = null,
     ) {
         $this->validate();
+    }
+
+    /**
+     * Create a new User entity
+     * @param CreateUserData $data
+     * @return User
+     */
+    public static function create(CreateUserData $data): self
+    {
+        return new self(
+            id: null,
+            name: $data->name,
+            lastName: $data->lastName,
+            email: $data->email,
+            phone: $data->phone,
+            address: $data->address,
+            siglas: $data->siglas,
+            color: $data->color,
+            status: $data->status,
+            password: $data->password,
+            observations: $data->observations,
+            emailVerifiedAt: $data->emailVerifiedAt,
+            roleId: $data->roleId,
+        );
+    }
+
+    /**
+     * Update an existing BankAccount entity
+     * @param int $id
+     * @param UpdateUserData $data
+     * @return User
+     */
+    public static function update(int $id, UpdateUserData $data): self
+    {
+        return new self(
+            id: $id,
+            name: $data->name,
+            lastName: $data->lastName,
+            email: $data->email,
+            phone: $data->phone,
+            address: $data->address,
+            siglas: $data->siglas,
+            color: $data->color,
+            status: $data->status,
+            password: $data->password,
+            observations: $data->observations,
+            emailVerifiedAt: $data->emailVerifiedAt,
+            roleId: $data->roleId,
+        );
+    }
+
+    /**
+     * Convert Eloquent model to domain entity
+     * @param EloquentUser $user
+     * @return User
+     */
+    public static function fromPrimitives(UserModel $user): self
+    {
+        return new self(
+            id: $user->id,
+            name: $user->name,
+            lastName: $user->last_name,
+            email: $user->email,
+            phone: $user->phone,
+            address: $user->address,
+            siglas: $user->siglas,
+            color: $user->color,
+            status: $user->status,
+            password: $user->password,
+            roleId: $user->role_id,
+            observations: $user->observations,
+            emailVerifiedAt: $user->email_verified_at,
+            role: $user->role,
+        );
     }
 
     private function validate(): void

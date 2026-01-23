@@ -67,4 +67,3 @@ class EloquentUserRepository implements UserRepositoryInterface
         return $model?->toEntity();
     }
 }
-

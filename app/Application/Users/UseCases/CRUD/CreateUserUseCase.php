@@ -15,7 +15,7 @@ class CreateUserUseCase
 
     public function execute(array $data): User
     {
-        $user = $this->toEntity( CreateUserData::fromArray($data) );
+        $user = User::create( CreateUserData::fromArray($data) );
 
         $savedUser = $this->repository->store($user);
 
@@ -23,10 +23,5 @@ class CreateUserUseCase
         event(new UserCreated($savedUser));
 
         return $savedUser;
-    }
-
-    private function toEntity(CreateUserData $userData): User
-    {
-        return new User(...$userData->toArray());
     }
 }
