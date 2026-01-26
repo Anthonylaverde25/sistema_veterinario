@@ -48,6 +48,7 @@ class AuthResource extends JsonResource
                 'needs_password_change' => $user->needsPasswordChange(),
                 'active_company_id' => $user->getActiveCompanyId(),
                 'active_company' => $user->getActiveCompany() ? new CompanyResource($user->getActiveCompany()) : null,
+                'companies' => $user->getCompanies(),
             ],
             'token' => $token,
             'token_type' => 'Bearer',

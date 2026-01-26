@@ -28,6 +28,7 @@ class User
         private readonly ?Role $role = null,
         private readonly ?int $activeCompanyId = null,
         private readonly ?Company $activeCompany = null,
+        private readonly array $companies = [],
     ) {
         $this->validate();
     }
@@ -85,7 +86,7 @@ class User
 
     /**
      * Convert Eloquent model to domain entity
-     * @param EloquentUser $user
+     * @param UserModel $user
      * @return User
      */
     public static function fromPrimitives(UserModel $user): self
@@ -304,6 +305,11 @@ class User
         return $this->activeCompany;
     }
 
+    public function getCompanies(): array
+    {
+        return $this->companies;
+    }
+
     public function toArray(): array
     {
         return [
@@ -321,6 +327,7 @@ class User
             'email_verified_at' => $this->emailVerifiedAt,
             'role_id' => $this->roleId,
             'active_company_id' => $this->activeCompanyId,
+            'companies' => $this->companies,
         ];
     }
 }

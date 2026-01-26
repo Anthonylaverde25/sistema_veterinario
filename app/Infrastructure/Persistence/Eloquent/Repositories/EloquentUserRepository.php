@@ -63,7 +63,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function findByEmail(string $email): ?User
     {
-        $model = UserModel::with(['role', 'activeCompany'])->where('email', $email)->first();
+        $model = UserModel::with(['role', 'activeCompany', 'companies'])->where('email', $email)->first();
 
         return $model?->toEntity();
     }

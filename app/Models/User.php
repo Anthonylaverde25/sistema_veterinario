@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -80,10 +82,17 @@ class User extends Authenticatable
             role: $this->relationLoaded('role') && $this->role ? $this->role->toEntity() : null,
             activeCompanyId: $this->active_company_id,
             activeCompany: $this->relationLoaded('activeCompany') && $this->activeCompany ? $this->activeCompany->toEntity() : null,
+            companies: $this->relationLoaded('companies')
+            ? $this->companies->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->toArray()
+            : $this->companies()->get(['companies.id', 'companies.name'])->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->toArray(),
         );
     }
 
 
+    public function companies(): BelongsToMany
+    {
+        return $this->belongsToMany(Company::class);
+    }
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

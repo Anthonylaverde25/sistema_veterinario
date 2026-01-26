@@ -20,16 +20,12 @@ class UserSeeder extends Seeder
         $adminRole = Role::where('code', 'admin')->first();
         $userRole = Role::where('code', 'user')->first();
 
-        // Get or Create a Company
-        $company = Company::firstOrCreate(
-            ['name' => 'Default Company'],
-            [
-                'cif' => 'B12345678',
-            ]
-        );
+        // Get all companies created by CompanySeeder
+        $companies = Company::all();
+        $firstCompany = $companies->first();
 
         // Create superadmin user
-        User::updateOrCreate(
+        $superAdmin = User::updateOrCreate(
             ['email' => 'superadmin@example.com'],
             [
                 'role_id' => $superAdminRole->id,
@@ -43,12 +39,13 @@ class UserSeeder extends Seeder
                 'status' => 'active',
                 'observations' => 'Super Administrator',
                 'email_verified_at' => now(),
-                'active_company_id' => $company->id,
+                'active_company_id' => $firstCompany ? $firstCompany->id : null,
             ]
         );
+        $superAdmin->companies()->sync($companies->pluck('id'));
 
         // Create admin user
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'role_id' => $adminRole->id,
@@ -62,12 +59,13 @@ class UserSeeder extends Seeder
                 'status' => 'active',
                 'observations' => 'Administrator',
                 'email_verified_at' => now(),
-                'active_company_id' => $company->id,
+                'active_company_id' => $firstCompany ? $firstCompany->id : null,
             ]
         );
+        $admin->companies()->sync($companies->pluck('id'));
 
         // Create regular user
-        User::updateOrCreate(
+        $user = User::updateOrCreate(
             ['email' => 'user@example.com'],
             [
                 'role_id' => $userRole->id,
@@ -81,8 +79,9 @@ class UserSeeder extends Seeder
                 'status' => 'active',
                 'observations' => 'Regular User',
                 'email_verified_at' => now(),
-                'active_company_id' => $company->id,
+                'active_company_id' => $firstCompany ? $firstCompany->id : null,
             ]
         );
+        $user->companies()->sync($companies->pluck('id'));
     }
 }

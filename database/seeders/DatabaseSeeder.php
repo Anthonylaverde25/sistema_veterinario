@@ -13,8 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,     // Primero crear roles
-            UserSeeder::class,     // Luego crear usuarios con roles asignados
-            CompanySeeder::class,  // Crear empresas con direcciones
+            CompanySeeder::class,  // Luego crear empresas con direcciones
+            UserSeeder::class,     // Luego crear usuarios con roles asignados y asociados a empresas
         ]);
     }
 }
