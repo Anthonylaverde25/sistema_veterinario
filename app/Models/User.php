@@ -35,6 +35,7 @@ class User extends Authenticatable
         'email_verified_at',
         'observations',
         'password',
+        'active_company_id',
     ];
 
     /**
@@ -84,5 +85,10 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    public function activeCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'active_company_id');
     }
 }
