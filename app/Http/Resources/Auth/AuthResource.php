@@ -4,6 +4,7 @@ namespace App\Http\Resources\Auth;
 
 use App\Domain\Entities\Users\User;
 use App\Http\Resources\Roles\RoleResource;
+use App\Http\Resources\Companies\CompanyResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,7 +47,7 @@ class AuthResource extends JsonResource
 
                 'needs_password_change' => $user->needsPasswordChange(),
                 'active_company_id' => $user->getActiveCompanyId(),
-                'active_company' => $user->getActiveCompany(),
+                'active_company' => $user->getActiveCompany() ? new CompanyResource($user->getActiveCompany()) : null,
             ],
             'token' => $token,
             'token_type' => 'Bearer',

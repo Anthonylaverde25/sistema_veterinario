@@ -4,6 +4,7 @@ namespace App\Http\Resources\Users;
 
 use App\Domain\Entities\Users\User;
 use App\Http\Resources\Roles\RoleResource;
+use App\Http\Resources\Companies\CompanyResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,8 +42,7 @@ class UserResource extends JsonResource
             'observations' => $user->getObservations(),
             'email_verified_at' => $user->getEmailVerifiedAt(),
             'role_id' => $user->getRoleId(),
-            'active_company_id' => $user->getActiveCompanyId(),
-            'active_company' => $user->getActiveCompany(),
+            'active_company' => $user->getActiveCompany() ? new CompanyResource($user->getActiveCompany()) : null,
         ];
     }
 }
