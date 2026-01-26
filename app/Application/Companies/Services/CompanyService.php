@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Application\Companies\Services;
 
+use App\Application\Companies\UseCases\actions\ChangeActiveCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
@@ -18,6 +19,7 @@ final class CompanyService
         private readonly UpdateCompanyUseCase $updateCompanyUseCase,
         private readonly DeleteCompanyUseCase $deleteCompanyUseCase,
         private readonly ListCompaniesUseCase $listCompaniesUseCase,
+        private readonly ChangeActiveCompanyUseCase $changeActiveCompanyUseCase,
     ) {
     }
 
@@ -44,5 +46,10 @@ final class CompanyService
     public function delete(int $id)
     {
         return $this->deleteCompanyUseCase->execute($id);
+    }
+
+    public function changeActiveCompany(int $companyId)
+    {
+        return $this->changeActiveCompanyUseCase->execute($companyId);
     }
 }
