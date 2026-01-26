@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Domain\Entities\Companies\Company as CompanyEntity;
+
 
 class Company extends Model
 {
@@ -27,5 +29,10 @@ class Company extends Model
     public function bankAccounts()
     {
         return $this->morphMany(BankAccount::class, 'bankable');
+    }
+
+    public function toEntity(): CompanyEntity
+    {
+        return CompanyEntity::fromPrimitives($this);
     }
 }

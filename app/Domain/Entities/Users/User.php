@@ -4,6 +4,7 @@ namespace App\Domain\Entities\Users;
 
 use App\Domain\Entities\Users\DTOs\{CreateUserData, UpdateUserData};
 use App\Domain\Entities\Roles\Role;
+use App\Domain\Entities\Companies\Company;
 use App\Models\User as UserModel;
 use App\Domain\Enums\UserStatus;
 use InvalidArgumentException;
@@ -25,6 +26,8 @@ class User
         private readonly ?string $observations = null,
         private readonly ?string $emailVerifiedAt = null,
         private readonly ?Role $role = null,
+        private readonly ?int $activeCompanyId = null,
+        private readonly ?Company $activeCompany = null,
     ) {
         $this->validate();
     }
@@ -50,6 +53,7 @@ class User
             observations: $data->observations,
             emailVerifiedAt: $data->emailVerifiedAt,
             roleId: $data->roleId,
+            activeCompanyId: $data->activeCompanyId ?? null,
         );
     }
 
@@ -75,6 +79,7 @@ class User
             observations: $data->observations,
             emailVerifiedAt: $data->emailVerifiedAt,
             roleId: $data->roleId,
+            activeCompanyId: $data->activeCompanyId ?? null,
         );
     }
 
@@ -99,7 +104,9 @@ class User
             roleId: $user->role_id,
             observations: $user->observations,
             emailVerifiedAt: $user->email_verified_at,
-            role: $user->role,
+            role: $user->relationLoaded('role') && $user->role ? $user->role->toEntity() : null,
+            activeCompanyId: $user->active_company_id,
+            activeCompany: $user->relationLoaded('activeCompany') && $user->activeCompany ? Company::fromPrimitives($user->activeCompany) : null,
         );
     }
 
@@ -173,6 +180,8 @@ class User
             $this->observations,
             $this->emailVerifiedAt,
             $this->role,
+            $this->activeCompanyId,
+            $this->activeCompany,
         );
     }
 
@@ -206,6 +215,8 @@ class User
             $this->observations,
             $this->emailVerifiedAt,
             $this->role,
+            $this->activeCompanyId,
+            $this->activeCompany,
         );
     }
 
@@ -283,6 +294,16 @@ class User
         return $this->role;
     }
 
+    public function getActiveCompanyId(): ?int
+    {
+        return $this->activeCompanyId;
+    }
+
+    public function getActiveCompany(): ?Company
+    {
+        return $this->activeCompany;
+    }
+
     public function toArray(): array
     {
         return [
@@ -299,6 +320,7 @@ class User
             'observations' => $this->observations,
             'email_verified_at' => $this->emailVerifiedAt,
             'role_id' => $this->roleId,
+            'active_company_id' => $this->activeCompanyId,
         ];
     }
 }

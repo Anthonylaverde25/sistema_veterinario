@@ -78,6 +78,8 @@ class User extends Authenticatable
             emailVerifiedAt: $this->email_verified_at,
             roleId: $this->role_id,
             role: $this->relationLoaded('role') && $this->role ? $this->role->toEntity() : null,
+            activeCompanyId: $this->active_company_id,
+            activeCompany: $this->relationLoaded('activeCompany') && $this->activeCompany ? $this->activeCompany->toEntity() : null,
         );
     }
 

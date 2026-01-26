@@ -43,7 +43,10 @@ class AuthResource extends JsonResource
                     'label' => $user->getStatus()->label(),
                 ],
                 'is_active' => $user->isActive(),
+
                 'needs_password_change' => $user->needsPasswordChange(),
+                'active_company_id' => $user->getActiveCompanyId(),
+                'active_company' => $user->getActiveCompany(),
             ],
             'token' => $token,
             'token_type' => 'Bearer',
