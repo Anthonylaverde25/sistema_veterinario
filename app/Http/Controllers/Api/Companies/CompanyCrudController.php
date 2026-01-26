@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Companies;
 
-use App\Application\Companies\UseCases\service\CompanyService;
+use App\Application\Companies\Services\CompanyService;
 use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
 use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Http\Controllers\Controller;

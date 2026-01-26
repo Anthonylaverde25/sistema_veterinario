@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace App\Application\Companies\UseCases\service;
+namespace App\Application\Companies\Services;
 
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;

@@ -33,7 +33,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(
             \App\Domain\Interfaces\Companies\CompanyRepositoryInterface::class,
-            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentCompanyRepository::class
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Company\EloquentCompanyRepository::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Company\EloquentCompanyActions::class
         );
 
         $this->app->bind(

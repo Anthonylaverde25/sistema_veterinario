@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\Company;
 
 use App\Domain\Interfaces\Companies\CompanyRepositoryInterface;
 use App\Domain\Entities\Companies\Company;
