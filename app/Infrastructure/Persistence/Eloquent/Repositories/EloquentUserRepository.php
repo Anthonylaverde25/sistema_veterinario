@@ -10,7 +10,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 {
     public function show(int $id): User
     {
-        $model = UserModel::with(['role', 'activeCompany'])->findOrFail($id);
+        $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->findOrFail($id);
 
 
         return $model->toEntity();
@@ -18,7 +18,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function index(): array
     {
-        return UserModel::with(['role', 'activeCompany'])
+        return UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])
             ->get()
             ->map(fn($model) => $model->toEntity())
             ->toArray();
@@ -26,7 +26,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = UserModel::with(['role', 'activeCompany'])->paginate($perPage);
+        $paginator = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->paginate($perPage);
 
         return [
             'data' => $paginator->items(),
@@ -63,7 +63,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function findByEmail(string $email): ?User
     {
-        $model = UserModel::with(['role', 'activeCompany', 'companies'])->where('email', $email)->first();
+        $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'companies'])->where('email', $email)->first();
 
         return $model?->toEntity();
     }

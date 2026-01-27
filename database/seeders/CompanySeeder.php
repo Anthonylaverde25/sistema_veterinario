@@ -29,6 +29,7 @@ class CompanySeeder extends Seeder
                 'state' => 'CABA',
                 'postal_code' => '1043',
                 'country' => 'Argentina',
+                'default' => true,
             ],
             [
                 'street' => 'Av. Santa Fe 5678',
@@ -37,6 +38,16 @@ class CompanySeeder extends Seeder
                 'state' => 'CABA',
                 'postal_code' => '1425',
                 'country' => 'Argentina',
+                'default' => false,
+            ],
+            [
+                'street' => 'Calle Florida 432',
+                'street_2' => 'Local 12',
+                'city' => 'Buenos Aires',
+                'state' => 'CABA',
+                'postal_code' => '1005',
+                'country' => 'Argentina',
+                'default' => false,
             ],
         ]);
 
@@ -58,13 +69,34 @@ class CompanySeeder extends Seeder
             'cif' => '30-65432109-4',
         ]);
 
-        $company2->addresses()->create([
-            'street' => 'San Martín 987',
-            'street_2' => null,
-            'city' => 'Córdoba',
-            'state' => 'Córdoba',
-            'postal_code' => '5000',
-            'country' => 'Argentina',
+        $company2->addresses()->createMany([
+            [
+                'street' => 'San Martín 987',
+                'street_2' => null,
+                'city' => 'Córdoba',
+                'state' => 'Córdoba',
+                'postal_code' => '5000',
+                'country' => 'Argentina',
+                'default' => true,
+            ],
+            [
+                'street' => 'Av. Colón 456',
+                'street_2' => 'Piso 1',
+                'city' => 'Córdoba',
+                'state' => 'Córdoba',
+                'postal_code' => '5000',
+                'country' => 'Argentina',
+                'default' => false,
+            ],
+            [
+                'street' => 'Bv. Chacabuco 123',
+                'street_2' => null,
+                'city' => 'Córdoba',
+                'state' => 'Córdoba',
+                'postal_code' => '5000',
+                'country' => 'Argentina',
+                'default' => false,
+            ],
         ]);
 
         // Crear contactos para la empresa 2
@@ -87,6 +119,7 @@ class CompanySeeder extends Seeder
                 'state' => 'Santa Fe',
                 'postal_code' => '2000',
                 'country' => 'Argentina',
+                'default' => true,
             ],
             [
                 'street' => 'Mitre 789',
@@ -95,6 +128,7 @@ class CompanySeeder extends Seeder
                 'state' => 'Santa Fe',
                 'postal_code' => '2001',
                 'country' => 'Argentina',
+                'default' => false,
             ],
             [
                 'street' => 'Laprida 321',
@@ -103,6 +137,7 @@ class CompanySeeder extends Seeder
                 'state' => 'Santa Fe',
                 'postal_code' => '2002',
                 'country' => 'Argentina',
+                'default' => false,
             ],
         ]);
 
@@ -128,13 +163,34 @@ class CompanySeeder extends Seeder
             'cif' => '30-11223344-5',
         ]);
 
-        $company4->addresses()->create([
-            'street' => 'Ruta Nacional 9, Km 45',
-            'street_2' => 'Parque Industrial',
-            'city' => 'Pilar',
-            'state' => 'Buenos Aires',
-            'postal_code' => '1629',
-            'country' => 'Argentina',
+        $company4->addresses()->createMany([
+            [
+                'street' => 'Ruta Nacional 9, Km 45',
+                'street_2' => 'Parque Industrial',
+                'city' => 'Pilar',
+                'state' => 'Buenos Aires',
+                'postal_code' => '1629',
+                'country' => 'Argentina',
+                'default' => true,
+            ],
+            [
+                'street' => 'Calle 10, Lote 5',
+                'street_2' => null,
+                'city' => 'Pilar',
+                'state' => 'Buenos Aires',
+                'postal_code' => '1629',
+                'country' => 'Argentina',
+                'default' => false,
+            ],
+            [
+                'street' => 'Av. Tratado del Pilar 200',
+                'street_2' => 'Oficina 10',
+                'city' => 'Pilar',
+                'state' => 'Buenos Aires',
+                'postal_code' => '1630',
+                'country' => 'Argentina',
+                'default' => false,
+            ],
         ]);
 
         // Crear contactos para la empresa 4
@@ -163,6 +219,7 @@ class CompanySeeder extends Seeder
                 'state' => 'Mendoza',
                 'postal_code' => '5500',
                 'country' => 'Argentina',
+                'default' => true,
             ],
             [
                 'street' => 'San Juan 678',
@@ -171,6 +228,16 @@ class CompanySeeder extends Seeder
                 'state' => 'Mendoza',
                 'postal_code' => '5501',
                 'country' => 'Argentina',
+                'default' => false,
+            ],
+            [
+                'street' => 'Las Heras 432',
+                'street_2' => null,
+                'city' => 'Mendoza',
+                'state' => 'Mendoza',
+                'postal_code' => '5500',
+                'country' => 'Argentina',
+                'default' => false,
             ],
         ]);
 

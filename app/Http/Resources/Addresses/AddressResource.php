@@ -29,6 +29,7 @@ class AddressResource extends JsonResource
                 'state' => $address->state,
                 'postal_code' => $address->postal_code,
                 'country' => $address->country,
+                'default' => $address->default,
             ];
         }
 
@@ -41,6 +42,7 @@ class AddressResource extends JsonResource
             'state' => $address->getState(),
             'postal_code' => $address->getPostalCode(),
             'country' => $address->getCountry(),
+            'default' => $address->getDefault(),
         ];
     }
 }
