@@ -68,12 +68,8 @@ final class Company
             id: $company->id,
             name: $company->name,
             cif: $company->cif,
-            addresses: $company->relationLoaded('addresses')
-            ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray()
-            : [],
-            contacts: $company->relationLoaded('contacts')
-            ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray()
-            : [],
+            addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray() : [],
+            contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray() : [],
         );
     }
 
