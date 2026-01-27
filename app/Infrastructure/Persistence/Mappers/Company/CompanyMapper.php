@@ -16,6 +16,8 @@ class CompanyMapper
         return [
             'name' => $company->getName(),
             'cif' => $company->getCif(),
+
+
         ];
     }
 }

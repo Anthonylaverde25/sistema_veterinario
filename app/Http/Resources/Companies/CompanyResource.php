@@ -38,6 +38,8 @@ class CompanyResource extends JsonResource
             'id' => $company->getId(),
             'name' => $company->getName(),
             'cif' => $company->getCif(),
+            'addresses' => AddressResource::collection($company->getAddresses()),
+            'contacts' => ContactResource::collection($company->getContacts()),
         ];
     }
 }

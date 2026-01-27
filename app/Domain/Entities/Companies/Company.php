@@ -5,6 +5,8 @@ namespace App\Domain\Entities\Companies;
 use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Entities\Companies\DTOs\{CreateCompanyData, UpdateCompanyData};
+use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
+use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Company as EloquentCompany;
 
 final class Company
@@ -66,8 +68,12 @@ final class Company
             id: $company->id,
             name: $company->name,
             cif: $company->cif,
-            addresses: [],
-            contacts: [],
+            addresses: $company->relationLoaded('addresses')
+            ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray()
+            : [],
+            contacts: $company->relationLoaded('contacts')
+            ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray()
+            : [],
         );
     }
 
