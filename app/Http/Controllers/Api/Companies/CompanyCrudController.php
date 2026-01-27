@@ -6,12 +6,15 @@ use App\Application\Companies\Services\CompanyService;
 use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
 use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Companies\ChangeActiveCompanyRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
+use App\Http\Resources\Companies\ChangeActiveCompanyResource;
 use App\Http\Resources\Companies\CompanyResource;
 use App\Http\Resources\Companies\CompanyCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CompanyCrudController extends Controller
 {
@@ -60,5 +63,12 @@ class CompanyCrudController extends Controller
         return response()->json([
             'message' => 'Company deleted successfully'
         ], 200);
+    }
+
+    public function changeActiveCompany(ChangeActiveCompanyRequest $request): ChangeActiveCompanyResource
+    {
+        $this->service->changeActiveCompany((int) $request->input('companyId'));
+
+        return new ChangeActiveCompanyResource(null);
     }
 }

@@ -11,4 +11,5 @@ Route::prefix('companies')->name('companies.')->controller(CompanyCrudController
     Route::get('{id}', 'show')->name('show');
     Route::put('{id}', 'update')->name('update');
     Route::delete('{id}', 'destroy')->name('destroy');
+    Route::post('change-active-company', 'changeActiveCompany')->name('changeActiveCompany');
 });
