@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Companies;
 
 use App\Domain\Entities\Companies\Company;
+use App\Models\Company as EloquentCompany;
 use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class CompanyResource extends JsonResource
         $company = $this->resource;
 
         // Handle if resource is already an Eloquent model with relationships
-        if ($company instanceof \App\Models\Company) {
+        if ($company instanceof EloquentCompany) {
             return [
                 'id' => $company->id,
                 'name' => $company->name,

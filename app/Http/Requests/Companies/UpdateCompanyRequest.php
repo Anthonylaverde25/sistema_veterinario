@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Companies;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class UpdateCompanyRequest extends FormRequest
 {
@@ -14,10 +16,16 @@ class UpdateCompanyRequest extends FormRequest
     public function rules(): array
     {
         $companyId = $this->route('id');
+        Log::info($companyId);
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'cif' => ['required', 'string', 'max:50', 'unique:companies,cif,' . $companyId],
+            'cif' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('companies', 'cif')->ignore($companyId)
+            ],
         ];
     }
 
