@@ -13,3 +13,7 @@ Route::prefix('companies')->name('companies.')->controller(CompanyCrudController
     Route::delete('{id}', 'destroy')->name('destroy');
     Route::post('change-active-company', 'changeActiveCompany')->name('changeActiveCompany');
 });
+
+Route::prefix('companies')->name('companies.')->controller(CompanyActionsController::class)->group(function () {
+    Route::post('{id}/addresses', 'addCompanyAddress')->name('addAddress');
+});

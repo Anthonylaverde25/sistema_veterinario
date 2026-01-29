@@ -85,6 +85,23 @@ final class Address
         );
     }
 
+    /**
+     * Convert domain entity to array for Eloquent creation
+     * @return array
+     */
+    public function toPrimitives(): array
+    {
+        return [
+            'street' => $this->street,
+            'street_2' => $this->street_2,
+            'city' => $this->city,
+            'state' => $this->state,
+            'postal_code' => $this->postalCode,
+            'country' => $this->country,
+            'default' => $this->default,
+        ];
+    }
+
     // Getters
     public function getId(): ?int
     {

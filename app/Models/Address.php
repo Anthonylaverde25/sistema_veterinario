@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Domain\Entities\Addresses\Address as AddressEntity;
 
 class Address extends Model
 {
@@ -31,5 +32,10 @@ class Address extends Model
     public function addressable()
     {
         return $this->morphTo();
+    }
+
+    public function toEntity(): AddressEntity
+    {
+        return AddressEntity::fromPrimitives($this);
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Company;
 
+use App\Domain\Entities\Addresses\Address;
 use App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface;
+use App\Models\Company as EloquentCompany;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,5 +19,15 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
             $user->active_company_id = $companyId;
             $user->save();
         }
+    }
+
+    public function addCompanyAddress(int $companyId, Address $data): Address
+    {
+        $EloquentCompany = EloquentCompany::findOrFail($companyId);
+        $createdAddress = $EloquentCompany->addresses()->create($data->toPrimitives());
+        return $createdAddress->toEntity();
+
+
+
     }
 }
