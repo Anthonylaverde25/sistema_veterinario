@@ -20,19 +20,7 @@ class AddressResource extends JsonResource
     {
         $address = $this->resource;
 
-        // // Handle Eloquent model
-        // if ($address instanceof EloquentAddress) {
-        //     return [
-        //         'id' => $address->id,
-        //         'street' => $address->street,
-        //         'street_2' => $address->street_2,
-        //         'city' => $address->city,
-        //         'state' => $address->state,
-        //         'postal_code' => $address->postal_code,
-        //         'country' => $address->country,
-        //         'default' => $address->default,
-        //     ];
-        // }
+
 
         // Handle Domain Entity
         return [
