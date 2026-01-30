@@ -48,6 +48,33 @@ final class Address
      * @param UpdateAddressData $data
      * @return Address
      */
+    /**
+     * Update an existing Address entity
+     * @param UpdateAddressData $data
+     * @return Address
+     */
+    public function updateFrom(UpdateAddressData $data): self
+    {
+        return new self(
+            id: $this->id,
+            street: $data->street,
+            street_2: $data->street_2,
+            city: $data->city,
+            state: $data->state,
+            postalCode: $data->postalCode,
+            country: $data->country,
+            addressableId: $this->addressableId,
+            addressableType: $this->addressableType,
+            default: $data->isDefault,
+        );
+    }
+
+    /**
+     * Update an existing Address entity
+     * @param int $id
+     * @param UpdateAddressData $data
+     * @return Address
+     */
     public static function update(int $id, UpdateAddressData $data): self
     {
         return new self(
