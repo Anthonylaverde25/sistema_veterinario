@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Company;
 
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface;
 use App\Models\Company as EloquentCompany;
 use App\Models\User;
@@ -26,8 +27,15 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
         $EloquentCompany = EloquentCompany::findOrFail($companyId);
         $createdAddress = $EloquentCompany->addresses()->create($data->toPrimitives());
         return $createdAddress->toEntity();
+    }
 
-
-
+    public function addCompanyContact(int $companyId, Contact $data): Contact
+    {
+        $EloquentCompany = EloquentCompany::findOrFail($companyId);
+        $createdContact = $EloquentCompany->contacts()->create([
+            'email' => $data->getEmail(),
+            'phone' => $data->getPhone(),
+        ]);
+        return Contact::fromPrimitives($createdContact);
     }
 }

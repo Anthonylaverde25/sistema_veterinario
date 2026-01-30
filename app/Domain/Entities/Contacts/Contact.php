@@ -13,6 +13,7 @@ final class Contact
         private readonly string|null $phone,
         private readonly int|null $contactableId,
         private readonly string|null $contactableType,
+        private readonly bool $default,
     ) {
     }
 
@@ -29,6 +30,24 @@ final class Contact
             phone: $data->phone,
             contactableId: null,
             contactableType: null,
+            default: $data->isDefault,
+        );
+    }
+
+    /**
+     * Update an existing Contact entity
+     * @param UpdateContactData $data
+     * @return Contact
+     */
+    public function updateFrom(UpdateContactData $data): self
+    {
+        return new self(
+            id: $this->id,
+            email: $data->email,
+            phone: $data->phone,
+            contactableId: $this->contactableId,
+            contactableType: $this->contactableType,
+            default: $data->isDefault,
         );
     }
 
@@ -46,6 +65,7 @@ final class Contact
             phone: $data->phone,
             contactableId: null,
             contactableType: null,
+            default: $data->isDefault,
         );
     }
 
@@ -62,6 +82,7 @@ final class Contact
             phone: $contact->phone,
             contactableId: $contact->contactable_id,
             contactableType: $contact->contactable_type,
+            default: $contact->default ?? false,
         );
     }
 
@@ -89,5 +110,10 @@ final class Contact
     public function getContactableType(): ?string
     {
         return $this->contactableType;
+    }
+
+    public function getDefault(): bool
+    {
+        return $this->default;
     }
 }

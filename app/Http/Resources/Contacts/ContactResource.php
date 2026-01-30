@@ -25,6 +25,7 @@ class ContactResource extends JsonResource
                 'id' => $contact->id,
                 'email' => $contact->email,
                 'phone' => $contact->phone,
+                'default' => $contact->default,
             ];
         }
 
@@ -33,6 +34,7 @@ class ContactResource extends JsonResource
             'id' => $contact->getId(),
             'email' => $contact->getEmail(),
             'phone' => $contact->getPhone(),
+            'default' => $contact->getDefault(),
         ];
     }
 }

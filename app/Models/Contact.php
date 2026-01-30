@@ -11,6 +11,11 @@ class Contact extends Model
     protected $fillable = [
         'email',
         'phone',
+        'default',
+    ];
+
+    protected $casts = [
+        'default' => 'boolean',
     ];
 
     public function contactable()

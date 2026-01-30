@@ -11,7 +11,6 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('addresses', function (Blueprint $table) {
-            // Campo default para marcar dirección por defecto
             $table->boolean('default')->default(false);
         });
     }

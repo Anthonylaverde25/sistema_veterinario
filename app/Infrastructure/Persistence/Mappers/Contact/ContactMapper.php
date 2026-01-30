@@ -18,6 +18,7 @@ class ContactMapper
             'phone' => $contact->getPhone(),
             'contactable_id' => $contact->getContactableId(),
             'contactable_type' => $contact->getContactableType(),
+            'default' => $contact->getDefault(),
         ];
     }
 }

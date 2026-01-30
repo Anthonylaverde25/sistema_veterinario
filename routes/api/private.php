@@ -12,3 +12,4 @@ require __DIR__ . '/modules/roles.php';
 require __DIR__ . '/modules/bank_accounts.php';
 require __DIR__ . '/modules/companies.php';
 require __DIR__ . '/modules/addresses.php';
+require __DIR__ . '/modules/contacts.php';

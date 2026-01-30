@@ -4,6 +4,7 @@ namespace App\Application\Companies\Services;
 
 use App\Application\Companies\UseCases\actions\ChangeActiveCompanyUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyAddressUseCase;
+use App\Application\Companies\UseCases\actions\AddCompanyContactUseCase;
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
@@ -12,6 +13,7 @@ use App\Application\Companies\UseCases\CRUD\UpdateCompanyUseCase;
 use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
 use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\Contacts\Contact;
 
 final class CompanyService
 {
@@ -23,6 +25,7 @@ final class CompanyService
         private readonly ListCompaniesUseCase $listCompaniesUseCase,
         private readonly ChangeActiveCompanyUseCase $changeActiveCompanyUseCase,
         private readonly AddCompanyAddressUseCase $addCompanyAddressUseCase,
+        private readonly AddCompanyContactUseCase $addCompanyContactUseCase,
     ) {
     }
 
@@ -59,5 +62,10 @@ final class CompanyService
     public function addCompanyAddress(int $companyId, Address $data): Address
     {
         return $this->addCompanyAddressUseCase->execute($companyId, $data);
+    }
+
+    public function addCompanyContact(int $companyId, Contact $data): Contact
+    {
+        return $this->addCompanyContactUseCase->execute($companyId, $data);
     }
 }

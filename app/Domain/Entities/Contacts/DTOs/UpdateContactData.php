@@ -7,6 +7,7 @@ final readonly class UpdateContactData
     public function __construct(
         public string $email,
         public ?string $phone,
+        public bool $isDefault = false,
     ) {
     }
 
@@ -15,6 +16,7 @@ final readonly class UpdateContactData
         return new self(
             email: $data['email'],
             phone: $data['phone'] ?? null,
+            isDefault: $data['default'] ?? false,
         );
     }
 
@@ -23,6 +25,7 @@ final readonly class UpdateContactData
         return [
             'email' => $this->email,
             'phone' => $this->phone,
+            'default' => $this->isDefault,
         ];
     }
 }

@@ -56,10 +56,12 @@ class CompanySeeder extends Seeder
             [
                 'email' => 'contacto@techsolutions.com.ar',
                 'phone' => '+54 11 4567-8901',
+                'default' => true,
             ],
             [
                 'email' => 'ventas@techsolutions.com.ar',
                 'phone' => '+54 11 4567-8902',
+                'default' => false,
             ],
         ]);
 
@@ -103,6 +105,7 @@ class CompanySeeder extends Seeder
         $company2->contacts()->create([
             'email' => 'info@inversiones-sur.com.ar',
             'phone' => '+54 351 123-4567',
+            'default' => true,
         ]);
 
         // Empresa 3
@@ -146,14 +149,17 @@ class CompanySeeder extends Seeder
             [
                 'email' => 'administracion@comercialnorte.com',
                 'phone' => '+54 341 555-1234',
+                'default' => true,
             ],
             [
                 'email' => 'logistica@comercialnorte.com',
                 'phone' => '+54 341 555-1235',
+                'default' => false,
             ],
             [
                 'email' => 'ventas@comercialnorte.com',
                 'phone' => '+54 341 555-1236',
+                'default' => false,
             ],
         ]);
 
@@ -198,10 +204,12 @@ class CompanySeeder extends Seeder
             [
                 'email' => 'despacho@logisticaexpress.com.ar',
                 'phone' => '+54 230 456-7890',
+                'default' => true,
             ],
             [
                 'email' => 'atencion@logisticaexpress.com.ar',
                 'phone' => '+54 230 456-7891',
+                'default' => false,
             ],
         ]);
 
@@ -246,10 +254,12 @@ class CompanySeeder extends Seeder
             [
                 'email' => 'contacto@serviciosprofoeste.com',
                 'phone' => '+54 261 789-0123',
+                'default' => true,
             ],
             [
                 'email' => 'consultoria@serviciosprofoeste.com',
                 'phone' => '+54 261 789-0124',
+                'default' => false,
             ],
         ]);
 

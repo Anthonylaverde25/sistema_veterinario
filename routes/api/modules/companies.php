@@ -16,4 +16,5 @@ Route::prefix('companies')->name('companies.')->controller(CompanyCrudController
 
 Route::prefix('companies')->name('companies.')->controller(CompanyActionsController::class)->group(function () {
     Route::post('{id}/addresses', 'addCompanyAddress')->name('addAddress');
+    Route::post('{id}/contacts', 'addCompanyContact')->name('addContact');
 });
