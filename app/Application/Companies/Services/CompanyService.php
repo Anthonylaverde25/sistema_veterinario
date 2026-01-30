@@ -13,7 +13,9 @@ use App\Application\Companies\UseCases\CRUD\UpdateCompanyUseCase;
 use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
 use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
 use App\Domain\Entities\Contacts\Contact;
+use App\Domain\Entities\Contacts\DTOs\CreateContactData;
 
 final class CompanyService
 {
@@ -59,12 +61,12 @@ final class CompanyService
         return $this->changeActiveCompanyUseCase->execute($companyId);
     }
 
-    public function addCompanyAddress(int $companyId, Address $data): Address
+    public function addCompanyAddress(int $companyId, CreateAddressData $data): Address
     {
         return $this->addCompanyAddressUseCase->execute($companyId, $data);
     }
 
-    public function addCompanyContact(int $companyId, Contact $data): Contact
+    public function addCompanyContact(int $companyId, CreateContactData $data): Contact
     {
         return $this->addCompanyContactUseCase->execute($companyId, $data);
     }

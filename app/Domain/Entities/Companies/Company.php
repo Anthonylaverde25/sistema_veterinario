@@ -19,6 +19,8 @@ final class Company
         private readonly int|null $id,
         private readonly string $name,
         private readonly string $cif,
+        private readonly ?string $website,
+        private readonly ?string $brandColor,
         private readonly array $addresses = [],
         private readonly array $contacts = [],
     ) {
@@ -35,6 +37,8 @@ final class Company
             id: null,
             name: $data->name,
             cif: $data->cif,
+            website: $data->website,
+            brandColor: $data->brand_color,
             addresses: $data->addresses,
             contacts: $data->contacts,
         );
@@ -52,6 +56,8 @@ final class Company
             id: $id,
             name: $data->name,
             cif: $data->cif,
+            website: $data->website,
+            brandColor: $data->brand_color,
             addresses: [],
             contacts: [],
         );
@@ -68,6 +74,8 @@ final class Company
             id: $company->id,
             name: $company->name,
             cif: $company->cif,
+            website: $company->website ?? null,
+            brandColor: $company->brand_color ?? null,
             addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray() : [],
             contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray() : [],
         );
@@ -87,6 +95,16 @@ final class Company
     public function getCif(): string
     {
         return $this->cif;
+    }
+
+    public function getWebsite(): ?string
+    {
+        return $this->website;
+    }
+
+    public function getBrandColor(): ?string
+    {
+        return $this->brandColor;
     }
 
     /**

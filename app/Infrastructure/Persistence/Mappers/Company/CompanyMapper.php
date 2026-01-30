@@ -16,8 +16,8 @@ class CompanyMapper
         return [
             'name' => $company->getName(),
             'cif' => $company->getCif(),
-
-
+            'website' => $company->getWebsite(),
+            'brand_color' => $company->getBrandColor(),
         ];
     }
 }

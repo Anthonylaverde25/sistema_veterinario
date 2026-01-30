@@ -11,11 +11,22 @@ class StoreCompanyRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('website') && $this->website && !preg_match('/^https?:\/\//', $this->website)) {
+            $this->merge([
+                'website' => 'https://' . $this->website,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
             'cif' => ['required', 'string', 'max:50', 'unique:companies,cif'],
+            'website' => ['nullable', 'string', 'url', 'max:255'],
+            'brand_color' => ['nullable', 'string', 'max:7', 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i'],
 
             // Addresses array validation
             'addresses' => ['nullable', 'array'],

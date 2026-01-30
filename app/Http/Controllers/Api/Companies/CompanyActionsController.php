@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Api\Companies;
 
 use App\Application\Companies\Services\CompanyService;
-use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
-use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Entities\Contacts\DTOs\CreateContactData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Companies\AddCompanyAddressRequest;
@@ -24,9 +22,7 @@ class CompanyActionsController extends Controller
     public function addCompanyAddress(AddCompanyAddressRequest $request, int $id): JsonResponse
     {
         $dto = CreateAddressData::fromArray($request->validated());
-        $addressEntity = Address::create($dto);
-
-        $createdAddress = $this->service->addCompanyAddress($id, $addressEntity);
+        $createdAddress = $this->service->addCompanyAddress($id, $dto);
 
         return (new AddressResource($createdAddress))
             ->response()
@@ -36,9 +32,7 @@ class CompanyActionsController extends Controller
     public function addCompanyContact(AddCompanyContactRequest $request, int $id): JsonResponse
     {
         $dto = CreateContactData::fromArray($request->validated());
-        $contactEntity = Contact::create($dto);
-
-        $createdContact = $this->service->addCompanyContact($id, $contactEntity);
+        $createdContact = $this->service->addCompanyContact($id, $dto);
 
         return (new ContactResource($createdContact))
             ->response()

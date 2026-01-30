@@ -24,11 +24,14 @@ class CompanyResource extends JsonResource
         $company = $this->resource;
 
         // Handle if resource is already an Eloquent model with relationships
+        // Handle if resource is already an Eloquent model with relationships
         if ($company instanceof EloquentCompany) {
             return [
                 'id' => $company->id,
                 'name' => $company->name,
                 'cif' => $company->cif,
+                'website' => $company->website,
+                'brand_color' => $company->brand_color,
                 'addresses' => AddressResource::collection($company->addresses),
                 'contacts' => ContactResource::collection($company->contacts),
             ];
@@ -39,6 +42,8 @@ class CompanyResource extends JsonResource
             'id' => $company->getId(),
             'name' => $company->getName(),
             'cif' => $company->getCif(),
+            'website' => $company->getWebsite(),
+            'brand_color' => $company->getBrandColor(),
             'addresses' => AddressResource::collection($company->getAddresses()),
             'contacts' => ContactResource::collection($company->getContacts()),
         ];

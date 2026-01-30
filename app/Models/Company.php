@@ -15,6 +15,8 @@ class Company extends Model
     protected $fillable = [
         'name',
         'cif',
+        'website',
+        'brand_color'
     ];
 
     public function users(): BelongsToMany

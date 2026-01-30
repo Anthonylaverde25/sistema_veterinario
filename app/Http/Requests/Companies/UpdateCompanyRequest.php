@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Companies;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class UpdateCompanyRequest extends FormRequest
@@ -13,10 +12,19 @@ class UpdateCompanyRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('website') && $this->website && !preg_match('/^https?:\/\//', $this->website)) {
+            $this->merge([
+                'website' => 'https://' . $this->website,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
-        $companyId = $this->route('id');
-        Log::info($companyId);
+        $companyId = (int) $this->route('id');
+
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -26,6 +34,8 @@ class UpdateCompanyRequest extends FormRequest
                 'max:50',
                 Rule::unique('companies', 'cif')->ignore($companyId)
             ],
+            'website' => ['nullable', 'string', 'url', 'max:255'],
+            'brand_color' => ['nullable', 'string', 'max:7', 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i'],
         ];
     }
 

@@ -18,6 +18,8 @@ class CompanySeeder extends Seeder
         $company1 = Company::create([
             'name' => 'Tech Solutions Argentina S.A.',
             'cif' => '30-71234567-8',
+            'website' => 'https://techsolutions.com.ar',
+            'brand_color' => '#007bff',
         ]);
 
         // Crear direcciones para la empresa 1
@@ -69,6 +71,8 @@ class CompanySeeder extends Seeder
         $company2 = Company::create([
             'name' => 'Inversiones del Sur S.R.L.',
             'cif' => '30-65432109-4',
+            'website' => 'https://inversiones-sur.com.ar',
+            'brand_color' => '#28a745',
         ]);
 
         $company2->addresses()->createMany([
@@ -112,6 +116,8 @@ class CompanySeeder extends Seeder
         $company3 = Company::create([
             'name' => 'Comercial Norte S.A.',
             'cif' => '30-98765432-1',
+            'website' => null,
+            'brand_color' => '#dc3545',
         ]);
 
         $company3->addresses()->createMany([
@@ -167,6 +173,8 @@ class CompanySeeder extends Seeder
         $company4 = Company::create([
             'name' => 'Logística Express S.A.',
             'cif' => '30-11223344-5',
+            'website' => 'https://logisticaexpress.com.ar',
+            'brand_color' => '#ffc107',
         ]);
 
         $company4->addresses()->createMany([
@@ -217,6 +225,8 @@ class CompanySeeder extends Seeder
         $company5 = Company::create([
             'name' => 'Servicios Profesionales del Oeste',
             'cif' => '30-55667788-9',
+            'website' => null,
+            'brand_color' => '#17a2b8',
         ]);
 
         $company5->addresses()->createMany([
