@@ -11,6 +11,7 @@ use App\Http\Requests\Companies\AddCompanyContactRequest;
 use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
 use App\Http\Resources\Companies\SetDefaultAddressResource;
+use App\Http\Resources\Companies\SetDefaultContactResource;
 use Illuminate\Http\JsonResponse;
 
 class CompanyActionsController extends Controller
@@ -50,6 +51,19 @@ class CompanyActionsController extends Controller
         $this->service->changeDefaultAddress($validated['address_id']);
 
         return (new SetDefaultAddressResource(null))
+            ->response()
+            ->setStatusCode(200);
+    }
+
+    public function changeDefaultContact(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'contact_id' => 'required|integer|exists:contacts,id'
+        ]);
+
+        $this->service->changeDefaultContact($validated['contact_id']);
+
+        return (new SetDefaultContactResource(null))
             ->response()
             ->setStatusCode(200);
     }

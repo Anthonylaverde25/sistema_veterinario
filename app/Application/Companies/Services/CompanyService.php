@@ -6,6 +6,7 @@ use App\Application\Companies\UseCases\actions\ChangeActiveCompanyUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyAddressUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyContactUseCase;
 use App\Application\Companies\UseCases\actions\ChangeDefaultAddressUseCase;
+use App\Application\Companies\UseCases\actions\ChangeDefaultContactUseCase;
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
@@ -30,6 +31,7 @@ final class CompanyService
         private readonly AddCompanyAddressUseCase $addCompanyAddressUseCase,
         private readonly AddCompanyContactUseCase $addCompanyContactUseCase,
         private readonly ChangeDefaultAddressUseCase $changeDefaultAddressUseCase,
+        private readonly ChangeDefaultContactUseCase $changeDefaultContactUseCase,
     ) {
     }
 
@@ -76,5 +78,10 @@ final class CompanyService
     public function changeDefaultAddress(int $addressId): void
     {
         $this->changeDefaultAddressUseCase->execute($addressId);
+    }
+
+    public function changeDefaultContact(int $contactId): void
+    {
+        $this->changeDefaultContactUseCase->execute($contactId);
     }
 }

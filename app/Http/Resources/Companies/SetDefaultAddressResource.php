@@ -12,10 +12,12 @@ class SetDefaultAddressResource extends JsonResource
         parent::__construct($resource);
     }
 
+
+    public static $wrap = null;
+
     public function toArray(Request $request): array
     {
         return [
-            'success' => true,
             'message' => 'Default address updated successfully',
         ];
     }

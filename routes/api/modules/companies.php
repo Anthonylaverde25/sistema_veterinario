@@ -18,4 +18,5 @@ Route::prefix('companies')->name('companies.')->controller(CompanyActionsControl
     Route::post('{id}/addresses', 'addCompanyAddress')->name('addAddress');
     Route::post('{id}/contacts', 'addCompanyContact')->name('addContact');
     Route::patch('/change-default-address', 'changeDefaultAddress')->name('changeDefaultAddress');
+    Route::patch('/change-default-contact', 'changeDefaultContact')->name('changeDefaultContact');
 });

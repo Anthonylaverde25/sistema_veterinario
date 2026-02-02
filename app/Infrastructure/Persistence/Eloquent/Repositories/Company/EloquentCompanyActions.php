@@ -52,4 +52,17 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
             ->where('id', $addressId)
             ->update(['default' => true]);
     }
+
+    public function changeDefaultContact(int $contactId): void
+    {
+        // Desmarcar cualquier otro por defecto dentro de la empresa activa
+        \App\Models\Contact::forActiveCompany()
+            ->where('id', '!=', $contactId)
+            ->update(['default' => false]);
+
+        // Marcar el seleccionado como default
+        \App\Models\Contact::forActiveCompany()
+            ->where('id', $contactId)
+            ->update(['default' => true]);
+    }
 }
