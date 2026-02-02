@@ -8,6 +8,7 @@ use App\Domain\Entities\Companies\DTOs\{CreateCompanyData, UpdateCompanyData};
 use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
 use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Company as EloquentCompany;
+use Illuminate\Support\Facades\Storage;
 
 final class Company
 {
@@ -21,6 +22,10 @@ final class Company
         private readonly string $cif,
         private readonly ?string $website,
         private readonly ?string $brandColor,
+        private mixed $logo = null,
+        private readonly ?string $logoUrl = null,
+        private mixed $favicon = null,
+        private readonly ?string $faviconUrl = null,
         private readonly array $addresses = [],
         private readonly array $contacts = [],
     ) {
@@ -39,6 +44,8 @@ final class Company
             cif: $data->cif,
             website: $data->website,
             brandColor: $data->brand_color,
+            logo: $data->logo ?? null,
+            favicon: $data->favicon ?? null,
             addresses: $data->addresses,
             contacts: $data->contacts,
         );
@@ -58,6 +65,8 @@ final class Company
             cif: $data->cif,
             website: $data->website,
             brandColor: $data->brand_color,
+            logo: $data->logo,
+            favicon: $data->favicon,
             addresses: [],
             contacts: [],
         );
@@ -76,6 +85,8 @@ final class Company
             cif: $company->cif,
             website: $company->website ?? null,
             brandColor: $company->brand_color ?? null,
+            logoUrl: ($company->relationLoaded('logo') && $company->logo) ? asset(Storage::url($company->logo->path)) : null,
+            faviconUrl: ($company->relationLoaded('favicon') && $company->favicon) ? asset(Storage::url($company->favicon->path)) : null,
             addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray() : [],
             contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray() : [],
         );
@@ -105,6 +116,26 @@ final class Company
     public function getBrandColor(): ?string
     {
         return $this->brandColor;
+    }
+
+    public function getLogo(): mixed
+    {
+        return $this->logo;
+    }
+
+    public function getLogoUrl(): ?string
+    {
+        return $this->logoUrl;
+    }
+
+    public function getFavicon(): mixed
+    {
+        return $this->favicon;
+    }
+
+    public function getFaviconUrl(): ?string
+    {
+        return $this->faviconUrl;
     }
 
     /**

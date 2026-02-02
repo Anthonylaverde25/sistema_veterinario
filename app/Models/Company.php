@@ -48,6 +48,14 @@ class Company extends Model
         return $this->morphOne(Image::class, 'imageable')->where('type', 'logo');
     }
 
+    /**
+     * Get the company's favicon.
+     */
+    public function favicon()
+    {
+        return $this->morphOne(Image::class, 'imageable')->where('type', 'favicon');
+    }
+
     public function toEntity(): CompanyEntity
     {
         return CompanyEntity::fromPrimitives($this);

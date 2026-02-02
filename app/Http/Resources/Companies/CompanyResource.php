@@ -8,6 +8,7 @@ use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class CompanyResource extends JsonResource
 {
@@ -32,6 +33,8 @@ class CompanyResource extends JsonResource
                 'cif' => $company->cif,
                 'website' => $company->website,
                 'brand_color' => $company->brand_color,
+                'logo_url' => $company->logo?->path ? asset(Storage::url($company->logo->path)) : null,
+                'favicon_url' => $company->favicon?->path ? asset(Storage::url($company->favicon->path)) : null,
                 'addresses' => AddressResource::collection($company->addresses),
                 'contacts' => ContactResource::collection($company->contacts),
             ];
@@ -44,6 +47,8 @@ class CompanyResource extends JsonResource
             'cif' => $company->getCif(),
             'website' => $company->getWebsite(),
             'brand_color' => $company->getBrandColor(),
+            'logo_url' => $company->getLogoUrl(),
+            'favicon_url' => $company->getFaviconUrl(),
             'addresses' => AddressResource::collection($company->getAddresses()),
             'contacts' => ContactResource::collection($company->getContacts()),
         ];

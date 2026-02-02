@@ -27,8 +27,9 @@ class UpdateCompanyRequest extends FormRequest
 
 
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
             'cif' => [
+                'sometimes',
                 'required',
                 'string',
                 'max:50',
@@ -36,6 +37,8 @@ class UpdateCompanyRequest extends FormRequest
             ],
             'website' => ['nullable', 'string', 'url', 'max:255'],
             'brand_color' => ['nullable', 'string', 'max:7', 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i'],
+            'logo' => ['nullable', 'image', 'max:5120'], // Max 5MB
+            'favicon' => ['nullable', 'image', 'max:1024'], // Max 1MB (favicons are usually small)
         ];
     }
 
@@ -45,6 +48,7 @@ class UpdateCompanyRequest extends FormRequest
             'name.required' => 'The company name is required.',
             'cif.required' => 'The CIF is required.',
             'cif.unique' => 'This CIF is already registered.',
+
         ];
     }
 }

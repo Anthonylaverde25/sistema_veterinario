@@ -15,7 +15,18 @@ class UpdateCompanyUseCase
 
     public function execute(int $id, UpdateCompanyData $data): Company
     {
-        $company = Company::update($id, $data);
+        $currentCompany = $this->repository->findByIdOrFail($id);
+
+        $mergedData = new UpdateCompanyData(
+            name: $data->name ?? $currentCompany->getName(),
+            cif: $data->cif ?? $currentCompany->getCif(),
+            website: $data->website ?? $currentCompany->getWebsite(),
+            brand_color: $data->brand_color ?? $currentCompany->getBrandColor(),
+            logo: $data->logo,
+            favicon: $data->favicon
+        );
+
+        $company = Company::update($id, $mergedData);
         return $this->repository->update($company);
     }
 }
