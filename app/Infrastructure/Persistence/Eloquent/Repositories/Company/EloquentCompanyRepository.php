@@ -15,42 +15,26 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
 {
     public function index(int $perPage = 15): LengthAwarePaginator
     {
-        return EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon'])
+        return EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->paginate($perPage)
             ->through(fn($company) => Company::fromPrimitives($company));
     }
 
     public function show(int $id): Company
     {
-        $eloquentCompany = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon'])
+        $eloquentCompany = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->findOrFail($id);
         return CompanyMapper::toDomain($eloquentCompany);
     }
 
     public function create(Company $company): Company
     {
-        // Create the company
         $eloquentCompany = EloquentCompany::create(CompanyMapper::toEloquent($company));
 
-        // Create addresses if provided
-        if (!empty($company->getAddresses())) {
-            foreach ($company->getAddresses() as $address) {
-                $eloquentCompany->addresses()->create(AddressMapper::toEloquent($address));
-            }
-        }
+        $this->attachImages($company, $eloquentCompany);
+        $eloquentCompany->load(['addresses', 'contacts', 'logo', 'favicon', 'settings']);
 
-        // Create contacts if provided
-        if (!empty($company->getContacts())) {
-            foreach ($company->getContacts() as $contact) {
-                $eloquentCompany->contacts()->create(ContactMapper::toEloquent($contact));
-            }
-        }
-
-        // Reload with relationships
-        $eloquentCompany->load(['addresses', 'contacts']);
-
-        return $this->toEntity($eloquentCompany);
-
+        return CompanyMapper::toDomain($eloquentCompany);
     }
 
     public function update(Company $company): Company
@@ -59,21 +43,21 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
         $eloquentCompany->update(CompanyMapper::toEloquent($company));
 
         $this->attachImages($company, $eloquentCompany);
-        $eloquentCompany->load(['addresses', 'contacts', 'logo', 'favicon']);
+        $eloquentCompany->load(['addresses', 'contacts', 'logo', 'favicon', 'settings']);
 
         return CompanyMapper::toDomain($eloquentCompany);
     }
 
     public function findByIdOrFail(int $id): Company
     {
-        $model = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon'])
+        $model = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->findOrFail($id);
         return $this->toEntity($model);
     }
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon'])
+        $paginator = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->paginate($perPage);
 
         return [
@@ -122,7 +106,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
     {
         // Handle Logo Upload
         if ($company->getLogo()) {
-            $path = $company->getLogo()->store('companies/' . $company->getId(), 'public');
+            $path = $company->getLogo()->store('companies/' . $eloquentCompany->id, 'public');
 
             $eloquentCompany->logo()->updateOrCreate(
                 ['type' => 'logo'],
@@ -132,7 +116,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
 
         // Handle Favicon Upload
         if ($company->getFavicon()) {
-            $path = $company->getFavicon()->store('companies/' . $company->getId(), 'public');
+            $path = $company->getFavicon()->store('companies/' . $eloquentCompany->id, 'public');
 
             $eloquentCompany->favicon()->updateOrCreate(
                 ['type' => 'favicon'],

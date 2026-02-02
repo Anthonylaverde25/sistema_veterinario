@@ -26,6 +26,7 @@ final class Company
         private readonly ?string $logoUrl = null,
         private mixed $favicon = null,
         private readonly ?string $faviconUrl = null,
+        private readonly ?CompanySettings $settings = null,
         private readonly array $addresses = [],
         private readonly array $contacts = [],
     ) {
@@ -46,6 +47,7 @@ final class Company
             brandColor: $data->brand_color,
             logo: $data->logo ?? null,
             favicon: $data->favicon ?? null,
+            settings: null, // Settings created via domain event/service usually, or null on init
             addresses: $data->addresses,
             contacts: $data->contacts,
         );
@@ -67,6 +69,7 @@ final class Company
             brandColor: $data->brand_color,
             logo: $data->logo,
             favicon: $data->favicon,
+            settings: null, // Keep existing settings or load if needed
             addresses: [],
             contacts: [],
         );
@@ -87,6 +90,7 @@ final class Company
             brandColor: $company->brand_color ?? null,
             logoUrl: ($company->relationLoaded('logo') && $company->logo) ? asset(Storage::url($company->logo->path)) : null,
             faviconUrl: ($company->relationLoaded('favicon') && $company->favicon) ? asset(Storage::url($company->favicon->path)) : null,
+            settings: ($company->relationLoaded('settings') && $company->settings) ? CompanySettings::fromPrimitives($company->settings) : null,
             addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray() : [],
             contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray() : [],
         );
@@ -136,6 +140,11 @@ final class Company
     public function getFaviconUrl(): ?string
     {
         return $this->faviconUrl;
+    }
+
+    public function getSettings(): ?CompanySettings
+    {
+        return $this->settings;
     }
 
     /**

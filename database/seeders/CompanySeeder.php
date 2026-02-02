@@ -22,6 +22,12 @@ class CompanySeeder extends Seeder
             'brand_color' => '#007bff',
         ]);
 
+        $company1->settings()->create([
+            'max_users' => 10,
+            'currency' => 'ARS',
+            'timezone' => 'America/Argentina/Buenos_Aires',
+        ]);
+
         // Crear direcciones para la empresa 1
         $company1->addresses()->createMany([
             [
@@ -75,6 +81,12 @@ class CompanySeeder extends Seeder
             'brand_color' => '#28a745',
         ]);
 
+        $company2->settings()->create([
+            'max_users' => 50, // Cliente VIP
+            'currency' => 'ARS',
+            'timezone' => 'America/Argentina/Cordoba',
+        ]);
+
         $company2->addresses()->createMany([
             [
                 'street' => 'San Martín 987',
@@ -118,6 +130,10 @@ class CompanySeeder extends Seeder
             'cif' => '30-98765432-1',
             'website' => null,
             'brand_color' => '#dc3545',
+        ]);
+
+        $company3->settings()->create([
+            // Defaults will be used (3 users, etc)
         ]);
 
         $company3->addresses()->createMany([
@@ -177,6 +193,10 @@ class CompanySeeder extends Seeder
             'brand_color' => '#ffc107',
         ]);
 
+        $company4->settings()->create([
+            'max_users' => 5,
+        ]);
+
         $company4->addresses()->createMany([
             [
                 'street' => 'Ruta Nacional 9, Km 45',
@@ -227,6 +247,10 @@ class CompanySeeder extends Seeder
             'cif' => '30-55667788-9',
             'website' => null,
             'brand_color' => '#17a2b8',
+        ]);
+
+        $company5->settings()->create([
+            'currency' => 'USD',
         ]);
 
         $company5->addresses()->createMany([

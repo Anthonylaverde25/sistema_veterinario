@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Domain\Entities\Companies\Company as CompanyEntity;
 
@@ -18,6 +19,11 @@ class Company extends Model
         'website',
         'brand_color'
     ];
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(CompanySetting::class);
+    }
 
     public function users(): BelongsToMany
     {
