@@ -12,7 +12,7 @@ class EloquentContactRepository implements ContactRepositoryInterface
 {
     public function index(int $perPage = 15): LengthAwarePaginator
     {
-        return EloquentContact::paginate($perPage)
+        return EloquentContact::ForActiveCompany()->paginate($perPage)
             ->through(fn($contact) => Contact::fromPrimitives($contact));
     }
 
@@ -43,7 +43,7 @@ class EloquentContactRepository implements ContactRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = EloquentContact::paginate($perPage);
+        $paginator = EloquentContact::ForActiveCompany()->paginate($perPage);
 
         return [
             'data' => $paginator->items(),

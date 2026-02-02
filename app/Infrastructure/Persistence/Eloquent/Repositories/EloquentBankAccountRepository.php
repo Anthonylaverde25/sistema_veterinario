@@ -13,7 +13,7 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
 
     public function index(int $perPage = 15): LengthAwarePaginator
     {
-        return EloquentBankAccount::paginate($perPage)
+        return EloquentBankAccount::ForActiveCompany()->paginate($perPage)
             ->through(fn($ba) => BankAccount::fromPrimitives($ba));
     }
 
@@ -51,7 +51,7 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = EloquentBankAccount::paginate($perPage);
+        $paginator = EloquentBankAccount::ForActiveCompany()->paginate($perPage);
 
         return [
             'data' => $paginator->items(),
@@ -63,9 +63,6 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
             ],
         ];
     }
-
-
-
 
     public function delete(int $id): bool
     {

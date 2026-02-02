@@ -2,12 +2,19 @@
 
 namespace App\Models;
 
+use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Contact extends Model
 {
-    use SoftDeletes;
+    use Shareable, SoftDeletes;
+
+    protected static function getShareableMorphName(): ?string
+    {
+        return 'contactable';
+    }
+
     protected $fillable = [
         'email',
         'phone',

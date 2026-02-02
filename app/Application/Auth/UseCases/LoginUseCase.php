@@ -46,6 +46,11 @@ class LoginUseCase
         // Generate Sanctum token
         $token = $userModel->createToken('auth-token')->plainTextToken;
 
+        // Set active company
+        if (!$userModel->active_company_id) {
+            $userModel->update(['active_company_id' => $userModel->companies()->first()->id]);
+        }
+
         return [
             'user' => $user,
             'token' => $token,

@@ -19,6 +19,7 @@ class EloquentUserRepository implements UserRepositoryInterface
     public function index(): array
     {
         return UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])
+            ->ForActiveCompany()
             ->get()
             ->map(fn($model) => $model->toEntity())
             ->toArray();
@@ -26,7 +27,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->paginate($perPage);
+        $paginator = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->ForActiveCompany()->paginate($perPage);
 
         return [
             'data' => $paginator->items(),

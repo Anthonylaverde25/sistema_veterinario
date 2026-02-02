@@ -15,7 +15,8 @@ return new class extends Migration
             $table->foreignId('active_company_id')
               ->nullable()
               ->constrained('companies')
-              ->nullOnDelete();
+              ->nullOnDelete()
+              ->after('id');
         });
     }
 

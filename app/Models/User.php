@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,13 +12,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Domain\Entities\Users\User as EntityUser;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
 use App\Domain\Enums\UserStatus;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasApiTokens;
+    use HasFactory, Notifiable, SoftDeletes, HasApiTokens, Shareable;
+
+    /** Scope por empresa activa: usuarios que pertenecen a la empresa (pivot company_user). */
+    protected static function getShareableCompaniesRelation(): ?string
+    {
+        return 'companies';
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -61,6 +69,28 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted()
+    {
+        static::created(function ($user) {
+            if ($user->role_id) {
+                $role = Role::find($user->role_id);
+                $roleName = $role?->code;
+                
+                if ($roleName === 'super_admin' || $roleName === 'admin') {
+                    $company_ids = Company::all()->pluck('id')->toArray();
+                    $user->companies()->syncWithoutDetaching($company_ids);
+                    $user->update(['active_company_id' => $company_ids[0]]);
+                }
+
+                if($roleName !== 'super_admin' && $roleName !== 'admin') {
+                    $activeCompanyId = Auth::user()->active_company_id;
+                    $user->companies()->syncWithoutDetaching([$activeCompanyId]);
+                    $user->update(['active_company_id' => $activeCompanyId]);
+                }
+            }
+        });
     }
 
     public function toEntity(): EntityUser

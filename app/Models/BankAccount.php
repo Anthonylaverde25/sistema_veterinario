@@ -2,10 +2,18 @@
 
 namespace App\Models;
 
+use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 
 class BankAccount extends Model
 {
+    use Shareable;
+
+    protected static function getShareableMorphName(): ?string
+    {
+        return 'bankable';
+    }
+
     protected $fillable = [
         'name',
         'account_holder',

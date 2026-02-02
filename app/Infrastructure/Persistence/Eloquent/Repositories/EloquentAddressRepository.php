@@ -12,7 +12,7 @@ class EloquentAddressRepository implements AddressRepositoryInterface
 {
     public function index(int $perPage = 15): LengthAwarePaginator
     {
-        return EloquentAddress::paginate($perPage)
+        return EloquentAddress::ForActiveCompany()->paginate($perPage)
             ->through(fn($address) => Address::fromPrimitives($address));
     }
 
@@ -43,7 +43,7 @@ class EloquentAddressRepository implements AddressRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = EloquentAddress::paginate($perPage);
+        $paginator = EloquentAddress::ForActiveCompany()->paginate($perPage);
 
         return [
             'data' => $paginator->items(),
