@@ -77,17 +77,19 @@ class User extends Authenticatable
             if ($user->role_id) {
                 $role = Role::find($user->role_id);
                 $roleName = $role?->code;
-                
+
                 if ($roleName === 'super_admin' || $roleName === 'admin') {
                     $company_ids = Company::all()->pluck('id')->toArray();
                     $user->companies()->syncWithoutDetaching($company_ids);
                     $user->update(['active_company_id' => $company_ids[0]]);
                 }
 
-                if($roleName !== 'super_admin' && $roleName !== 'admin') {
-                    $activeCompanyId = Auth::user()->active_company_id;
-                    $user->companies()->syncWithoutDetaching([$activeCompanyId]);
-                    $user->update(['active_company_id' => $activeCompanyId]);
+                if ($roleName !== 'super_admin' && $roleName !== 'admin') {
+                    if (Auth::check()) {
+                        $activeCompanyId = Auth::user()->active_company_id;
+                        $user->companies()->syncWithoutDetaching([$activeCompanyId]);
+                        $user->update(['active_company_id' => $activeCompanyId]);
+                    }
                 }
             }
         });
