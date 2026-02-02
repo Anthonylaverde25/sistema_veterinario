@@ -2,6 +2,7 @@
 namespace App\Domain\Interfaces\Companies;
 
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\BankAccounts\BankAccount;
 use App\Domain\Entities\Contacts\Contact;
 
 interface CompanyRepositoryActionInterface
@@ -11,5 +12,6 @@ interface CompanyRepositoryActionInterface
     public function addCompanyContact(int $companyId, Contact $data): Contact;
 
     public function changeDefaultAddress(int $addressId): void;
-    // public function changeDefaultContact(int $contactId): array;
+
+    public function addCompanyBankAccount(BankAccount $data): BankAccount;
 }

@@ -17,6 +17,7 @@ Route::prefix('companies')->name('companies.')->controller(CompanyCrudController
 Route::prefix('companies')->name('companies.')->controller(CompanyActionsController::class)->group(function () {
     Route::post('{id}/addresses', 'addCompanyAddress')->name('addAddress');
     Route::post('{id}/contacts', 'addCompanyContact')->name('addContact');
+    Route::post('/bank-accounts', 'addCompanyBankAccount')->name('addBankAccount');
     Route::patch('/change-default-address', 'changeDefaultAddress')->name('changeDefaultAddress');
     Route::patch('/change-default-contact', 'changeDefaultContact')->name('changeDefaultContact');
 });

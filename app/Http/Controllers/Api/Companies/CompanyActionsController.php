@@ -12,6 +12,9 @@ use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
 use App\Http\Resources\Companies\SetDefaultAddressResource;
 use App\Http\Resources\Companies\SetDefaultContactResource;
+use App\Http\Resources\BankAccounts\BankAccountResource;
+use App\Domain\Entities\BankAccounts\DTOs\CreateBankAccountData;
+use App\Http\Requests\Companies\AddCompanyBankAccountRequest;
 use Illuminate\Http\JsonResponse;
 
 class CompanyActionsController extends Controller
@@ -66,5 +69,15 @@ class CompanyActionsController extends Controller
         return (new SetDefaultContactResource(null))
             ->response()
             ->setStatusCode(200);
+    }
+
+    public function addCompanyBankAccount(AddCompanyBankAccountRequest $request): JsonResponse
+    {
+        $dto = CreateBankAccountData::fromArray($request->validated());
+        $createdBankAccount = $this->service->addCompanyBankAccount($dto);
+
+        return (new BankAccountResource($createdBankAccount))
+            ->response()
+            ->setStatusCode(201);
     }
 }

@@ -7,6 +7,7 @@ use App\Application\Companies\UseCases\actions\AddCompanyAddressUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyContactUseCase;
 use App\Application\Companies\UseCases\actions\ChangeDefaultAddressUseCase;
 use App\Application\Companies\UseCases\actions\ChangeDefaultContactUseCase;
+use App\Application\Companies\UseCases\actions\AddCompanyBankAccountUseCase;
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
@@ -18,6 +19,8 @@ use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
 use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Entities\Contacts\DTOs\CreateContactData;
+use App\Domain\Entities\BankAccounts\BankAccount;
+use App\Domain\Entities\BankAccounts\DTOs\CreateBankAccountData;
 
 final class CompanyService
 {
@@ -32,6 +35,7 @@ final class CompanyService
         private readonly AddCompanyContactUseCase $addCompanyContactUseCase,
         private readonly ChangeDefaultAddressUseCase $changeDefaultAddressUseCase,
         private readonly ChangeDefaultContactUseCase $changeDefaultContactUseCase,
+        private readonly AddCompanyBankAccountUseCase $addCompanyBankAccountUseCase,
     ) {
     }
 
@@ -83,5 +87,10 @@ final class CompanyService
     public function changeDefaultContact(int $contactId): void
     {
         $this->changeDefaultContactUseCase->execute($contactId);
+    }
+
+    public function addCompanyBankAccount(CreateBankAccountData $data): BankAccount
+    {
+        return $this->addCompanyBankAccountUseCase->execute($data);
     }
 }
