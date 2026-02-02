@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
+
+use App\Models\Company;
+
 class BankAccountSeeder extends Seeder
 {
     /**
@@ -12,6 +15,13 @@ class BankAccountSeeder extends Seeder
      */
     public function run(): void
     {
+        $company = Company::first();
+
+        if (!$company) {
+            $this->command->warn('No companies found. Skipping BankAccountSeeder.');
+            return;
+        }
+
         $bankAccounts = [
             [
                 'name' => 'Banco Santander - Cuenta Corriente',
@@ -20,6 +30,8 @@ class BankAccountSeeder extends Seeder
                 'swift' => 'BSCHESMM',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'bankable_type' => Company::class,
+                'bankable_id' => $company->id,
             ],
             [
                 'name' => 'BBVA - Cuenta Empresarial',
@@ -28,6 +40,8 @@ class BankAccountSeeder extends Seeder
                 'swift' => 'BBVAESMM',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'bankable_type' => Company::class,
+                'bankable_id' => $company->id,
             ],
             [
                 'name' => 'CaixaBank - Nóminas',
@@ -36,6 +50,8 @@ class BankAccountSeeder extends Seeder
                 'swift' => 'CAIXESBB',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'bankable_type' => Company::class,
+                'bankable_id' => $company->id,
             ],
             [
                 'name' => 'Banco Sabadell - Inversiones',
@@ -44,6 +60,8 @@ class BankAccountSeeder extends Seeder
                 'swift' => 'BSABESBB',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'bankable_type' => Company::class,
+                'bankable_id' => $company->id,
             ],
             [
                 'name' => 'PayPal Business',
@@ -52,6 +70,8 @@ class BankAccountSeeder extends Seeder
                 'swift' => null,
                 'created_at' => now(),
                 'updated_at' => now(),
+                'bankable_type' => Company::class,
+                'bankable_id' => $company->id,
             ],
         ];
 

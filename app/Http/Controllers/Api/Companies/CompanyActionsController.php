@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api\Companies;
-
+use Illuminate\Http\Request;
 use App\Application\Companies\Services\CompanyService;
 use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
 use App\Domain\Entities\Contacts\DTOs\CreateContactData;
@@ -10,6 +10,7 @@ use App\Http\Requests\Companies\AddCompanyAddressRequest;
 use App\Http\Requests\Companies\AddCompanyContactRequest;
 use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
+use App\Http\Resources\Companies\SetDefaultAddressResource;
 use Illuminate\Http\JsonResponse;
 
 class CompanyActionsController extends Controller
@@ -37,5 +38,19 @@ class CompanyActionsController extends Controller
         return (new ContactResource($createdContact))
             ->response()
             ->setStatusCode(201);
+    }
+
+
+    public function changeDefaultAddress(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'address_id' => 'required|integer|exists:addresses,id'
+        ]);
+
+        $this->service->changeDefaultAddress($validated['address_id']);
+
+        return (new SetDefaultAddressResource(null))
+            ->response()
+            ->setStatusCode(200);
     }
 }

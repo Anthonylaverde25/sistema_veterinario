@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Api\Companies;
 use App\Http\Controllers\Api\Companies\CompanyCrudController;
-
+use App\Http\Controllers\Api\Companies\CompanyActionsController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -17,4 +17,5 @@ Route::prefix('companies')->name('companies.')->controller(CompanyCrudController
 Route::prefix('companies')->name('companies.')->controller(CompanyActionsController::class)->group(function () {
     Route::post('{id}/addresses', 'addCompanyAddress')->name('addAddress');
     Route::post('{id}/contacts', 'addCompanyContact')->name('addContact');
+    Route::patch('/change-default-address', 'changeDefaultAddress')->name('changeDefaultAddress');
 });

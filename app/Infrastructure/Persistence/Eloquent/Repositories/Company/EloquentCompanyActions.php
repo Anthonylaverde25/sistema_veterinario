@@ -38,4 +38,18 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
         ]);
         return Contact::fromPrimitives($createdContact);
     }
+
+
+    public function changeDefaultAddress(int $addressId): void
+    {
+        // Desmarcar cualquier otra por defecto dentro de la empresa activa
+        \App\Models\Address::forActiveCompany()
+            ->where('id', '!=', $addressId)
+            ->update(['default' => false]);
+
+        // Marcar la seleccionada como default
+        \App\Models\Address::forActiveCompany()
+            ->where('id', $addressId)
+            ->update(['default' => true]);
+    }
 }
