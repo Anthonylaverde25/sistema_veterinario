@@ -18,6 +18,9 @@ class EventServiceProvider extends ServiceProvider
         UserUpdated::class => [
             LogUserActivityListener::class,
         ],
+        \App\Events\Companies\DefaultContactChanged::class => [
+            \App\Listeners\Companies\SendDefaultContactEmailListener::class,
+        ],
     ];
 
     /**
@@ -25,7 +28,8 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \App\Models\Address::observe(\App\Observers\AddressObserver::class);
+        \App\Models\Contact::observe(\App\Observers\ContactObserver::class);
     }
 
     /**

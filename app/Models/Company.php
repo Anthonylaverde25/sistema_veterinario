@@ -40,6 +40,14 @@ class Company extends Model
         return $this->morphMany(BankAccount::class, 'bankable');
     }
 
+    /**
+     * Get the company's logo.
+     */
+    public function logo()
+    {
+        return $this->morphOne(Image::class, 'imageable')->where('type', 'logo');
+    }
+
     public function toEntity(): CompanyEntity
     {
         return CompanyEntity::fromPrimitives($this);

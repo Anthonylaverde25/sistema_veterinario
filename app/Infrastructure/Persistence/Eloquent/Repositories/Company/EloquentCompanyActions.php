@@ -5,6 +5,8 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\Company;
 use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface;
+use App\Models\Address as EloquentAddress;
+use App\Models\Contact as EloquentContact;
 use App\Models\Company as EloquentCompany;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -43,26 +45,24 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
     public function changeDefaultAddress(int $addressId): void
     {
         // Desmarcar cualquier otra por defecto dentro de la empresa activa
-        \App\Models\Address::forActiveCompany()
+        EloquentAddress::forActiveCompany()
             ->where('id', '!=', $addressId)
             ->update(['default' => false]);
 
-        // Marcar la seleccionada como default
-        \App\Models\Address::forActiveCompany()
-            ->where('id', $addressId)
-            ->update(['default' => true]);
+        // Marcar la seleccionada como default (Triggering Model Events)
+        $address = EloquentAddress::forActiveCompany()->findOrFail($addressId);
+        $address->update(['default' => true]);
     }
 
     public function changeDefaultContact(int $contactId): void
     {
         // Desmarcar cualquier otro por defecto dentro de la empresa activa
-        \App\Models\Contact::forActiveCompany()
+        EloquentContact::forActiveCompany()
             ->where('id', '!=', $contactId)
             ->update(['default' => false]);
 
-        // Marcar el seleccionado como default
-        \App\Models\Contact::forActiveCompany()
-            ->where('id', $contactId)
-            ->update(['default' => true]);
+        // Marcar el seleccionado como default (Triggering Model Events)
+        $contact = EloquentContact::forActiveCompany()->findOrFail($contactId);
+        $contact->update(['default' => true]);
     }
 }
