@@ -50,6 +50,16 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Contacts\ContactRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentContactRepository::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\PaymentMethods\PaymentMethodRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\PaymentMethod\EloquentPaymentMethodRepositoryCrud::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\PaymentMethods\PaymentMethodRepositoryActionInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\PaymentMethod\EloquentPaymentMethodRepositoryActions::class
+        );
     }
 
     /**

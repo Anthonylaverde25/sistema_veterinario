@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,     // Primero crear roles
             CompanySeeder::class,  // Luego crear empresas con direcciones
             UserSeeder::class,     // Luego crear usuarios con roles asignados y asociados a empresas
+            PaymentMethodSeeder::class, // Métodos de pago para las empresas
         ]);
     }
 }

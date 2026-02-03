@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Domain\Entities\Companies\Company as CompanyEntity;
+use App\Traits\Shareable;
 
 
 class Company extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, Shareable;
     protected $fillable = [
         'name',
         'cif',
@@ -65,5 +66,20 @@ class Company extends Model
     public function toEntity(): CompanyEntity
     {
         return CompanyEntity::fromPrimitives($this);
+    }
+
+    public function paymentMethods(): HasMany
+    {
+        return $this->hasMany(PaymentMethod::class);
+    }
+
+    /**
+     * Override the Shareable trait's scope to filter Company by id instead of company_id
+     * since Company is the root entity, not a child.
+     */
+    public function scopeForActiveCompany($query)
+    {
+        $activeCompanyId = \Illuminate\Support\Facades\Auth::user()->active_company_id;
+        return $query->where('id', $activeCompanyId);
     }
 }
