@@ -18,7 +18,7 @@ final class UpdatePaymentMethodUseCase
 
     public function __invoke(int $id, UpdatePaymentMethodData $data): PaymentMethod
     {
-        $currentPaymentMethod = $this->repositoryCrud->findByIdOrFail($id);
+        $currentPaymentMethod = $this->repositoryCrud->show($id);
         $updatedPaymentMethod = $currentPaymentMethod->updateFrom($data);
         return $this->repositoryActions->update($updatedPaymentMethod);
     }

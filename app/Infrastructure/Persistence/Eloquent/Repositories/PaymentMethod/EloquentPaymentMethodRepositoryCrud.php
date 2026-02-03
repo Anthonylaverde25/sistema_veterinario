@@ -16,6 +16,12 @@ class EloquentPaymentMethodRepositoryCrud implements PaymentMethodRepositoryInte
         return $methods->map(fn(EloquentPaymentMethod $method) => PaymentMethodMapper::toDomain($method))->toArray();
     }
 
+    public function show(int $id): PaymentMethod
+    {
+        $method = EloquentPaymentMethod::findOrFail($id);
+        return PaymentMethodMapper::toDomain($method);
+    }
+
     public function create(PaymentMethod $paymentMethod): PaymentMethod
     {
         // Obtener la empresa activa usando el scope
@@ -30,6 +36,19 @@ class EloquentPaymentMethodRepositoryCrud implements PaymentMethodRepositoryInte
             'is_active' => $paymentMethod->getIsActive(),
         ]);
 
+        return PaymentMethodMapper::toDomain($eloquentModel);
+    }
+
+    public function update(PaymentMethod $paymentMethod): PaymentMethod
+    {
+        $eloquentModel = EloquentPaymentMethod::findOrFail($paymentMethod->getId());
+        $eloquentModel->update([
+            'name' => $paymentMethod->getName(),
+            'type' => $paymentMethod->getType(),
+            'description' => $paymentMethod->getDescription(),
+            'details' => $paymentMethod->getDetails(),
+            'is_active' => $paymentMethod->getIsActive(),
+        ]);
         return PaymentMethodMapper::toDomain($eloquentModel);
     }
 

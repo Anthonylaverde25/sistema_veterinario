@@ -7,9 +7,10 @@ use App\Http\Controllers\API\PaymentMethods\PaymentMethodActionsController;
 Route::prefix('payment-methods')->group(function () {
     // Read operations
     Route::get('/', [PaymentMethodCrudController::class, 'index']);
+    Route::get('/{id}', [PaymentMethodCrudController::class, 'show']);
 
     // Write operations
     Route::post('/', [PaymentMethodActionsController::class, 'store']);
-    Route::put('/{id}', [PaymentMethodActionsController::class, 'update']);
+    Route::put('/{id}', [PaymentMethodCrudController::class, 'update']);
     Route::delete('/{id}', [PaymentMethodActionsController::class, 'destroy']);
 });
