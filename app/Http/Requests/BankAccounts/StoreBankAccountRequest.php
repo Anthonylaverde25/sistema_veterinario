@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\BankAccounts;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BaseFormRequest;
 
-class StoreBankAccountRequest extends FormRequest
+class StoreBankAccountRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {

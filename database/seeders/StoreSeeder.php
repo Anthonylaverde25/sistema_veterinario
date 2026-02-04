@@ -21,11 +21,22 @@ class StoreSeeder extends Seeder
             $numberOfStores = rand(1, 3);
 
             for ($i = 0; $i < $numberOfStores; $i++) {
-                Store::create([
+                $store = Store::create([
                     'company_id' => $company->id,
                     'name' => $faker->unique()->word . ' Store ' . ($i + 1),
                     'code' => strtoupper($faker->unique()->bothify('ST-###')),
                     'is_active' => true,
+                ]);
+
+                // Crear una dirección para cada store
+                $store->addresses()->create([
+                    'street' => $faker->streetAddress,
+                    'street_2' => $faker->secondaryAddress,
+                    'city' => $faker->city,
+                    'state' => $faker->state,
+                    'postal_code' => $faker->postcode,
+                    'country' => $faker->country,
+                    'default' => true, // Asumimos que es la dirección principal del store
                 ]);
             }
         }

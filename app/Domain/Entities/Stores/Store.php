@@ -6,15 +6,22 @@ namespace App\Domain\Entities\Stores;
 
 use App\Domain\Entities\Stores\DTOs\{CreateStoreData, UpdateStoreData};
 use App\Models\Store as EloquentStore;
+use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
+use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
 
 final class Store
 {
+    /**
+     * @param Address[] $addresses
+     */
     private function __construct(
         private readonly ?int $id,
         private readonly int $companyId,
         private readonly string $name,
         private readonly ?string $code,
-        private readonly bool $isActive
+        private readonly bool $isActive,
+        private readonly array $addresses = []
     ) {
         $this->validate();
     }
@@ -26,7 +33,8 @@ final class Store
             companyId: $data->companyId,
             name: $data->name,
             code: $data->code,
-            isActive: $data->isActive
+            isActive: $data->isActive,
+            addresses: !empty($data->address) ? [$data->address] : []
         );
     }
 
@@ -37,7 +45,8 @@ final class Store
             companyId: $this->companyId,
             name: $data->name ?? $this->name,
             code: $data->code ?? $this->code,
-            isActive: $data->isActive ?? $this->isActive
+            isActive: $data->isActive ?? $this->isActive,
+            addresses: $this->addresses
         );
     }
 
@@ -48,7 +57,10 @@ final class Store
             companyId: $store->company_id,
             name: $store->name,
             code: $store->code,
-            isActive: $store->is_active
+            isActive: $store->is_active,
+            addresses: $store->relationLoaded('addresses')
+            ? $store->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray()
+            : []
         );
     }
 
@@ -91,6 +103,14 @@ final class Store
     public function getIsActive(): bool
     {
         return $this->isActive;
+    }
+
+    /**
+     * @return Address[]
+     */
+    public function getAddresses(): array
+    {
+        return $this->addresses;
     }
 
     private function validate()

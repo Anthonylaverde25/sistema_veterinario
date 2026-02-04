@@ -21,11 +21,7 @@ class PaymentMethodActionsController extends Controller
 
     public function store(StorePaymentMethodRequest $request)
     {
-        $data = CreatePaymentMethodData::fromArray(
-            array_merge($request->validated(), [
-                'company_id' => $request->user()->active_company_id
-            ])
-        );
+        $data = CreatePaymentMethodData::fromArray($request->validatedWithCompany());
         $paymentMethod = $this->paymentMethodService->create($data);
 
         return (new PaymentMethodCreatedResource($paymentMethod))

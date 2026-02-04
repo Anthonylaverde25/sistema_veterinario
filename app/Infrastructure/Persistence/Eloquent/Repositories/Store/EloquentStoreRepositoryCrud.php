@@ -33,6 +33,15 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
             $store->toPrimitives()
         );
 
+        // Create addresses from raw arrays
+        foreach ($store->getAddresses() as $addressData) {
+            $eloquentModel->addresses()->create($addressData);
+        }
+
+        if (!empty($store->getAddresses())) {
+            $eloquentModel->load('addresses');
+        }
+
         return StoreMapper::toDomain($eloquentModel);
     }
 

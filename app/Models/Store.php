@@ -26,4 +26,9 @@ class Store extends Model
     {
         return $this->belongsTo(Company::class);
     }
+
+    public function addresses()
+    {
+        return $this->morphMany(Address::class, 'addressable');
+    }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreRequest;
 use App\Http\Resources\Store\StoreCollection;
 use App\Http\Resources\Store\StoreResource;
+use App\Http\Resources\Store\StoreCreatedResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use function PHPUnit\Framework\returnArgument;
@@ -34,14 +35,12 @@ class StoreCrudController extends Controller
 
     public function store(StoreRequest $request): JsonResponse
     {
-        $data = CreateStoreData::fromArray(array_merge(
-            $request->validated(),
-            ['company_id' => $request->user()->active_company_id]
-        ));
+        $data = CreateStoreData::fromArray($request->validatedWithCompany());
 
         $store = $this->storeService->create($data);
-
-        return response()->json(new StoreResource($store), 201);
+        return (new StoreCreatedResource($store))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function update(StoreRequest $request, int $id): JsonResponse

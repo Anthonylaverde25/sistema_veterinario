@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Resources\Store;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use App\Domain\Entities\Stores\Store;
+
+class StoreCreatedResource extends JsonResource
+{
+    public static $wrap = 'store';
+
+    public function toArray(Request $request): array
+    {
+        /** @var Store $resource */
+        $resource = $this->resource;
+
+        return [
+            'id' => $resource->getId(),
+            'company_id' => $resource->getCompanyId(),
+            'name' => $resource->getName(),
+            'code' => $resource->getCode(),
+            'is_active' => $resource->getIsActive(),
+            'address' => !empty($resource->getAddresses()) ? $resource->getAddresses()[0] : null,
+        ];
+    }
+
+    public function with(Request $request): array
+    {
+        return [
+            'message' => 'Store created successfully',
+        ];
+    }
+}

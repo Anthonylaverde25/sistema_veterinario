@@ -10,7 +10,8 @@ final readonly class CreateStoreData
         public int $companyId,
         public string $name,
         public ?string $code,
-        public bool $isActive
+        public bool $isActive,
+        public array $address = []
     ) {
     }
 
@@ -21,6 +22,7 @@ final readonly class CreateStoreData
             name: $data['name'],
             code: $data['code'] ?? null,
             isActive: $data['is_active'] ?? true,
+            address: $data['address'] ?? [],
         );
     }
 }

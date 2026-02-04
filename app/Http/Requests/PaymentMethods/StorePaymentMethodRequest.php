@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\PaymentMethods;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\BaseFormRequest;
 
-class StorePaymentMethodRequest extends FormRequest
+class StorePaymentMethodRequest extends BaseFormRequest
 {
     public function authorize(): bool
     {
