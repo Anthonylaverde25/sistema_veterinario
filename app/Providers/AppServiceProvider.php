@@ -60,6 +60,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\PaymentMethods\PaymentMethodRepositoryActionInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\PaymentMethod\EloquentPaymentMethodRepositoryActions::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Stores\StoreRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Store\EloquentStoreRepositoryCrud::class
+        );
     }
 
     /**

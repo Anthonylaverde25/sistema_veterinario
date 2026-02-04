@@ -70,7 +70,13 @@ final class PaymentMethod
         ];
     }
 
-    // Getters
+
+    public function toEntity(): EloquentPaymentMethod
+    {
+        return EloquentPaymentMethod::fromPrimitives($this);
+    }
+
+
     public function getId(): ?int
     {
         return $this->id;

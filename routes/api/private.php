@@ -14,3 +14,4 @@ require __DIR__ . '/modules/companies.php';
 require __DIR__ . '/modules/addresses.php';
 require __DIR__ . '/modules/contacts.php';
 require __DIR__ . '/modules/payment_methods.php';
+require __DIR__ . '/modules/stores.php';
