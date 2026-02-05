@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\StoreRequest;
 use App\Http\Resources\Store\StoreCollection;
 use App\Http\Resources\Store\StoreResource;
+use App\Http\Resources\Store\StoreUpdatedResource;
 use App\Http\Resources\Store\StoreCreatedResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,6 @@ class StoreCrudController extends Controller
     public function store(StoreRequest $request): JsonResponse
     {
         $data = CreateStoreData::fromArray($request->validatedWithCompany());
-
         $store = $this->storeService->create($data);
         return (new StoreCreatedResource($store))
             ->response()
@@ -48,7 +48,7 @@ class StoreCrudController extends Controller
         $data = UpdateStoreData::fromArray($request->validated());
         $store = $this->storeService->update($id, $data);
 
-        return response()->json(new StoreResource($store));
+        return (new StoreUpdatedResource($store))->response();
     }
 
     public function destroy(int $id): JsonResponse

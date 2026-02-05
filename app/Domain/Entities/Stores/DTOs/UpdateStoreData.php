@@ -9,7 +9,8 @@ final readonly class UpdateStoreData
     public function __construct(
         public ?string $name = null,
         public ?string $code = null,
-        public ?bool $isActive = null
+        public ?bool $isActive = null,
+        public ?array $address = null
     ) {
     }
 
@@ -18,7 +19,8 @@ final readonly class UpdateStoreData
         return new self(
             name: $data['name'] ?? null,
             code: $data['code'] ?? null,
-            isActive: $data['is_active'] ?? null
+            isActive: $data['is_active'] ?? null,
+            address: $data['address'] ?? null
         );
     }
 }

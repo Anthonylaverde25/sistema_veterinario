@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Store;
 
+use App\Http\Resources\Addresses\AddressResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
@@ -18,6 +19,7 @@ class StoreCollection extends ResourceCollection
                 'name' => $store->getName(),
                 'code' => $store->getCode(),
                 'is_active' => $store->getIsActive(),
+                'address' => !empty($store->getAddresses()) ? (new AddressResource($store->getAddresses()[0]))->resolve() : null,
             ];
         })->toArray();
     }

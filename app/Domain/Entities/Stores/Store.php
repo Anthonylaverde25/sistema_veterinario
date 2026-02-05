@@ -46,7 +46,7 @@ final class Store
             name: $data->name ?? $this->name,
             code: $data->code ?? $this->code,
             isActive: $data->isActive ?? $this->isActive,
-            addresses: $this->addresses
+            addresses: $data->address !== null ? [$data->address] : $this->addresses
         );
     }
 

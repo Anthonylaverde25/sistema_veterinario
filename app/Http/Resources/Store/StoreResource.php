@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Store;
 
+use App\Http\Resources\Addresses\AddressResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +18,7 @@ class StoreResource extends JsonResource
             'name' => $this->getName(),
             'code' => $this->getCode(),
             'is_active' => $this->getIsActive(),
-            'address' => !empty($this->getAddresses()) ? $this->getAddresses()[0] : null,
+            'address' => !empty($this->getAddresses()) ? (new AddressResource($this->getAddresses()[0]))->resolve() : null,
         ];
     }
 }
