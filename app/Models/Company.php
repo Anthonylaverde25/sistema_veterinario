@@ -78,6 +78,11 @@ class Company extends Model
         return $this->hasMany(Store::class);
     }
 
+    public function numberSeries(): HasMany
+    {
+        return $this->hasMany(NumberSeries::class);
+    }
+
     /**
      * Override the Shareable trait's scope to filter Company by id instead of company_id
      * since Company is the root entity, not a child.

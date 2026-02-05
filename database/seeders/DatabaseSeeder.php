@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             PaymentMethodSeeder::class,
             StoreSeeder::class,
             BankAccountSeeder::class,
+            DocumentTypeSeeder::class,
+            NumberSeriesSeeder::class,
         ]);
     }
 }

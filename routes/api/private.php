@@ -15,3 +15,5 @@ require __DIR__ . '/modules/addresses.php';
 require __DIR__ . '/modules/contacts.php';
 require __DIR__ . '/modules/payment_methods.php';
 require __DIR__ . '/modules/stores.php';
+require __DIR__ . '/modules/document_types.php';
+require __DIR__ . '/modules/number_series.php';

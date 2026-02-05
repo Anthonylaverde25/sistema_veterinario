@@ -65,6 +65,21 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Stores\StoreRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Store\EloquentStoreRepositoryCrud::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\DocumentTypes\DocumentTypeRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\DocumentType\EloquentDocumentTypeRepositoryCrud::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\DocumentTypes\DocumentTypeRepositoryActionInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\DocumentType\EloquentDocumentTypeRepositoryAction::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\NumberSeries\NumberSeriesRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\NumberSeries\EloquentNumberSeriesRepositoryCrud::class
+        );
     }
 
     /**
