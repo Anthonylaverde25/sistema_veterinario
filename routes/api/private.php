@@ -17,3 +17,5 @@ require __DIR__ . '/modules/payment_methods.php';
 require __DIR__ . '/modules/stores.php';
 require __DIR__ . '/modules/document_types.php';
 require __DIR__ . '/modules/number_series.php';
+require __DIR__ . '/modules/tax_type.php';
+require __DIR__ . '/modules/tax_rate.php';

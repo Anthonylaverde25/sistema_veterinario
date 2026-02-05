@@ -8,27 +8,29 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class NumberSeriesCreatedResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+
+
+    public static $wrap = 'serie';
     public function toArray(Request $request): array
     {
         /** @var NumberSeries $serie */
         $serie = $this->resource;
 
         return [
+            'id' => $serie->getId(),
+            'company_id' => $serie->getCompanyId(),
+            'document_type_id' => $serie->getDocumentTypeId(),
+            'serie' => $serie->getSerie(),
+            'year' => $serie->getYear(),
+            'current_number' => $serie->getCurrentNumber(),
+            'terms' => $serie->getTerms(),
+        ];
+    }
+
+    public function with(Request $request): array
+    {
+        return [
             'message' => 'Number series created successfully',
-            'data' => [
-                'id' => $serie->getId(),
-                'company_id' => $serie->getCompanyId(),
-                'document_type_id' => $serie->getDocumentTypeId(),
-                'serie' => $serie->getSerie(),
-                'year' => $serie->getYear(),
-                'current_number' => $serie->getCurrentNumber(),
-                'terms' => $serie->getTerms(),
-            ]
         ];
     }
 }

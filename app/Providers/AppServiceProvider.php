@@ -80,6 +80,16 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\NumberSeries\NumberSeriesRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\NumberSeries\EloquentNumberSeriesRepositoryCrud::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\TaxType\TaxTypeRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\TaxType\EloquentTaxTypeRepositoryCrud::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\TaxRate\TaxRateRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\TaxRate\EloquentTaxRateRepositoryCrud::class
+        );
     }
 
     /**
