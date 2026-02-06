@@ -38,4 +38,11 @@ class EloquentPaymentMethodRepositoryActions implements PaymentMethodRepositoryA
     {
         return EloquentPaymentMethod::destroy($id) > 0;
     }
+
+    public function changeStatus(int $id, bool $status): bool
+    {
+        $eloquentModel = EloquentPaymentMethod::findOrFail($id);
+        $eloquentModel->is_active = $status;
+        return $eloquentModel->save();
+    }
 }

@@ -50,4 +50,11 @@ class PaymentMethodActionsController extends Controller
         $this->paymentMethodService->delete($id);
         return response()->json(null, 204);
     }
+
+    public function toggle(int $id): JsonResponse
+    {
+        $this->paymentMethodService->toggleStatus($id);
+
+        return response()->json(new \App\Http\Resources\PaymentMethod\PaymentMethodActionResource(null));
+    }
 }

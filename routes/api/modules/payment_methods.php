@@ -12,5 +12,6 @@ Route::prefix('payment-methods')->group(function () {
     // Write operations
     Route::post('/', [PaymentMethodActionsController::class, 'store']);
     Route::put('/{id}', [PaymentMethodCrudController::class, 'update']);
+    Route::put('/{id}/toggle-status', [PaymentMethodActionsController::class, 'toggle']);
     Route::delete('/{id}', [PaymentMethodActionsController::class, 'destroy']);
 });

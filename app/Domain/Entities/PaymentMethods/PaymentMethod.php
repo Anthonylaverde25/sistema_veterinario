@@ -112,6 +112,11 @@ final class PaymentMethod
         return $this->isActive;
     }
 
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+
     private function validate()
     {
         if (empty($this->name)) {
