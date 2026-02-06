@@ -19,3 +19,4 @@ require __DIR__ . '/modules/document_types.php';
 require __DIR__ . '/modules/number_series.php';
 require __DIR__ . '/modules/tax_type.php';
 require __DIR__ . '/modules/tax_rate.php';
+require __DIR__ . '/modules/families.php';

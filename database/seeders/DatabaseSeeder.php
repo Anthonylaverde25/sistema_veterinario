@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
             BankAccountSeeder::class,
             DocumentTypeSeeder::class,
             NumberSeriesSeeder::class,
+            TaxTypeSeeder::class,
+            TaxRateSeeder::class,
+            FamilySeeder::class,
         ]);
     }
 }

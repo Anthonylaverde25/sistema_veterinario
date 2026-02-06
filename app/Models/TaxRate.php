@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TaxRate extends Model
 {
@@ -39,5 +40,10 @@ class TaxRate extends Model
     public function taxType(): BelongsTo
     {
         return $this->belongsTo(TaxType::class);
+    }
+
+    public function families(): HasMany
+    {
+        return $this->hasMany(Family::class);
     }
 }
