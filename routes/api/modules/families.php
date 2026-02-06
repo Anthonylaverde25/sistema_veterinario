@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Family\FamilyCrudController;
+use App\Http\Controllers\Api\Family\FamilyActionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('families')->group(function () {
@@ -11,5 +12,6 @@ Route::prefix('families')->group(function () {
     // Write operations
     Route::post('/', [FamilyCrudController::class, 'store']);
     Route::put('/{id}', [FamilyCrudController::class, 'update']);
+    Route::put('/{id}/toggle-status', [FamilyActionController::class, 'toggle']);
     Route::delete('/{id}', [FamilyCrudController::class, 'destroy']);
 });

@@ -67,6 +67,11 @@ class AppServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
+            \App\Domain\Interfaces\Stores\StoreRepositoryInterfaceAction::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Store\EloquentStoreRepositoryAction::class
+        );
+
+        $this->app->bind(
             \App\Domain\Interfaces\DocumentTypes\DocumentTypeRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\DocumentType\EloquentDocumentTypeRepositoryCrud::class
         );
@@ -94,6 +99,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Domain\Interfaces\Family\FamilyRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Family\EloquentFamilyRepositoryCrud::class
+        );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Family\FamilyRepositoryInterfaceAction::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Family\EloquentFamilyRepositoryAction::class
         );
     }
 

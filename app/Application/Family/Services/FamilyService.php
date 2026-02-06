@@ -12,6 +12,8 @@ use App\Domain\Entities\Family\DTOs\UpdateFamilyData;
 use App\Domain\Entities\Family\Family;
 use Illuminate\Database\Eloquent\Collection;
 
+use App\Application\Family\UseCases\ToggleFamilyStatusUseCase;
+
 class FamilyService
 {
     public function __construct(
@@ -20,6 +22,7 @@ class FamilyService
         private DeleteFamilyUseCase $deleteFamilyUseCase,
         private GetFamilyByIdUseCase $getFamilyByIdUseCase,
         private GetAllFamiliesUseCase $getAllFamiliesUseCase,
+        private ToggleFamilyStatusUseCase $toggleFamilyStatusUseCase,
     ) {
     }
 
@@ -46,5 +49,10 @@ class FamilyService
     public function index(): array
     {
         return $this->getAllFamiliesUseCase->execute();
+    }
+
+    public function toggleStatus(int $id): bool
+    {
+        return $this->toggleFamilyStatusUseCase->execute($id);
     }
 }

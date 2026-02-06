@@ -11,5 +11,6 @@ Route::prefix('stores')->group(function () {
     // Write operations
     Route::post('/', [StoreCrudController::class, 'store']);
     Route::put('/{id}', [StoreCrudController::class, 'update']);
+    Route::put('/{id}/toggle-status', [\App\Http\Controllers\Api\Store\StoreActionController::class, 'toggle']);
     Route::delete('/{id}', [StoreCrudController::class, 'destroy']);
 });

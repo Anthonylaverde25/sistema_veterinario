@@ -113,6 +113,11 @@ final class Store
         return $this->addresses;
     }
 
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+
     private function validate()
     {
         if (empty($this->name)) {

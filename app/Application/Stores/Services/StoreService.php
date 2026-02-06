@@ -6,7 +6,8 @@ use App\Application\Stores\UseCases\{
     CreateStoreUseCase,
     UpdateStoreUseCase,
     ShowStoreUseCase,
-    IndexStoresUseCase
+    IndexStoresUseCase,
+    ToggleStoreStatusUseCase
 };
 use App\Domain\Entities\Stores\DTOs\{CreateStoreData, UpdateStoreData};
 use App\Domain\Entities\Stores\Store;
@@ -19,6 +20,7 @@ class StoreService
         private UpdateStoreUseCase $updateStoreUseCase,
         private ShowStoreUseCase $showStoreUseCase,
         private IndexStoresUseCase $indexStoresUseCase,
+        private ToggleStoreStatusUseCase $toggleStoreStatusUseCase,
         private StoreRepositoryInterface $repository
     ) {
     }
@@ -41,6 +43,11 @@ class StoreService
     public function index(): array
     {
         return ($this->indexStoresUseCase)();
+    }
+
+    public function toggleStatus(int $id): bool
+    {
+        return $this->toggleStoreStatusUseCase->execute($id);
     }
 
     public function delete(int $id): bool
