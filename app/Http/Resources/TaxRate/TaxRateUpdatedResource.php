@@ -10,11 +10,7 @@ use App\Http\Resources\TaxType\TaxTypeResource;
 
 class TaxRateUpdatedResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+    public static $wrap = 'tax_rate';
     public function toArray(Request $request): array
     {
         /** @var TaxRate $taxRate */
@@ -27,6 +23,13 @@ class TaxRateUpdatedResource extends JsonResource
             'name' => $taxRate->getName(),
             'percentage' => $taxRate->getPercentage(),
             'tax_type' => $taxRate->getTaxType() ? new TaxTypeResource($taxRate->getTaxType()) : null,
+        ];
+    }
+
+    public function with(Request $request): array
+    {
+        return [
+            'message' => 'Tax rate updated successfully',
         ];
     }
 }
