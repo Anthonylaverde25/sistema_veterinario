@@ -28,31 +28,39 @@ class FamilySeeder extends Seeder
             }
 
             if ($taxRate) {
-                Family::firstOrCreate(
+                // Create Linea Blanca
+                $family1 = Family::firstOrCreate(
                     [
-                        'company_id' => $company->id, // Add company_id here to ensure uniqueness per company if needed, or just relying on name? 
-                        // firstOrCreate checks these attributes. 
-                        // If I want multiple families with same name potentially in different companies? Yes.
+                        'company_id' => $company->id,
                         'name' => 'Linea Blanca',
                     ],
                     [
-                        'tax_rate_id' => $taxRate->id,
                         'percentage' => $taxRate->percentage,
                         'is_active' => true,
                     ]
                 );
 
-                Family::firstOrCreate(
+                // Attach tax rate if not already attached
+                if ($family1->taxRates()->where('tax_rate_id', $taxRate->id)->doesntExist()) {
+                    $family1->taxRates()->attach($taxRate->id);
+                }
+
+                // Create Electrónica
+                $family2 = Family::firstOrCreate(
                     [
                         'company_id' => $company->id,
                         'name' => 'Electrónica',
                     ],
                     [
-                        'tax_rate_id' => $taxRate->id,
                         'percentage' => $taxRate->percentage,
                         'is_active' => true,
                     ]
                 );
+
+                // Attach tax rate if not already attached
+                if ($family2->taxRates()->where('tax_rate_id', $taxRate->id)->doesntExist()) {
+                    $family2->taxRates()->attach($taxRate->id);
+                }
             }
         }
     }

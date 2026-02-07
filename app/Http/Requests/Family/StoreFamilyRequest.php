@@ -14,7 +14,8 @@ class StoreFamilyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tax_rate_id' => ['required', 'integer', 'exists:tax_rates,id'],
+            'tax_rate_ids' => ['required', 'array'],
+            'tax_rate_ids.*' => ['integer', 'exists:tax_rates,id'],
             'name' => ['required', 'string', 'max:255'],
             'percentage' => ['required', 'numeric', 'min:0'],
             'is_active' => ['boolean'],

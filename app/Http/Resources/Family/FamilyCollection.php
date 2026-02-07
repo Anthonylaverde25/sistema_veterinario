@@ -17,11 +17,10 @@ class FamilyCollection extends ResourceCollection
             return [
                 'id' => $family->getId(),
                 'company_id' => $family->getCompanyId(),
-                'tax_rate_id' => $family->getTaxRateId(),
                 'name' => $family->getName(),
                 'percentage' => $family->getPercentage(),
                 'is_active' => $family->isActive(),
-                'tax_rate' => $family->getTaxRate() ? new TaxRateResource($family->getTaxRate()) : null,
+                'tax_rates' => TaxRateResource::collection(collect($family->getTaxRates())),
             ];
         })->toArray();
     }

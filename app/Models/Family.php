@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Family extends Model
 {
     use HasFactory, Shareable;
     protected $fillable = [
         'company_id',
-        'tax_rate_id',
         'name',
         'percentage',
     ];
@@ -30,8 +31,8 @@ class Family extends Model
         return $this->belongsTo(Company::class);
     }
 
-    public function taxRate(): BelongsTo
+    public function taxRates(): BelongsToMany
     {
-        return $this->belongsTo(TaxRate::class);
+        return $this->belongsToMany(TaxRate::class);
     }
 }

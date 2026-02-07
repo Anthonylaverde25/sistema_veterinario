@@ -6,7 +6,7 @@ class CreateFamilyData
 {
     public function __construct(
         public readonly int $companyId,
-        public readonly int $taxRateId,
+        public readonly array $taxRateIds,
         public readonly string $name,
         public readonly float $percentage,
         public readonly bool $isActive = true,
@@ -17,7 +17,7 @@ class CreateFamilyData
     {
         return new self(
             companyId: $data['company_id'],
-            taxRateId: $data['tax_rate_id'],
+            taxRateIds: $data['tax_rate_ids'] ?? [],
             name: $data['name'],
             percentage: $data['percentage'],
             isActive: $data['is_active'] ?? true,
@@ -28,7 +28,7 @@ class CreateFamilyData
     {
         return [
             'company_id' => $this->companyId,
-            'tax_rate_id' => $this->taxRateId,
+            'tax_rate_ids' => $this->taxRateIds,
             'name' => $this->name,
             'percentage' => $this->percentage,
             'is_active' => $this->isActive,

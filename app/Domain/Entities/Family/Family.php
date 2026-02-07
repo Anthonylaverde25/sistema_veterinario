@@ -14,11 +14,10 @@ final class Family
     private function __construct(
         private readonly ?int $id,
         private readonly int $companyId,
-        private readonly int $taxRateId,
         private readonly string $name,
         private readonly float $percentage,
         private readonly bool $isActive,
-        private readonly ?TaxRate $taxRate = null
+        private readonly array $taxRates = []
     ) {
         $this->validate();
     }
@@ -28,10 +27,10 @@ final class Family
         return new self(
             id: null,
             companyId: $data->companyId,
-            taxRateId: $data->taxRateId,
             name: $data->name,
             percentage: $data->percentage,
-            isActive: $data->isActive
+            isActive: $data->isActive,
+            taxRates: [] // Initial empty, will be loaded after save
         );
     }
 
@@ -40,11 +39,10 @@ final class Family
         return new self(
             id: $this->id,
             companyId: $this->companyId,
-            taxRateId: $data->taxRateId ?? $this->taxRateId,
             name: $data->name ?? $this->name,
             percentage: $data->percentage ?? $this->percentage,
             isActive: $data->isActive ?? $this->isActive,
-            taxRate: $this->taxRate
+            taxRates: $this->taxRates // Preserve existing, repo will update real relations
         );
     }
 
@@ -53,11 +51,12 @@ final class Family
         return new self(
             id: $family->id,
             companyId: $family->company_id,
-            taxRateId: $family->tax_rate_id,
             name: $family->name,
             percentage: (float) $family->percentage,
             isActive: (bool) $family->is_active,
-            taxRate: $family->relationLoaded('taxRate') ? TaxRate::fromPrimitives($family->taxRate) : null
+            taxRates: $family->relationLoaded('taxRates')
+            ? $family->taxRates->map(fn($taxRate) => TaxRate::fromPrimitives($taxRate))->toArray()
+            : []
         );
     }
 
@@ -65,7 +64,6 @@ final class Family
     {
         return [
             'company_id' => $this->companyId,
-            'tax_rate_id' => $this->taxRateId,
             'name' => $this->name,
             'percentage' => $this->percentage,
             'is_active' => $this->isActive,
@@ -80,11 +78,6 @@ final class Family
     public function getCompanyId(): int
     {
         return $this->companyId;
-    }
-
-    public function getTaxRateId(): int
-    {
-        return $this->taxRateId;
     }
 
     public function getName(): string
@@ -102,9 +95,9 @@ final class Family
         return $this->isActive;
     }
 
-    public function getTaxRate(): ?TaxRate
+    public function getTaxRates(): array
     {
-        return $this->taxRate;
+        return $this->taxRates;
     }
 
     private function validate(): void

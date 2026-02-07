@@ -23,7 +23,6 @@ class FamilyMapper
         }
         $data = $family->toPrimitives();
         $eloquentFamily->company_id = $data['company_id'];
-        $eloquentFamily->tax_rate_id = $data['tax_rate_id'];
         $eloquentFamily->name = $data['name'];
         $eloquentFamily->percentage = $data['percentage'];
         $eloquentFamily->is_active = $data['is_active'];

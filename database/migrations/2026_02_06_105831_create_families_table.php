@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('families', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('tax_rate_id')->constrained()->cascadeOnDelete();
+            // tax_rate_id removed for Many-to_Many relationship
             $table->string('name');
             $table->decimal('percentage', 5, 2);
             $table->boolean('is_active')->default(true);
