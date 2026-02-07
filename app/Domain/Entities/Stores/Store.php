@@ -50,6 +50,23 @@ final class Store
         );
     }
 
+    // public function removeAddress(int $addressId): self
+    // {
+    //     $addresses = array_filter(
+    //         $this->addresses,
+    //         fn(Address $address) => $address->getId() !== $addressId
+    //     );
+
+    //     return new self(
+    //         id: $this->id,
+    //         companyId: $this->companyId,
+    //         name: $this->name,
+    //         code: $this->code,
+    //         isActive: $this->isActive,
+    //         addresses: array_values($addresses)
+    //     );
+    // }
+
     public static function fromPrimitives(EloquentStore $store): self
     {
         return new self(

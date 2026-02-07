@@ -20,4 +20,11 @@ class StoreActionController extends Controller
 
         return response()->json(new StoreActionResource(null));
     }
+
+    public function removeAddress(int $storeId, int $addressId): JsonResponse
+    {
+        $this->storeService->removeAddress($storeId, $addressId);
+
+        return response()->json(null, 204);
+    }
 }

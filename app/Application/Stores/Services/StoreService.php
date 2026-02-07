@@ -7,7 +7,8 @@ use App\Application\Stores\UseCases\{
     UpdateStoreUseCase,
     ShowStoreUseCase,
     IndexStoresUseCase,
-    ToggleStoreStatusUseCase
+    ToggleStoreStatusUseCase,
+    RemoveAddressToStoreUseCase
 };
 use App\Domain\Entities\Stores\DTOs\{CreateStoreData, UpdateStoreData};
 use App\Domain\Entities\Stores\Store;
@@ -21,6 +22,7 @@ class StoreService
         private ShowStoreUseCase $showStoreUseCase,
         private IndexStoresUseCase $indexStoresUseCase,
         private ToggleStoreStatusUseCase $toggleStoreStatusUseCase,
+        private RemoveAddressToStoreUseCase $removeAddressToStoreUseCase,
         private StoreRepositoryInterface $repository
     ) {
     }
@@ -48,6 +50,11 @@ class StoreService
     public function toggleStatus(int $id): bool
     {
         return $this->toggleStoreStatusUseCase->execute($id);
+    }
+
+    public function removeAddress(int $storeId, int $addressId): void
+    {
+        $this->removeAddressToStoreUseCase->execute($storeId, $addressId);
     }
 
     public function delete(int $id): bool

@@ -28,8 +28,8 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \App\Models\Address::observe(\App\Observers\AddressObserver::class);
-        \App\Models\Contact::observe(\App\Observers\ContactObserver::class);
+        \App\Models\Address::observe(\App\Infrastructure\Observers\AddressObserver::class);
+        \App\Models\Contact::observe(\App\Infrastructure\Observers\ContactObserver::class);
     }
 
     /**

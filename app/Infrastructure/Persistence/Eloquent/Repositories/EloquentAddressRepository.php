@@ -58,6 +58,7 @@ class EloquentAddressRepository implements AddressRepositoryInterface
 
     public function delete(int $id): bool
     {
+
         return EloquentAddress::destroy($id) > 0;
     }
 
