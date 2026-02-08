@@ -10,6 +10,7 @@ final readonly class CreateTaxTypeData
         public string $code,
         public string $description,
         public bool $isActive = true,
+        public \App\Enums\TaxOperation $operation = \App\Enums\TaxOperation::ADD,
     ) {
     }
 
@@ -21,6 +22,9 @@ final readonly class CreateTaxTypeData
             code: $data['code'],
             description: $data['description'],
             isActive: $data['is_active'] ?? true,
+            operation: isset($data['operation'])
+            ? \App\Enums\TaxOperation::tryFrom($data['operation']) ?? \App\Enums\TaxOperation::ADD
+            : \App\Enums\TaxOperation::ADD,
         );
     }
 
@@ -32,6 +36,7 @@ final readonly class CreateTaxTypeData
             'code' => $this->code,
             'description' => $this->description,
             'is_active' => $this->isActive,
+            'operation' => $this->operation->value,
         ];
     }
 }

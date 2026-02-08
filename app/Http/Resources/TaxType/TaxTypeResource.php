@@ -8,11 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class TaxTypeResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+    public static $wrap = 'tax_type';
     public function toArray(Request $request): array
     {
         /** @var TaxType $taxType */
@@ -25,6 +21,8 @@ class TaxTypeResource extends JsonResource
             'code' => $taxType->getCode(),
             'description' => $taxType->getDescription(),
             'is_active' => $taxType->getIsActive(),
+            'operation' => $taxType->getOperation()->value,
+            'operation_label' => $taxType->getOperation()->label(),
         ];
     }
 }

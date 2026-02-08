@@ -9,6 +9,7 @@ final readonly class UpdateTaxTypeData
         public ?string $code = null,
         public ?string $description = null,
         public ?bool $isActive = null,
+        public ?\App\Enums\TaxOperation $operation = null,
     ) {
     }
 
@@ -19,6 +20,7 @@ final readonly class UpdateTaxTypeData
             code: $data['code'] ?? null,
             description: $data['description'] ?? null,
             isActive: $data['is_active'] ?? null,
+            operation: isset($data['operation']) ? \App\Enums\TaxOperation::tryFrom($data['operation']) : null,
         );
     }
 
@@ -37,6 +39,9 @@ final readonly class UpdateTaxTypeData
         }
         if ($this->isActive !== null) {
             $result['is_active'] = $this->isActive;
+        }
+        if ($this->operation !== null) {
+            $result['operation'] = $this->operation->value;
         }
 
         return $result;

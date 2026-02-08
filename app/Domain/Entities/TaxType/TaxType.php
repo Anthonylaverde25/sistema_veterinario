@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Domain\Entities\TaxType;
 
 use App\Domain\Entities\TaxType\DTOs\{CreateTaxTypeData, UpdateTaxTypeData};
+use App\Enums\TaxOperation;
 use App\Models\TaxType as EloquentTaxType;
 
 final class TaxType
@@ -13,7 +14,8 @@ final class TaxType
         private readonly string $name,
         private readonly string $code,
         private readonly string $description,
-        private readonly bool $isActive
+        private readonly bool $isActive,
+        private readonly TaxOperation $operation
     ) {
         $this->validate();
     }
@@ -26,7 +28,8 @@ final class TaxType
             name: $data->name,
             code: $data->code,
             description: $data->description,
-            isActive: $data->isActive
+            isActive: $data->isActive,
+            operation: $data->operation
         );
     }
 
@@ -38,7 +41,8 @@ final class TaxType
             name: $data->name ?? $this->name,
             code: $data->code ?? $this->code,
             description: $data->description ?? $this->description,
-            isActive: $data->isActive ?? $this->isActive
+            isActive: $data->isActive ?? $this->isActive,
+            operation: $data->operation ?? $this->operation
         );
     }
 
@@ -50,7 +54,8 @@ final class TaxType
             name: $taxType->name,
             code: $taxType->code,
             description: $taxType->description,
-            isActive: $taxType->is_active
+            isActive: $taxType->is_active,
+            operation: $taxType->operation
         );
     }
 
@@ -62,6 +67,7 @@ final class TaxType
             'code' => $this->code,
             'description' => $this->description,
             'is_active' => $this->isActive,
+            'operation' => $this->operation,
         ];
     }
 
@@ -98,6 +104,11 @@ final class TaxType
     public function getIsActive(): bool
     {
         return $this->isActive;
+    }
+
+    public function getOperation(): \App\Enums\TaxOperation
+    {
+        return $this->operation;
     }
 
     private function validate()

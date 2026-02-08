@@ -26,6 +26,7 @@ class UpdateTaxTypeRequest extends FormRequest
             'code' => 'nullable|string|max:50',
             'description' => 'nullable|string|max:500',
             'is_active' => 'nullable|boolean',
+            'operation' => ['nullable', \Illuminate\Validation\Rule::enum(\App\Enums\TaxOperation::class)],
         ];
     }
 }

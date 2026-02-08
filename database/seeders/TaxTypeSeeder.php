@@ -19,18 +19,21 @@ class TaxTypeSeeder extends Seeder
                 'code' => 'vat',
                 'description' => 'Impuesto al Valor Agregado',
                 'is_active' => true,
+                'operation' => \App\Enums\TaxOperation::ADD,
             ],
             [
                 'name' => 'Retención',
                 'code' => 'withholding',
                 'description' => 'Retención de Impuestos',
                 'is_active' => true,
+                'operation' => \App\Enums\TaxOperation::SUBTRACT,
             ],
             [
                 'name' => 'Recargo',
                 'code' => 'surcharge',
                 'description' => 'Recargo de Equivalencia',
                 'is_active' => true,
+                'operation' => \App\Enums\TaxOperation::ADD,
             ],
         ];
 
@@ -47,6 +50,7 @@ class TaxTypeSeeder extends Seeder
                         'name' => $taxType['name'],
                         'description' => $taxType['description'],
                         'is_active' => $taxType['is_active'],
+                        'operation' => $taxType['operation'],
                     ]
                 );
             }

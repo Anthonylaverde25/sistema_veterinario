@@ -8,11 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class TaxTypeUpdatedResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+
+
+    public static $wrap = 'tax_type';
     public function toArray(Request $request): array
     {
         /** @var TaxType $taxType */

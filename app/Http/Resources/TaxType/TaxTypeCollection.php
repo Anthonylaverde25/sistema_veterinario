@@ -20,6 +20,8 @@ class TaxTypeCollection extends ResourceCollection
                 'code' => $taxType->getCode(),
                 'description' => $taxType->getDescription(),
                 'is_active' => $taxType->getIsActive(),
+                'operation' => $taxType->getOperation()->value,
+                'operation_label' => $taxType->getOperation()->label(),
             ];
         })->toArray();
     }

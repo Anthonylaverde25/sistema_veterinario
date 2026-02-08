@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\API\TaxType;
+namespace App\Http\Controllers\Api\TaxType;
 
 use App\Http\Controllers\Controller;
 use App\Application\TaxType\Services\TaxTypeService;
@@ -46,5 +46,11 @@ class TaxTypeCrudController extends Controller
         $data = UpdateTaxTypeData::fromArray($request->validated());
         $taxType = $this->taxTypeService->update($id, $data);
         return new TaxTypeUpdatedResource($taxType);
+    }
+
+    public function destroy(int $id): \Illuminate\Http\JsonResponse
+    {
+        $this->taxTypeService->delete($id);
+        return response()->json(['message' => 'Tax type deleted successfully'], 200);
     }
 }

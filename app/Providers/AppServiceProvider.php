@@ -92,6 +92,11 @@ class AppServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
+            \App\Domain\Interfaces\TaxType\TaxTypeRepositoryInterfaceAction::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\TaxType\EloquentTaxTypeRepositoryAction::class
+        );
+
+        $this->app->bind(
             \App\Domain\Interfaces\TaxRate\TaxRateRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\TaxRate\EloquentTaxRateRepositoryCrud::class
         );

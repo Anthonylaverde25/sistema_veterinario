@@ -7,6 +7,7 @@ use App\Application\TaxType\UseCases\ShowTaxTypeUseCase;
 use App\Application\TaxType\UseCases\CreateTaxTypeUseCase;
 use App\Application\TaxType\UseCases\UpdateTaxTypeUseCase;
 use App\Application\TaxType\UseCases\DeleteTaxTypeUseCase;
+use App\Application\TaxType\UseCases\ToggleTaxTypeStatusUseCase;
 use App\Domain\Entities\TaxType\DTOs\CreateTaxTypeData;
 use App\Domain\Entities\TaxType\DTOs\UpdateTaxTypeData;
 
@@ -17,7 +18,8 @@ class TaxTypeService
         public readonly ShowTaxTypeUseCase $showTaxTypeUseCase,
         public readonly CreateTaxTypeUseCase $createTaxTypeUseCase,
         public readonly UpdateTaxTypeUseCase $updateTaxTypeUseCase,
-        public readonly DeleteTaxTypeUseCase $deleteTaxTypeUseCase
+        public readonly DeleteTaxTypeUseCase $deleteTaxTypeUseCase,
+        public readonly ToggleTaxTypeStatusUseCase $toggleTaxTypeStatusUseCase
     ) {
     }
 
@@ -44,5 +46,10 @@ class TaxTypeService
     public function delete(int $id): bool
     {
         return ($this->deleteTaxTypeUseCase)($id);
+    }
+
+    public function toggleStatus(int $id): bool
+    {
+        return ($this->toggleTaxTypeStatusUseCase)($id);
     }
 }
