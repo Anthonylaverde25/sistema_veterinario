@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             TaxTypeSeeder::class,
             TaxRateSeeder::class,
             FamilySeeder::class,
+            PartnerSeeder::class,
         ]);
     }
 }

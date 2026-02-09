@@ -15,6 +15,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Partner
+        $this->app->bind(
+            \App\Domain\Interfaces\Partner\PartnerRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Partner\EloquentPartnerRepositoryCrud::class
+        );
         // Repository bindings
         $this->app->bind(
             UserRepositoryInterface::class,
