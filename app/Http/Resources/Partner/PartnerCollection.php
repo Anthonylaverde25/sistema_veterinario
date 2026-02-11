@@ -19,7 +19,13 @@ class PartnerCollection extends ResourceCollection
                 'cif' => $p->getCif(),
                 'vat_number' => $p->getVatNumber(),
                 'payment_method_id' => $p->getPaymentMethodId(),
+                'type' => $p->getType()->value,
                 'contact' => $p->getContacts(),
+                'roles' => $p->getRoles()->map(fn($role) => [
+                    'role' => $role->role,
+                    'status' => $role->status,
+                ]),
+                'bank_accounts' => $p->getBankAccounts(),
                 'created_at' => $p->getCreatedAt(),
                 'updated_at' => $p->getUpdatedAt(),
             ];

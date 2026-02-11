@@ -17,9 +17,11 @@ class Partner
         private readonly ?string $vat_number,
         private readonly ?string $cif,
         private readonly ?int $payment_method_id,
+        private readonly \App\Domain\Enums\PartnerType $type,
         private readonly Collection $roles,
         private readonly Collection $addresses,
         private readonly Collection $contacts,
+        private readonly Collection $bankAccounts,
         private readonly ?\DateTime $created_at = null,
         private readonly ?\DateTime $updated_at = null
     ) {
@@ -36,9 +38,11 @@ class Partner
             vat_number: $data->vat_number,
             cif: $data->cif,
             payment_method_id: $data->payment_method_id,
+            type: $data->type,
             roles: new Collection(),
             addresses: new Collection(),
             contacts: new Collection(),
+            bankAccounts: new Collection(),
             created_at: new \DateTime(),
             updated_at: new \DateTime()
         );
@@ -54,9 +58,11 @@ class Partner
             vat_number: $data->vat_number ?? $this->vat_number,
             cif: $data->cif ?? $this->cif,
             payment_method_id: $data->payment_method_id ?? $this->payment_method_id,
+            type: $data->type ?? $this->type,
             roles: $this->roles,
             addresses: $this->addresses,
             contacts: $this->contacts,
+            bankAccounts: $this->bankAccounts,
             created_at: $this->created_at,
             updated_at: new \DateTime()
         );
@@ -70,9 +76,11 @@ class Partner
         ?string $vat_number,
         ?string $cif,
         ?int $payment_method_id,
+        string|\App\Domain\Enums\PartnerType $type, // Accept string or Enum
         $roles,
         $addresses,
         $contacts,
+        $bankAccounts,
         $created_at = null,
         $updated_at = null
     ): self {
@@ -84,9 +92,11 @@ class Partner
             vat_number: $vat_number,
             cif: $cif,
             payment_method_id: $payment_method_id,
+            type: $type instanceof \App\Domain\Enums\PartnerType ? $type : \App\Domain\Enums\PartnerType::from($type),
             roles: $roles ?? new Collection(),
             addresses: $addresses ?? new Collection(),
             contacts: $contacts ?? new Collection(),
+            bankAccounts: $bankAccounts ?? new Collection(),
             created_at: $created_at ? new \DateTime($created_at) : null,
             updated_at: $updated_at ? new \DateTime($updated_at) : null
         );
@@ -101,6 +111,7 @@ class Partner
             'vat_number' => $this->vat_number,
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
+            'type' => $this->type->value,
         ];
     }
 
@@ -140,6 +151,11 @@ class Partner
         return $this->payment_method_id;
     }
 
+    public function getType(): \App\Domain\Enums\PartnerType
+    {
+        return $this->type;
+    }
+
     public function getRoles(): Collection
     {
         return $this->roles;
@@ -153,6 +169,11 @@ class Partner
     public function getContacts(): Collection
     {
         return $this->contacts;
+    }
+
+    public function getBankAccounts(): Collection
+    {
+        return $this->bankAccounts;
     }
 
     public function getCreatedAt(): ?string
@@ -182,9 +203,11 @@ class Partner
             'vat_number' => $this->vat_number,
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
-            'roles' => $this->roles,
-            'addresses' => $this->addresses,
+            'type' => $this->type->value,
+            'roles' => $this->roles->toArray(),
+            'addresses' => $this->addresses->toArray(),
             'contacts' => $this->contacts,
+            'bank_accounts' => $this->bankAccounts,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];

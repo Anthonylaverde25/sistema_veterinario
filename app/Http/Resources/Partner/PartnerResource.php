@@ -20,14 +20,18 @@ class PartnerResource extends JsonResource
             'vat_number' => $partner->getVatNumber(),
             'cif' => $partner->getCif(),
             'payment_method_id' => $partner->getPaymentMethodId(),
+            'type' => $partner->getType()->value,
             'roles' => $partner->getRoles()->map(fn($role) => [
                 'role' => $role->role,
                 'status' => $role->status,
             ]),
-            'addresses' => $partner->getAddresses(), // Can be resources too if needed
-            'contacts' => $partner->getContacts(),
+            'address' => $partner->getAddresses(), // Can be resources too if needed
+            'contact' => $partner->getContacts(),
+            'bank_accounts' => $partner->getBankAccounts(),
             'created_at' => $partner->getCreatedAt(),
             'updated_at' => $partner->getUpdatedAt(),
         ];
     }
+
+
 }

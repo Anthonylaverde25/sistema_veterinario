@@ -19,6 +19,11 @@ class Partner extends Model
         'vat_number',
         'cif',
         'payment_method_id',
+        'type',
+    ];
+
+    protected $casts = [
+        'type' => \App\Domain\Enums\PartnerType::class,
     ];
 
     public function roles(): HasMany
@@ -44,6 +49,11 @@ class Partner extends Model
     public function contacts(): MorphMany
     {
         return $this->morphMany(Contact::class, 'contactable');
+    }
+
+    public function bankAccounts(): MorphMany
+    {
+        return $this->morphMany(BankAccount::class, 'bankable');
     }
 
 

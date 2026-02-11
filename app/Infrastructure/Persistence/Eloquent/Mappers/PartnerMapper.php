@@ -18,9 +18,11 @@ class PartnerMapper
             vat_number: $partner->vat_number,
             cif: $partner->cif,
             payment_method_id: $partner->payment_method_id,
+            type: $partner->type,
             roles: $partner->relationLoaded('roles') ? $partner->roles : new Collection(),
             addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection(),
             contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection(),
+            bankAccounts: $partner->relationLoaded('bankAccounts') ? $partner->bankAccounts : new Collection(),
             created_at: $partner->created_at?->format('Y-m-d H:i:s'),
             updated_at: $partner->updated_at?->format('Y-m-d H:i:s')
         );
@@ -36,6 +38,7 @@ class PartnerMapper
         $eloquentPartner->vat_number = $partner->getVatNumber();
         $eloquentPartner->cif = $partner->getCif();
         $eloquentPartner->payment_method_id = $partner->getPaymentMethodId();
+        $eloquentPartner->type = $partner->getType();
 
         return $eloquentPartner;
     }

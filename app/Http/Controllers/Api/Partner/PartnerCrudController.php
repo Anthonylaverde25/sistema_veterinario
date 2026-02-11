@@ -32,7 +32,9 @@ class PartnerCrudController extends Controller
         $data = CreatePartnerData::fromRequest($request->validated());
         $partner = $this->service->create($data);
 
-        return new PartnerResource($partner);
+        return (new PartnerResource($partner))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show($id)

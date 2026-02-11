@@ -11,6 +11,8 @@ class UpdatePartnerData
         public readonly ?string $cif = null,
         public readonly ?int $payment_method_id = null,
         public readonly ?array $roles = null,
+        public readonly ?array $bankAccounts = null,
+        public readonly ?\App\Domain\Enums\PartnerType $type = null,
     ) {
     }
 
@@ -22,7 +24,9 @@ class UpdatePartnerData
             vat_number: $data['vat_number'] ?? null,
             cif: $data['cif'] ?? null,
             payment_method_id: $data['payment_method_id'] ?? null,
-            roles: $data['roles'] ?? null
+            roles: $data['roles'] ?? null,
+            bankAccounts: $data['bank_accounts'] ?? null,
+            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) : null
         );
     }
 }

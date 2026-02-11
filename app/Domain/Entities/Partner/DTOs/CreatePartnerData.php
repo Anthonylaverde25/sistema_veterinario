@@ -13,22 +13,40 @@ class CreatePartnerData
         public readonly ?int $payment_method_id,
         public readonly array $roles = [],
         public readonly array $addresses = [], // For initial creation if needed
-        public readonly array $contacts = []   // For initial creation if needed
+        public readonly ?array $contacts = [],
+        public readonly ?array $bankAccounts = [], // For initial creation if needed
+        public readonly \App\Domain\Enums\PartnerType $type = \App\Domain\Enums\PartnerType::COMPANY // Default
     ) {
     }
 
     public static function fromRequest(array $data): self
     {
+        $roles = $data['roles'] ?? [];
+
+        if (isset($data['role'])) {
+            $roles = [$data['role']];
+        }
+
+        // If 'client_supplier', add 'client' and 'supplier'
+        if (
+            (isset($data['role']) && $data['role'] === 'client_supplier') ||
+            (isset($data['roles']) && in_array('client_supplier', $data['roles']))
+        ) {
+            $roles = ['client', 'supplier'];
+        }
+
         return new self(
-            company_id: $data['company_id'],
+            company_id: $data['company_id'] ?? null,
             name: $data['name'],
             comercial_name: $data['comercial_name'] ?? null,
             vat_number: $data['vat_number'] ?? null,
             cif: $data['cif'] ?? null,
             payment_method_id: $data['payment_method_id'] ?? null,
-            roles: $data['roles'] ?? [],
-            addresses: $data['addresses'] ?? [],
-            contacts: $data['contacts'] ?? []
+            roles: $roles,
+            addresses: $data['address'] ?? [],
+            contacts: $data['contact'] ?? [],
+            bankAccounts: $data['bank_accounts'] ?? [],
+            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) ?? \App\Domain\Enums\PartnerType::COMPANY : \App\Domain\Enums\PartnerType::COMPANY
         );
     }
 }

@@ -14,13 +14,49 @@ class StorePartnerRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'company_id' => ['required', 'exists:companies,id'],
             'name' => ['required', 'string', 'max:255'],
             'comercial_name' => ['nullable', 'string', 'max:255'],
-            'vat_number' => ['nullable', 'string', 'max:50'],
-            'cif' => ['nullable', 'string', 'max:50'],
+            'vat_number' => ['nullable', 'string', 'max:20'],
+            'cif' => ['nullable', 'string', 'max:20'],
             'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
-            'roles' => ['nullable', 'array'], // e.g. ['client', 'provider']
-            'roles.*' => ['string', 'in:client,provider,employee'], // Validate allowed roles
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['string', 'in:client,supplier,employee,client_supplier'],
+            'role' => ['nullable', 'string', 'in:client,supplier,employee,client_supplier,prospect'],
+            'type' => ['nullable', 'string', 'in:person,company,public_organization'],
+            'address' => ['nullable', 'array'],
+            'address.*.street' => ['nullable', 'string', 'max:255'],
+            'address.*.city' => ['nullable', 'string', 'max:255'],
+            'address.*.state' => ['nullable', 'string', 'max:255'],
+            'address.*.postal_code' => ['nullable', 'string', 'max:20'],
+            'address.*.country' => ['nullable', 'string', 'max:100'],
+            'contact' => ['nullable', 'array'],
+            'contact.*.email' => ['nullable', 'email', 'max:255'],
+            'contact.*.phone' => ['nullable', 'string', 'max:50'],
+            'contact.*.default' => ['nullable', 'boolean'],
+            'bank_accounts' => ['nullable', 'array'],
+            'bank_accounts.*.name' => ['nullable', 'string', 'max:255'],
+            'bank_accounts.*.account_holder' => ['nullable', 'string', 'max:255'],
+            'bank_accounts.*.account_number' => ['nullable', 'string', 'max:255'],
+            'bank_accounts.*.swift' => ['nullable', 'string', 'max:50'],
+            'bank_accounts.*.default' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'company_id' => auth()->user()->active_company_id,
+        ]);
+    }
+
+    public function validated($key = null, $default = null)
+    {
+        $validated = parent::validated($key, $default);
+        $validated['company_id'] = auth()->user()->active_company_id;
+        return $validated;
     }
 }

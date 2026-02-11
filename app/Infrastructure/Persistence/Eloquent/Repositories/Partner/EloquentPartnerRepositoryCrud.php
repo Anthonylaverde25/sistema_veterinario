@@ -15,7 +15,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
     public function index(): Collection
     {
         $partners = EloquentPartner::forActiveCompany()
-            ->with(['roles', 'addresses', 'contacts', 'paymentMethod'])
+            ->with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts'])
             ->get();
 
         return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
@@ -23,7 +23,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
 
     public function show(int $id): ?Partner
     {
-        $partner = EloquentPartner::with(['roles', 'addresses', 'contacts', 'paymentMethod'])
+        $partner = EloquentPartner::with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts'])
             ->find($id);
 
         if (!$partner) {
@@ -51,9 +51,39 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             }
         }
 
-        // Handling Addresses/Contacts would go here if passed in DTO
+        // Handling Addresses
+        if (!empty($data->addresses)) {
+            foreach ($data->addresses as $addressData) {
+                // Remove null values to let DB defaults work or avoid errors
+                $addressData = array_filter($addressData, fn($value) => !is_null($value));
+                if (!empty($addressData)) {
+                    $partner->addresses()->create($addressData);
+                }
+            }
+        }
 
-        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts']));
+        // Handling Contacts
+        if (!empty($data->contacts)) {
+            foreach ($data->contacts as $contactData) {
+                $contactData = array_filter($contactData, fn($value) => !is_null($value));
+                if (!empty($contactData)) {
+                    $partner->contacts()->create($contactData);
+                }
+            }
+        }
+
+        // Handling Bank Accounts
+        if (!empty($data->bankAccounts)) {
+            foreach ($data->bankAccounts as $bankData) {
+                // Remove null values
+                $bankData = array_filter($bankData, fn($value) => !is_null($value));
+                if (!empty($bankData)) {
+                    $partner->bankAccounts()->create($bankData);
+                }
+            }
+        }
+
+        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts']));
     }
 
     public function update(int $id, UpdatePartnerData $data): Partner
@@ -70,7 +100,46 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             // We can implement a sync logic later if required.
         }
 
-        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts']));
+        // Handling Bank Accounts
+        if (!is_null($data->bankAccounts)) {
+            // Get IDs from payload to identify which ones to keep/update
+            $payloadIds = [];
+            foreach ($data->bankAccounts as $bankData) {
+                if (isset($bankData['id']) && $bankData['id']) {
+                    $payloadIds[] = $bankData['id'];
+                }
+            }
+
+            // Get existing IDs from DB
+            $existingIds = $partner->bankAccounts()->pluck('id')->toArray();
+
+            // Identify IDs to delete (Existing - Payload)
+            $idsToDelete = array_diff($existingIds, $payloadIds);
+
+            if (!empty($idsToDelete)) {
+                $partner->bankAccounts()->whereIn('id', $idsToDelete)->delete();
+            }
+
+            foreach ($data->bankAccounts as $bankData) {
+                // Remove null values
+                $bankData = array_filter($bankData, fn($value) => !is_null($value));
+                if (empty($bankData))
+                    continue;
+
+                if (isset($bankData['id']) && $bankData['id']) {
+                    // Update existing
+                    $bankAccount = $partner->bankAccounts()->find($bankData['id']);
+                    if ($bankAccount) {
+                        $bankAccount->update($bankData);
+                    }
+                } else {
+                    // Create new
+                    $partner->bankAccounts()->create($bankData);
+                }
+            }
+        }
+
+        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts']));
     }
 
     public function delete(int $id): bool
