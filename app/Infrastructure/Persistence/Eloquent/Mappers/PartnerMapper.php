@@ -20,20 +20,22 @@ class PartnerMapper
             payment_method_id: $partner->payment_method_id,
             roles: $partner->relationLoaded('roles') ? $partner->roles : new Collection(),
             addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection(),
-            contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection()
+            contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection(),
+            created_at: $partner->created_at?->format('Y-m-d H:i:s'),
+            updated_at: $partner->updated_at?->format('Y-m-d H:i:s')
         );
     }
 
     public static function toEloquent(Partner $partner): EloquentPartner
     {
         $eloquentPartner = new EloquentPartner();
-        $eloquentPartner->id = $partner->id;
-        $eloquentPartner->company_id = $partner->company_id;
-        $eloquentPartner->name = $partner->name;
-        $eloquentPartner->comercial_name = $partner->comercial_name;
-        $eloquentPartner->vat_number = $partner->vat_number;
-        $eloquentPartner->cif = $partner->cif;
-        $eloquentPartner->payment_method_id = $partner->payment_method_id;
+        $eloquentPartner->id = $partner->getId();
+        $eloquentPartner->company_id = $partner->getCompanyId();
+        $eloquentPartner->name = $partner->getName();
+        $eloquentPartner->comercial_name = $partner->getComercialName();
+        $eloquentPartner->vat_number = $partner->getVatNumber();
+        $eloquentPartner->cif = $partner->getCif();
+        $eloquentPartner->payment_method_id = $partner->getPaymentMethodId();
 
         return $eloquentPartner;
     }

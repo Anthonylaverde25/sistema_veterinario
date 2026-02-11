@@ -7,27 +7,27 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PartnerResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
+    public static $wrap = 'partner';
     public function toArray(Request $request): array
     {
+        $partner = $this->resource;
+
         return [
-            'id' => $this->id,
-            'company_id' => $this->company_id,
-            'name' => $this->name,
-            'comercial_name' => $this->comercial_name,
-            'vat_number' => $this->vat_number,
-            'cif' => $this->cif,
-            'payment_method_id' => $this->payment_method_id,
-            'roles' => $this->roles->map(fn($role) => [
+            'id' => $partner->getId(),
+            'company_id' => $partner->getCompanyId(),
+            'name' => $partner->getName(),
+            'comercial_name' => $partner->getComercialName(),
+            'vat_number' => $partner->getVatNumber(),
+            'cif' => $partner->getCif(),
+            'payment_method_id' => $partner->getPaymentMethodId(),
+            'roles' => $partner->getRoles()->map(fn($role) => [
                 'role' => $role->role,
                 'status' => $role->status,
             ]),
-            'addresses' => $this->addresses, // Can be resources too if needed
-            'contacts' => $this->contacts,
+            'addresses' => $partner->getAddresses(), // Can be resources too if needed
+            'contacts' => $partner->getContacts(),
+            'created_at' => $partner->getCreatedAt(),
+            'updated_at' => $partner->getUpdatedAt(),
         ];
     }
 }

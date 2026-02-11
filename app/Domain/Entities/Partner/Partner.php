@@ -19,7 +19,9 @@ class Partner
         private readonly ?int $payment_method_id,
         private readonly Collection $roles,
         private readonly Collection $addresses,
-        private readonly Collection $contacts
+        private readonly Collection $contacts,
+        private readonly ?\DateTime $created_at = null,
+        private readonly ?\DateTime $updated_at = null
     ) {
         $this->validate();
     }
@@ -36,7 +38,9 @@ class Partner
             payment_method_id: $data->payment_method_id,
             roles: new Collection(),
             addresses: new Collection(),
-            contacts: new Collection()
+            contacts: new Collection(),
+            created_at: new \DateTime(),
+            updated_at: new \DateTime()
         );
     }
 
@@ -52,7 +56,9 @@ class Partner
             payment_method_id: $data->payment_method_id ?? $this->payment_method_id,
             roles: $this->roles,
             addresses: $this->addresses,
-            contacts: $this->contacts
+            contacts: $this->contacts,
+            created_at: $this->created_at,
+            updated_at: new \DateTime()
         );
     }
 
@@ -66,7 +72,9 @@ class Partner
         ?int $payment_method_id,
         $roles,
         $addresses,
-        $contacts
+        $contacts,
+        $created_at = null,
+        $updated_at = null
     ): self {
         return new self(
             id: $id,
@@ -78,7 +86,9 @@ class Partner
             payment_method_id: $payment_method_id,
             roles: $roles ?? new Collection(),
             addresses: $addresses ?? new Collection(),
-            contacts: $contacts ?? new Collection()
+            contacts: $contacts ?? new Collection(),
+            created_at: $created_at ? new \DateTime($created_at) : null,
+            updated_at: $updated_at ? new \DateTime($updated_at) : null
         );
     }
 
@@ -99,17 +109,60 @@ class Partner
     {
         return $this->id;
     }
+
+    public function getCompanyId(): int
+    {
+        return $this->company_id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function getComercialName(): ?string
+    {
+        return $this->comercial_name;
+    }
+
+    public function getVatNumber(): ?string
+    {
+        return $this->vat_number;
+    }
+
+    public function getCif(): ?string
+    {
+        return $this->cif;
+    }
+
+    public function getPaymentMethodId(): ?int
+    {
+        return $this->payment_method_id;
+    }
+
     public function getRoles(): Collection
     {
         return $this->roles;
     }
+
     public function getAddresses(): Collection
     {
         return $this->addresses;
     }
+
     public function getContacts(): Collection
     {
         return $this->contacts;
+    }
+
+    public function getCreatedAt(): ?string
+    {
+        return $this->created_at?->format('Y-m-d H:i:s');
+    }
+
+    public function getUpdatedAt(): ?string
+    {
+        return $this->updated_at?->format('Y-m-d H:i:s');
     }
 
     private function validate(): void
@@ -132,6 +185,8 @@ class Partner
             'roles' => $this->roles,
             'addresses' => $this->addresses,
             'contacts' => $this->contacts,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }
 }

@@ -7,18 +7,22 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class PartnerCollection extends ResourceCollection
 {
-    /**
-     * Transform the resource collection into an array.
-     *
-     * @return array<int|string, mixed>
-     */
+    public static $wrap = 'partners';
     public function toArray(Request $request): array
     {
-        return [
-            'data' => $this->collection,
-            'meta' => [
-                'total' => $this->collection->count(),
-            ],
-        ];
+        return $this->collection->map(function ($p) {
+            return [
+                'id' => $p->getId(),
+                'name' => $p->getName(),
+                'comercial_name' => $p->getComercialName(),
+                'address' => $p->getAddresses(),
+                'cif' => $p->getCif(),
+                'vat_number' => $p->getVatNumber(),
+                'payment_method_id' => $p->getPaymentMethodId(),
+                'contact' => $p->getContacts(),
+                'created_at' => $p->getCreatedAt(),
+                'updated_at' => $p->getUpdatedAt(),
+            ];
+        })->toArray();
     }
 }
