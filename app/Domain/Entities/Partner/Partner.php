@@ -4,6 +4,7 @@ namespace App\Domain\Entities\Partner;
 
 use App\Domain\Entities\Partner\DTOs\CreatePartnerData;
 use App\Domain\Entities\Partner\DTOs\UpdatePartnerData;
+use App\Domain\Enums\PartnerType;
 use App\Models\PartnerRole;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -17,11 +18,13 @@ class Partner
         private readonly ?string $vat_number,
         private readonly ?string $cif,
         private readonly ?int $payment_method_id,
-        private readonly \App\Domain\Enums\PartnerType $type,
+        private readonly PartnerType $type,
         private readonly Collection $roles,
         private readonly Collection $addresses,
         private readonly Collection $contacts,
         private readonly Collection $bankAccounts,
+        private readonly Collection $saleTaxes,
+        private readonly Collection $purchaseTaxes,
         private readonly ?\DateTime $created_at = null,
         private readonly ?\DateTime $updated_at = null
     ) {
@@ -43,6 +46,8 @@ class Partner
             addresses: new Collection(),
             contacts: new Collection(),
             bankAccounts: new Collection(),
+            saleTaxes: new Collection(),
+            purchaseTaxes: new Collection(),
             created_at: new \DateTime(),
             updated_at: new \DateTime()
         );
@@ -63,6 +68,8 @@ class Partner
             addresses: $this->addresses,
             contacts: $this->contacts,
             bankAccounts: $this->bankAccounts,
+            saleTaxes: $this->saleTaxes,
+            purchaseTaxes: $this->purchaseTaxes,
             created_at: $this->created_at,
             updated_at: new \DateTime()
         );
@@ -76,11 +83,13 @@ class Partner
         ?string $vat_number,
         ?string $cif,
         ?int $payment_method_id,
-        string|\App\Domain\Enums\PartnerType $type, // Accept string or Enum
+        string|PartnerType $type, // Accept string or Enum
         $roles,
         $addresses,
         $contacts,
         $bankAccounts,
+        $saleTaxes = null,
+        $purchaseTaxes = null,
         $created_at = null,
         $updated_at = null
     ): self {
@@ -92,11 +101,13 @@ class Partner
             vat_number: $vat_number,
             cif: $cif,
             payment_method_id: $payment_method_id,
-            type: $type instanceof \App\Domain\Enums\PartnerType ? $type : \App\Domain\Enums\PartnerType::from($type),
+            type: $type instanceof PartnerType ? $type : PartnerType::from($type),
             roles: $roles ?? new Collection(),
             addresses: $addresses ?? new Collection(),
             contacts: $contacts ?? new Collection(),
             bankAccounts: $bankAccounts ?? new Collection(),
+            saleTaxes: $saleTaxes ?? new Collection(),
+            purchaseTaxes: $purchaseTaxes ?? new Collection(),
             created_at: $created_at ? new \DateTime($created_at) : null,
             updated_at: $updated_at ? new \DateTime($updated_at) : null
         );
@@ -112,6 +123,8 @@ class Partner
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
             'type' => $this->type->value,
+            'sale_taxes' => $this->saleTaxes->toArray(),
+            'purchase_taxes' => $this->purchaseTaxes->toArray(),
         ];
     }
 
@@ -151,7 +164,7 @@ class Partner
         return $this->payment_method_id;
     }
 
-    public function getType(): \App\Domain\Enums\PartnerType
+    public function getType(): PartnerType
     {
         return $this->type;
     }
@@ -174,6 +187,16 @@ class Partner
     public function getBankAccounts(): Collection
     {
         return $this->bankAccounts;
+    }
+
+    public function getSaleTaxes(): Collection
+    {
+        return $this->saleTaxes;
+    }
+
+    public function getPurchaseTaxes(): Collection
+    {
+        return $this->purchaseTaxes;
     }
 
     public function getCreatedAt(): ?string
@@ -208,6 +231,8 @@ class Partner
             'addresses' => $this->addresses->toArray(),
             'contacts' => $this->contacts,
             'bank_accounts' => $this->bankAccounts,
+            'sale_taxes' => $this->saleTaxes->toArray(),
+            'purchase_taxes' => $this->purchaseTaxes->toArray(),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];

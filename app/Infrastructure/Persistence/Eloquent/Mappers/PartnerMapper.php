@@ -23,6 +23,8 @@ class PartnerMapper
             addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection(),
             contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection(),
             bankAccounts: $partner->relationLoaded('bankAccounts') ? $partner->bankAccounts : new Collection(),
+            saleTaxes: $partner->relationLoaded('saleTaxes') ? $partner->saleTaxes : new Collection(),
+            purchaseTaxes: $partner->relationLoaded('purchaseTaxes') ? $partner->purchaseTaxes : new Collection(),
             created_at: $partner->created_at?->format('Y-m-d H:i:s'),
             updated_at: $partner->updated_at?->format('Y-m-d H:i:s')
         );

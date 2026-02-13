@@ -15,7 +15,9 @@ class CreatePartnerData
         public readonly array $addresses = [], // For initial creation if needed
         public readonly ?array $contacts = [],
         public readonly ?array $bankAccounts = [], // For initial creation if needed
-        public readonly \App\Domain\Enums\PartnerType $type = \App\Domain\Enums\PartnerType::COMPANY // Default
+        public readonly \App\Domain\Enums\PartnerType $type = \App\Domain\Enums\PartnerType::COMPANY, // Default
+        public readonly array $sale_tax_ids = [],
+        public readonly array $purchase_tax_ids = []
     ) {
     }
 
@@ -46,7 +48,9 @@ class CreatePartnerData
             addresses: $data['address'] ?? [],
             contacts: $data['contact'] ?? [],
             bankAccounts: $data['bank_accounts'] ?? [],
-            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) ?? \App\Domain\Enums\PartnerType::COMPANY : \App\Domain\Enums\PartnerType::COMPANY
+            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) ?? \App\Domain\Enums\PartnerType::COMPANY : \App\Domain\Enums\PartnerType::COMPANY,
+            sale_tax_ids: $data['sale_tax_ids'] ?? [],
+            purchase_tax_ids: $data['purchase_tax_ids'] ?? []
         );
     }
 }

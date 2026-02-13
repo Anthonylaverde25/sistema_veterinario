@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Partner;
 
+use App\Enums\TaxOperation;
 use App\Models\Company;
 use App\Models\Role;
 use App\Models\User;
@@ -304,5 +305,182 @@ class CreatePartnerTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('partners.0.name', 'Partner With Roles')
             ->assertJsonPath('partners.0.roles.0.role', 'client');
+    }
+
+    public function test_can_create_partner_with_taxes(): void
+    {
+        // 1. Setup
+        $company = Company::create(['name' => 'Test Company']);
+        $role = Role::create(['name' => 'Admin', 'code' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['role_id' => $role->id, 'active_company_id' => $company->id]);
+        $user->companies()->attach($company->id);
+
+        // Create Tax Types and Rates
+        $taxType = \App\Models\TaxType::create([
+            'company_id' => $company->id,
+            'name' => 'IVA',
+            'code' => 'vat',
+            'description' => 'Impuesto al Valor Agregado',
+            'is_active' => true,
+            'operation' => TaxOperation::ADD
+        ]);
+
+        $saleTax = \App\Models\TaxRate::create([
+            'company_id' => $company->id,
+            'tax_type_id' => $taxType->id,
+            'name' => 'IVA 21%',
+            'percentage' => 21.00
+        ]);
+
+        $purchaseTax = \App\Models\TaxRate::create([
+            'company_id' => $company->id,
+            'tax_type_id' => $taxType->id,
+            'name' => 'IVA 10%',
+            'percentage' => 10.00
+        ]);
+
+        // 2. Act
+        $partnerData = [
+            'name' => 'Partner With taxes',
+            'role' => 'client',
+            'sale_tax_ids' => [$saleTax->id],
+            'purchase_tax_ids' => [$purchaseTax->id],
+        ];
+
+        $response = $this->actingAs($user)
+            ->postJson('/api/partners', $partnerData);
+
+        // 3. Assert
+        $response->assertStatus(201);
+
+        $partner = \App\Models\Partner::where('name', 'Partner With taxes')->first();
+        $this->assertNotNull($partner);
+
+        $this->assertDatabaseHas('partner_tax_rates', [
+            'partner_id' => $partner->id,
+            'tax_rate_id' => $saleTax->id,
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+        ]);
+
+        $this->assertDatabaseHas('partner_tax_rates', [
+            'partner_id' => $partner->id,
+            'tax_rate_id' => $purchaseTax->id,
+            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value
+        ]);
+
+        // Assert JSON response structure
+        $response->assertJsonPath('partner.sale_taxes.0.id', $saleTax->id);
+        $response->assertJsonPath('partner.purchase_taxes.0.id', $purchaseTax->id);
+    }
+
+    public function test_can_update_partner_taxes(): void
+    {
+        // 1. Setup
+        $company = Company::create(['name' => 'Test Company']);
+        $role = Role::create(['name' => 'Admin', 'code' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['role_id' => $role->id, 'active_company_id' => $company->id]);
+        $user->companies()->attach($company->id);
+
+        // Create Tax Types and Rates
+        $taxType = \App\Models\TaxType::create([
+            'company_id' => $company->id,
+            'name' => 'IVA',
+            'code' => 'vat',
+            'description' => 'Impuesto al Valor Agregado',
+            'is_active' => true,
+            'operation' => \App\Enums\TaxOperation::ADD
+        ]);
+
+        $saleTax1 = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IVA 21%', 'percentage' => 21.00]);
+        $saleTax2 = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IVA 10%', 'percentage' => 10.00]);
+        $purchaseTax = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IRPF 15%', 'percentage' => 15.00]);
+
+        $partner = \App\Models\Partner::create([
+            'company_id' => $company->id,
+            'name' => 'Partner To Update Taxes',
+        ]);
+
+        // Attach initial taxes
+        $partner->taxes()->attach($saleTax1->id, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+
+        // 2. Act - Update changing taxes
+        $updateData = [
+            'name' => 'Partner Updated Taxes',
+            'sale_tax_ids' => [$saleTax2->id], // Change from Tax1 to Tax2
+            'purchase_tax_ids' => [$purchaseTax->id], // Add Purchase Tax
+        ];
+
+        $response = $this->actingAs($user)
+            ->putJson("/api/partners/{$partner->id}", $updateData);
+
+        // 3. Assert
+        $response->assertStatus(200);
+
+        // Verify Database
+        // Should have Tax2 as Sale
+        $this->assertDatabaseHas('partner_tax_rates', [
+            'partner_id' => $partner->id,
+            'tax_rate_id' => $saleTax2->id,
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+        ]);
+
+        // Should NOT have Tax1 as Sale anymore
+        $this->assertDatabaseMissing('partner_tax_rates', [
+            'partner_id' => $partner->id,
+            'tax_rate_id' => $saleTax1->id,
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+        ]);
+
+        // Should have Purchase Tax
+        $this->assertDatabaseHas('partner_tax_rates', [
+            'partner_id' => $partner->id,
+            'tax_rate_id' => $purchaseTax->id,
+            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value
+        ]);
+
+        // Verify Response
+        $response->assertJsonPath('partner.sale_taxes.0.id', $saleTax2->id);
+        $response->assertJsonPath('partner.purchase_taxes.0.id', $purchaseTax->id);
+    }
+
+    public function test_can_retrieve_partners_with_taxes(): void
+    {
+        // 1. Setup
+        $company = Company::create(['name' => 'Test Company']);
+        $role = Role::create(['name' => 'Admin', 'code' => 'admin', 'is_active' => true]);
+        $user = User::factory()->create(['role_id' => $role->id, 'active_company_id' => $company->id]);
+        $user->companies()->attach($company->id);
+
+        // Create Tax Types and Rates
+        $taxType = \App\Models\TaxType::create([
+            'company_id' => $company->id,
+            'name' => 'IVA',
+            'code' => 'vat',
+            'description' => 'Impuesto al Valor Agregado',
+            'is_active' => true,
+            'operation' => \App\Enums\TaxOperation::ADD
+        ]);
+
+        $saleTax = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IVA 21%', 'percentage' => 21.00]);
+
+        $partner = \App\Models\Partner::create([
+            'company_id' => $company->id,
+            'name' => 'Partner With Taxes',
+        ]);
+
+        $partner->taxes()->attach($saleTax->id, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+
+        // 2. Act
+        $response = $this->actingAs($user)->getJson('/api/partners');
+
+        // 3. Assert
+        $response->assertStatus(200);
+
+        // Find the partner in the response array
+        $partners = $response->json('partners');
+        $foundPartner = collect($partners)->firstWhere('name', 'Partner With Taxes');
+
+        $this->assertNotNull($foundPartner);
+        $this->assertEquals($saleTax->id, $foundPartner['sale_taxes'][0]['id']);
     }
 }

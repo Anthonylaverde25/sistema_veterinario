@@ -103,5 +103,22 @@ class PartnerSeeder extends Seeder
             'postal_code' => '46001',
             'default' => true,
         ]);
+
+        // ASIGNAR IMPUESTOS (NUEVO)
+        $taxes = \App\Models\TaxRate::where('company_id', $company->id)->get();
+
+        if ($taxes->isNotEmpty()) {
+            // Juan Pérez (Cliente): Solo impuestos de Venta
+            $saleTax = $taxes->random();
+            $clientPerson->taxes()->attach($saleTax->id, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+
+            // Tech Solutions (Proveedor): Solo impuestos de Compra
+            $purchaseTax = $taxes->random();
+            $providerCompany->taxes()->attach($purchaseTax->id, ['type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value]);
+
+            // Logística Global (Híbrido): Ambos
+            $hybridPartner->taxes()->attach($taxes->random()->id, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+            $hybridPartner->taxes()->attach($taxes->random()->id, ['type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value]);
+        }
     }
 }

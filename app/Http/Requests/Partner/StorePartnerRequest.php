@@ -40,6 +40,10 @@ class StorePartnerRequest extends FormRequest
             'bank_accounts.*.account_number' => ['nullable', 'string', 'max:255'],
             'bank_accounts.*.swift' => ['nullable', 'string', 'max:50'],
             'bank_accounts.*.default' => ['nullable', 'boolean'],
+            'sale_tax_ids' => ['nullable', 'array'],
+            'sale_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
+            'purchase_tax_ids' => ['nullable', 'array'],
+            'purchase_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
         ];
     }
 

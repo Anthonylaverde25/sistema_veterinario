@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Domain\Enums\PartnerType;
+use App\Domain\Enums\TaxRelationType;
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
@@ -23,7 +26,7 @@ class Partner extends Model
     ];
 
     protected $casts = [
-        'type' => \App\Domain\Enums\PartnerType::class,
+        'type' => PartnerType::class,
     ];
 
     public function roles(): HasMany
@@ -54,6 +57,23 @@ class Partner extends Model
     public function bankAccounts(): MorphMany
     {
         return $this->morphMany(BankAccount::class, 'bankable');
+    }
+
+    public function taxes(): BelongsToMany
+    {
+        return $this->belongsToMany(TaxRate::class, 'partner_tax_rates')
+            ->withPivot('type')
+            ->withTimestamps();
+    }
+
+    public function saleTaxes(): BelongsToMany
+    {
+        return $this->taxes()->wherePivot('type', TaxRelationType::SALE->value);
+    }
+
+    public function purchaseTaxes(): BelongsToMany
+    {
+        return $this->taxes()->wherePivot('type', TaxRelationType::PURCHASE->value);
     }
 
 

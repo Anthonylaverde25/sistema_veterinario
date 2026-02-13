@@ -13,6 +13,8 @@ class UpdatePartnerData
         public readonly ?array $roles = null,
         public readonly ?array $bankAccounts = null,
         public readonly ?\App\Domain\Enums\PartnerType $type = null,
+        public readonly ?array $sale_tax_ids = null,
+        public readonly ?array $purchase_tax_ids = null,
     ) {
     }
 
@@ -26,7 +28,9 @@ class UpdatePartnerData
             payment_method_id: $data['payment_method_id'] ?? null,
             roles: $data['roles'] ?? null,
             bankAccounts: $data['bank_accounts'] ?? null,
-            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) : null
+            type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) : null,
+            sale_tax_ids: $data['sale_tax_ids'] ?? null,
+            purchase_tax_ids: $data['purchase_tax_ids'] ?? null
         );
     }
 }

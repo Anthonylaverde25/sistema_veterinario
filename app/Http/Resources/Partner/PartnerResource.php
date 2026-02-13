@@ -28,6 +28,16 @@ class PartnerResource extends JsonResource
             'address' => $partner->getAddresses(), // Can be resources too if needed
             'contact' => $partner->getContacts(),
             'bank_accounts' => $partner->getBankAccounts(),
+            'sale_taxes' => $partner->getSaleTaxes()->map(fn($tax) => [
+                'id' => $tax->id,
+                'name' => $tax->name,
+                'percentage' => $tax->percentage,
+            ]),
+            'purchase_taxes' => $partner->getPurchaseTaxes()->map(fn($tax) => [
+                'id' => $tax->id,
+                'name' => $tax->name,
+                'percentage' => $tax->percentage,
+            ]),
             'created_at' => $partner->getCreatedAt(),
             'updated_at' => $partner->getUpdatedAt(),
         ];

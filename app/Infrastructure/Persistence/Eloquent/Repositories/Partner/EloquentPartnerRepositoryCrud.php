@@ -15,7 +15,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
     public function index(): Collection
     {
         $partners = EloquentPartner::forActiveCompany()
-            ->with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts'])
+            ->with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts', 'saleTaxes', 'purchaseTaxes'])
             ->get();
 
         return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
@@ -23,7 +23,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
 
     public function show(int $id): ?Partner
     {
-        $partner = EloquentPartner::with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts'])
+        $partner = EloquentPartner::with(['roles', 'addresses', 'contacts', 'paymentMethod', 'bankAccounts', 'saleTaxes', 'purchaseTaxes'])
             ->find($id);
 
         if (!$partner) {
@@ -83,7 +83,15 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             }
         }
 
-        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts']));
+        // Handling Taxes
+        if (!empty($data->sale_tax_ids)) {
+            $partner->taxes()->attach($data->sale_tax_ids, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+        }
+        if (!empty($data->purchase_tax_ids)) {
+            $partner->taxes()->attach($data->purchase_tax_ids, ['type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value]);
+        }
+
+        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts', 'saleTaxes', 'purchaseTaxes']));
     }
 
     public function update(int $id, UpdatePartnerData $data): Partner
@@ -139,7 +147,22 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             }
         }
 
-        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts']));
+        // Handling Taxes
+        if (!is_null($data->sale_tax_ids)) {
+            $partner->taxes()->wherePivot('type', \App\Domain\Enums\TaxRelationType::SALE->value)->detach();
+            if (!empty($data->sale_tax_ids)) {
+                $partner->taxes()->attach($data->sale_tax_ids, ['type' => \App\Domain\Enums\TaxRelationType::SALE->value]);
+            }
+        }
+
+        if (!is_null($data->purchase_tax_ids)) {
+            $partner->taxes()->wherePivot('type', \App\Domain\Enums\TaxRelationType::PURCHASE->value)->detach();
+            if (!empty($data->purchase_tax_ids)) {
+                $partner->taxes()->attach($data->purchase_tax_ids, ['type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value]);
+            }
+        }
+
+        return PartnerMapper::toDomain($partner->fresh(['roles', 'addresses', 'contacts', 'bankAccounts', 'saleTaxes', 'purchaseTaxes']));
     }
 
     public function delete(int $id): bool

@@ -29,6 +29,10 @@ class UpdatePartnerRequest extends FormRequest
             'bank_accounts.*.swift' => ['nullable', 'string', 'max:50'],
             'bank_accounts.*.default' => ['nullable', 'boolean'],
             'bank_accounts.*.id' => ['nullable', 'integer'], // To identify existing accounts
+            'sale_tax_ids' => ['nullable', 'array'],
+            'sale_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
+            'purchase_tax_ids' => ['nullable', 'array'],
+            'purchase_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
         ];
     }
 }

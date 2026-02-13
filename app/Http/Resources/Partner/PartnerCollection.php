@@ -26,6 +26,16 @@ class PartnerCollection extends ResourceCollection
                     'status' => $role->status,
                 ]),
                 'bank_accounts' => $p->getBankAccounts(),
+                'sale_taxes' => $p->getSaleTaxes()->map(fn($tax) => [
+                    'id' => $tax->id,
+                    'name' => $tax->name,
+                    'percentage' => $tax->percentage,
+                ]),
+                'purchase_taxes' => $p->getPurchaseTaxes()->map(fn($tax) => [
+                    'id' => $tax->id,
+                    'name' => $tax->name,
+                    'percentage' => $tax->percentage,
+                ]),
                 'created_at' => $p->getCreatedAt(),
                 'updated_at' => $p->getUpdatedAt(),
             ];
