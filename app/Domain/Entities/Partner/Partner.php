@@ -5,7 +5,6 @@ namespace App\Domain\Entities\Partner;
 use App\Domain\Entities\Partner\DTOs\CreatePartnerData;
 use App\Domain\Entities\Partner\DTOs\UpdatePartnerData;
 use App\Domain\Enums\PartnerType;
-use App\Models\PartnerRole;
 use Illuminate\Database\Eloquent\Collection;
 
 class Partner
