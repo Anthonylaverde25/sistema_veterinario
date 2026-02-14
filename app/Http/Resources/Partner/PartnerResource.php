@@ -21,6 +21,8 @@ class PartnerResource extends JsonResource
             'cif' => $partner->getCif(),
             'payment_method_id' => $partner->getPaymentMethodId(),
             'type' => $partner->getType()->value,
+            'credit_available' => $partner->isCreditAvailable(),
+            'grouped_billing' => $partner->isGroupedBilling(),
             'roles' => $partner->getRoles()->map(fn($role) => [
                 'role' => $role->role,
                 'status' => $role->status,

@@ -44,6 +44,8 @@ class StorePartnerRequest extends FormRequest
             'sale_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
             'purchase_tax_ids' => ['nullable', 'array'],
             'purchase_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
+            'credit_available' => ['nullable', 'boolean'],
+            'grouped_billing' => ['nullable', 'boolean'],
         ];
     }
 

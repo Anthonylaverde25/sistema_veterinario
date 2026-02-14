@@ -32,6 +32,8 @@ class PartnerSeeder extends Seeder
             'vat_number' => null,
             'cif' => '12345678A',
             'type' => PartnerType::PERSON,
+            'credit_available' => true,
+            'grouped_billing' => false,
         ]);
 
         PartnerRole::create([
@@ -57,6 +59,8 @@ class PartnerSeeder extends Seeder
             'vat_number' => 'ESB12345678',
             'cif' => 'B12345678',
             'type' => PartnerType::COMPANY,
+            'credit_available' => false,
+            'grouped_billing' => true,
         ]);
 
         PartnerRole::create([
@@ -82,6 +86,8 @@ class PartnerSeeder extends Seeder
             'vat_number' => 'ESA87654321',
             'cif' => 'A87654321',
             'type' => PartnerType::COMPANY,
+            'credit_available' => true,
+            'grouped_billing' => true,
         ]);
 
         PartnerRole::create([

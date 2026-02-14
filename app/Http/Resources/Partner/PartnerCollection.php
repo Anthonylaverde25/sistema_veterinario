@@ -20,6 +20,8 @@ class PartnerCollection extends ResourceCollection
                 'vat_number' => $p->getVatNumber(),
                 'payment_method_id' => $p->getPaymentMethodId(),
                 'type' => $p->getType()->value,
+                'credit_available' => $p->isCreditAvailable(),
+                'grouped_billing' => $p->isGroupedBilling(),
                 'contact' => $p->getContacts(),
                 'roles' => $p->getRoles()->map(fn($role) => [
                     'role' => $role->role,

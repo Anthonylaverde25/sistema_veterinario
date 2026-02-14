@@ -23,10 +23,14 @@ class Partner extends Model
         'cif',
         'payment_method_id',
         'type',
+        'credit_available',
+        'grouped_billing',
     ];
 
     protected $casts = [
         'type' => PartnerType::class,
+        'credit_available' => 'boolean',
+        'grouped_billing' => 'boolean',
     ];
 
     public function roles(): HasMany

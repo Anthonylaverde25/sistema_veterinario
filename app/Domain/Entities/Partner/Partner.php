@@ -18,6 +18,8 @@ class Partner
         private readonly ?string $cif,
         private readonly ?int $payment_method_id,
         private readonly PartnerType $type,
+        private readonly bool $credit_available,
+        private readonly bool $grouped_billing,
         private readonly Collection $roles,
         private readonly Collection $addresses,
         private readonly Collection $contacts,
@@ -41,6 +43,8 @@ class Partner
             cif: $data->cif,
             payment_method_id: $data->payment_method_id,
             type: $data->type,
+            credit_available: $data->credit_available,
+            grouped_billing: $data->grouped_billing,
             roles: new Collection(),
             addresses: new Collection(),
             contacts: new Collection(),
@@ -63,6 +67,8 @@ class Partner
             cif: $data->cif ?? $this->cif,
             payment_method_id: $data->payment_method_id ?? $this->payment_method_id,
             type: $data->type ?? $this->type,
+            credit_available: $data->credit_available ?? $this->credit_available,
+            grouped_billing: $data->grouped_billing ?? $this->grouped_billing,
             roles: $this->roles,
             addresses: $this->addresses,
             contacts: $this->contacts,
@@ -83,6 +89,8 @@ class Partner
         ?string $cif,
         ?int $payment_method_id,
         string|PartnerType $type, // Accept string or Enum
+        bool $credit_available,
+        bool $grouped_billing,
         $roles,
         $addresses,
         $contacts,
@@ -101,6 +109,8 @@ class Partner
             cif: $cif,
             payment_method_id: $payment_method_id,
             type: $type instanceof PartnerType ? $type : PartnerType::from($type),
+            credit_available: $credit_available,
+            grouped_billing: $grouped_billing,
             roles: $roles ?? new Collection(),
             addresses: $addresses ?? new Collection(),
             contacts: $contacts ?? new Collection(),
@@ -122,6 +132,8 @@ class Partner
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
             'type' => $this->type->value,
+            'credit_available' => $this->credit_available,
+            'grouped_billing' => $this->grouped_billing,
             'sale_taxes' => $this->saleTaxes->toArray(),
             'purchase_taxes' => $this->purchaseTaxes->toArray(),
         ];
@@ -166,6 +178,16 @@ class Partner
     public function getType(): PartnerType
     {
         return $this->type;
+    }
+
+    public function isCreditAvailable(): bool
+    {
+        return $this->credit_available;
+    }
+
+    public function isGroupedBilling(): bool
+    {
+        return $this->grouped_billing;
     }
 
     public function getRoles(): Collection
@@ -226,6 +248,8 @@ class Partner
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
             'type' => $this->type->value,
+            'credit_available' => $this->credit_available,
+            'grouped_billing' => $this->grouped_billing,
             'roles' => $this->roles->toArray(),
             'addresses' => $this->addresses->toArray(),
             'contacts' => $this->contacts,
