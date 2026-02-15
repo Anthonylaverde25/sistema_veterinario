@@ -25,6 +25,7 @@ class Partner extends Model
         'type',
         'credit_available',
         'grouped_billing',
+        'currency_id',
     ];
 
     protected $casts = [
@@ -46,6 +47,11 @@ class Partner extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function currency(): BelongsTo
+    {
+        return $this->belongsTo(Currency::class);
     }
 
     public function addresses(): MorphMany

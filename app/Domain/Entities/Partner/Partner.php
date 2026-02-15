@@ -17,6 +17,7 @@ class Partner
         private readonly ?string $vat_number,
         private readonly ?string $cif,
         private readonly ?int $payment_method_id,
+        private readonly ?int $currency_id,
         private readonly PartnerType $type,
         private readonly bool $credit_available,
         private readonly bool $grouped_billing,
@@ -42,6 +43,7 @@ class Partner
             vat_number: $data->vat_number,
             cif: $data->cif,
             payment_method_id: $data->payment_method_id,
+            currency_id: $data->currency_id,
             type: $data->type,
             credit_available: $data->credit_available,
             grouped_billing: $data->grouped_billing,
@@ -66,6 +68,7 @@ class Partner
             vat_number: $data->vat_number ?? $this->vat_number,
             cif: $data->cif ?? $this->cif,
             payment_method_id: $data->payment_method_id ?? $this->payment_method_id,
+            currency_id: $data->currency_id ?? $this->currency_id,
             type: $data->type ?? $this->type,
             credit_available: $data->credit_available ?? $this->credit_available,
             grouped_billing: $data->grouped_billing ?? $this->grouped_billing,
@@ -88,6 +91,7 @@ class Partner
         ?string $vat_number,
         ?string $cif,
         ?int $payment_method_id,
+        ?int $currency_id,
         string|PartnerType $type, // Accept string or Enum
         bool $credit_available,
         bool $grouped_billing,
@@ -108,6 +112,7 @@ class Partner
             vat_number: $vat_number,
             cif: $cif,
             payment_method_id: $payment_method_id,
+            currency_id: $currency_id,
             type: $type instanceof PartnerType ? $type : PartnerType::from($type),
             credit_available: $credit_available,
             grouped_billing: $grouped_billing,
@@ -131,6 +136,7 @@ class Partner
             'vat_number' => $this->vat_number,
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
+            'currency_id' => $this->currency_id,
             'type' => $this->type->value,
             'credit_available' => $this->credit_available,
             'grouped_billing' => $this->grouped_billing,
@@ -173,6 +179,11 @@ class Partner
     public function getPaymentMethodId(): ?int
     {
         return $this->payment_method_id;
+    }
+
+    public function getCurrencyId(): ?int
+    {
+        return $this->currency_id;
     }
 
     public function getType(): PartnerType
@@ -247,6 +258,7 @@ class Partner
             'vat_number' => $this->vat_number,
             'cif' => $this->cif,
             'payment_method_id' => $this->payment_method_id,
+            'currency_id' => $this->currency_id,
             'type' => $this->type->value,
             'credit_available' => $this->credit_available,
             'grouped_billing' => $this->grouped_billing,

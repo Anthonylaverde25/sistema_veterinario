@@ -18,12 +18,18 @@ class Company extends Model
         'name',
         'cif',
         'website',
-        'brand_color'
+        'brand_color',
+        'base_currency_id'
     ];
 
     public function settings(): HasOne
     {
         return $this->hasOne(CompanySetting::class);
+    }
+
+    public function baseCurrency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Currency::class, 'base_currency_id');
     }
 
     public function users(): BelongsToMany

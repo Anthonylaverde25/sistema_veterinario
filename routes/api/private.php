@@ -21,3 +21,5 @@ require __DIR__ . '/modules/tax_type.php';
 require __DIR__ . '/modules/tax_rate.php';
 require __DIR__ . '/modules/families.php';
 require __DIR__ . '/modules/partners.php';
+require __DIR__ . '/modules/currencies.php';
+require __DIR__ . '/modules/exchange_rates.php';

@@ -11,6 +11,7 @@ class CreatePartnerData
         public readonly ?string $vat_number,
         public readonly ?string $cif,
         public readonly ?int $payment_method_id,
+        public readonly ?int $currency_id,
         public readonly array $roles = [],
         public readonly array $addresses = [], // For initial creation if needed
         public readonly ?array $contacts = [],
@@ -46,6 +47,7 @@ class CreatePartnerData
             vat_number: $data['vat_number'] ?? null,
             cif: $data['cif'] ?? null,
             payment_method_id: $data['payment_method_id'] ?? null,
+            currency_id: $data['currency_id'] ?? null,
             roles: $roles,
             addresses: $data['address'] ?? [],
             contacts: $data['contact'] ?? [],

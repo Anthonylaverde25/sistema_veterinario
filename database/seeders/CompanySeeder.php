@@ -15,16 +15,19 @@ class CompanySeeder extends Seeder
     public function run(): void
     {
         // Empresa 1: Empresa Principal
+        $ars = \App\Models\Currency::where('code', 'ARS')->first();
+        $usd = \App\Models\Currency::where('code', 'USD')->first();
+
         $company1 = Company::create([
             'name' => 'Tech Solutions Argentina S.A.',
             'cif' => '30-71234567-8',
             'website' => 'https://techsolutions.com.ar',
             'brand_color' => '#007bff',
+            'base_currency_id' => $ars->id ?? null,
         ]);
 
         $company1->settings()->create([
             'max_users' => 10,
-            'currency' => 'ARS',
             'timezone' => 'America/Argentina/Buenos_Aires',
         ]);
 
@@ -79,11 +82,11 @@ class CompanySeeder extends Seeder
             'cif' => '30-65432109-4',
             'website' => 'https://inversiones-sur.com.ar',
             'brand_color' => '#28a745',
+            'base_currency_id' => $ars->id ?? null,
         ]);
 
         $company2->settings()->create([
             'max_users' => 50, // Cliente VIP
-            'currency' => 'ARS',
             'timezone' => 'America/Argentina/Cordoba',
         ]);
 
@@ -247,10 +250,11 @@ class CompanySeeder extends Seeder
             'cif' => '30-55667788-9',
             'website' => null,
             'brand_color' => '#17a2b8',
+            'base_currency_id' => $usd->id ?? null,
         ]);
 
         $company5->settings()->create([
-            'currency' => 'USD',
+            // Defaults
         ]);
 
         $company5->addresses()->createMany([

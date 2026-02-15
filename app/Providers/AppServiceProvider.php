@@ -115,6 +115,18 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Family\FamilyRepositoryInterfaceAction::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Family\EloquentFamilyRepositoryAction::class
         );
+
+        // Currency
+        $this->app->bind(
+            \App\Domain\Interfaces\Currency\CurrencyRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Currency\EloquentCurrencyRepository::class
+        );
+
+        // Exchange Rate
+        $this->app->bind(
+            \App\Domain\Interfaces\ExchangeRate\ExchangeRateRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\ExchangeRate\EloquentExchangeRateRepository::class
+        );
     }
 
     /**
