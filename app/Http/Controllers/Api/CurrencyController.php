@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\CurrencyService;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Currency\CurrencyCollection;
 
 class CurrencyController extends Controller
 {
@@ -13,12 +13,10 @@ class CurrencyController extends Controller
     ) {
     }
 
-    public function index(): JsonResponse
+    public function index(): CurrencyCollection
     {
         $currencies = $this->currencyService->index();
 
-        return response()->json([
-            'data' => $currencies->map(fn($currency) => $currency->toPrimitives())
-        ]);
+        return new CurrencyCollection($currencies);
     }
 }

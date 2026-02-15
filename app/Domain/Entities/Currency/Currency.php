@@ -81,4 +81,14 @@ class Currency
     {
         return $this->active;
     }
+
+    public function getCreatedAt(): ?string
+    {
+        return $this->created_at?->format('Y-m-d H:i:s');
+    }
+
+    public function getUpdatedAt(): ?string
+    {
+        return $this->updated_at?->format('Y-m-d H:i:s');
+    }
 }

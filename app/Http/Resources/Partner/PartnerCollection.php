@@ -19,6 +19,7 @@ class PartnerCollection extends ResourceCollection
                 'cif' => $p->getCif(),
                 'vat_number' => $p->getVatNumber(),
                 'payment_method_id' => $p->getPaymentMethodId(),
+                'currency_id' => $p->getCurrencyId(),
                 'type' => $p->getType()->value,
                 'credit_available' => $p->isCreditAvailable(),
                 'grouped_billing' => $p->isGroupedBilling(),

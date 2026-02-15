@@ -20,6 +20,7 @@ class PartnerResource extends JsonResource
             'vat_number' => $partner->getVatNumber(),
             'cif' => $partner->getCif(),
             'payment_method_id' => $partner->getPaymentMethodId(),
+            'currency_id' => $partner->getCurrencyId(),
             'type' => $partner->getType()->value,
             'credit_available' => $partner->isCreditAvailable(),
             'grouped_billing' => $partner->isGroupedBilling(),
