@@ -18,7 +18,10 @@ class PartnerMapper
             vat_number: $partner->vat_number,
             cif: $partner->cif,
             payment_method_id: $partner->payment_method_id,
+            currency_id: $partner->currency_id,
             type: $partner->type,
+            credit_available: (bool) $partner->credit_available,
+            grouped_billing: (bool) $partner->grouped_billing,
             roles: $partner->relationLoaded('roles') ? $partner->roles : new Collection(),
             addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection(),
             contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection(),
@@ -40,7 +43,10 @@ class PartnerMapper
         $eloquentPartner->vat_number = $partner->getVatNumber();
         $eloquentPartner->cif = $partner->getCif();
         $eloquentPartner->payment_method_id = $partner->getPaymentMethodId();
+        $eloquentPartner->currency_id = $partner->getCurrencyId();
         $eloquentPartner->type = $partner->getType();
+        $eloquentPartner->credit_available = $partner->isCreditAvailable();
+        $eloquentPartner->grouped_billing = $partner->isGroupedBilling();
 
         return $eloquentPartner;
     }

@@ -23,10 +23,15 @@ class Partner extends Model
         'cif',
         'payment_method_id',
         'type',
+        'credit_available',
+        'grouped_billing',
+        'currency_id',
     ];
 
     protected $casts = [
         'type' => PartnerType::class,
+        'credit_available' => 'boolean',
+        'grouped_billing' => 'boolean',
     ];
 
     public function roles(): HasMany
@@ -42,6 +47,11 @@ class Partner extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function currency(): BelongsTo
+    {
+        return $this->belongsTo(Currency::class);
     }
 
     public function addresses(): MorphMany

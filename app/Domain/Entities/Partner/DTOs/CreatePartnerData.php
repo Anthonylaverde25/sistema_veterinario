@@ -11,11 +11,14 @@ class CreatePartnerData
         public readonly ?string $vat_number,
         public readonly ?string $cif,
         public readonly ?int $payment_method_id,
+        public readonly ?int $currency_id,
         public readonly array $roles = [],
         public readonly array $addresses = [], // For initial creation if needed
         public readonly ?array $contacts = [],
         public readonly ?array $bankAccounts = [], // For initial creation if needed
         public readonly \App\Domain\Enums\PartnerType $type = \App\Domain\Enums\PartnerType::COMPANY, // Default
+        public readonly bool $credit_available = false,
+        public readonly bool $grouped_billing = false,
         public readonly array $sale_tax_ids = [],
         public readonly array $purchase_tax_ids = []
     ) {
@@ -44,11 +47,14 @@ class CreatePartnerData
             vat_number: $data['vat_number'] ?? null,
             cif: $data['cif'] ?? null,
             payment_method_id: $data['payment_method_id'] ?? null,
+            currency_id: $data['currency_id'] ?? null,
             roles: $roles,
             addresses: $data['address'] ?? [],
             contacts: $data['contact'] ?? [],
             bankAccounts: $data['bank_accounts'] ?? [],
             type: isset($data['type']) ? \App\Domain\Enums\PartnerType::tryFrom($data['type']) ?? \App\Domain\Enums\PartnerType::COMPANY : \App\Domain\Enums\PartnerType::COMPANY,
+            credit_available: $data['credit_available'] ?? false,
+            grouped_billing: $data['grouped_billing'] ?? false,
             sale_tax_ids: $data['sale_tax_ids'] ?? [],
             purchase_tax_ids: $data['purchase_tax_ids'] ?? []
         );

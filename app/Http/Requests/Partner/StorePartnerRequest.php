@@ -20,6 +20,7 @@ class StorePartnerRequest extends FormRequest
             'vat_number' => ['nullable', 'string', 'max:20'],
             'cif' => ['nullable', 'string', 'max:20'],
             'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
+            'currency_id' => ['nullable', 'exists:currencies,id'],
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', 'in:client,supplier,employee,client_supplier'],
             'role' => ['nullable', 'string', 'in:client,supplier,employee,client_supplier,prospect'],
@@ -44,6 +45,8 @@ class StorePartnerRequest extends FormRequest
             'sale_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
             'purchase_tax_ids' => ['nullable', 'array'],
             'purchase_tax_ids.*' => ['integer', 'exists:tax_rates,id'],
+            'credit_available' => ['nullable', 'boolean'],
+            'grouped_billing' => ['nullable', 'boolean'],
         ];
     }
 
