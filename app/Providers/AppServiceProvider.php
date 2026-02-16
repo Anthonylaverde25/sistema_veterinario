@@ -6,6 +6,9 @@ use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentRoleRepository;
 use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentUserRepository;
+use App\Models\Admin\Tenant;
+use App\Services\Admin\TenantResolverService;
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -115,6 +118,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Family\FamilyRepositoryInterfaceAction::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Family\EloquentFamilyRepositoryAction::class
         );
+
+        $this->app->singleton(TenantResolverService::class);
     }
 
     /**
@@ -122,6 +127,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Request::macro('tenant', function (): ?Tenant {
+            return $this->attributes->get('tenant');
+        });
     }
 }

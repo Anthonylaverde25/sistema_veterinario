@@ -12,8 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // For stateless API using Bearer tokens, we don't need statefulApi()
-        // statefulApi() is only needed for cookie-based SPA authentication
+        // Resolver de tenant: cada petición API identifica el tenant y establece la conexión por defecto
+        $middleware->group('api', [
+            \App\Http\Middleware\IdentifyTenant::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
