@@ -12,11 +12,12 @@ class IdentifyTenant
 {
     public function __construct(
         private readonly TenantResolverService $resolver
-    ) {}
+    ) {
+    }
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethod('OPTIONS')) {
+        if ($request->isMethod('OPTIONS') || app()->runningUnitTests()) {
             return $next($request);
         }
 

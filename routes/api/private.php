@@ -23,3 +23,8 @@ require __DIR__ . '/modules/families.php';
 require __DIR__ . '/modules/partners.php';
 require __DIR__ . '/modules/currencies.php';
 require __DIR__ . '/modules/exchange_rates.php';
+require __DIR__ . '/modules/unit_types.php';
+require __DIR__ . '/modules/units.php';
+require __DIR__ . '/modules/categories.php';
+require __DIR__ . '/modules/items.php';
+require __DIR__ . '/modules/inventory_stocks.php';

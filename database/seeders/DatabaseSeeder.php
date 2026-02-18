@@ -25,6 +25,11 @@ class DatabaseSeeder extends Seeder
             TaxRateSeeder::class,
             FamilySeeder::class,
             PartnerSeeder::class,
+            UnitTypeSeeder::class,
+            UnitSeeder::class,
+            CategorySeeder::class,
+            ItemSeeder::class,
+            InventoryStockSeeder::class,
         ]);
     }
 }

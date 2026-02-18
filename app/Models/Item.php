@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\Shareable;
+use Illuminate\Database\Eloquent\Model;
+
+class Item extends Model
+{
+    use Shareable;
+    protected $fillable = [
+        'company_id',
+        'sku',
+        'name',
+        'type',
+        'unit_id',
+        'category_id',
+        'family_id',
+        'sale_price',
+        'purchase_price',
+        'is_active',
+        'attributes'
+    ];
+
+    protected $casts = [
+        'sale_price' => 'decimal:4',
+        'purchase_price' => 'decimal:4',
+        'is_active' => 'boolean',
+        'attributes' => 'array',
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function family()
+    {
+        return $this->belongsTo(Family::class);
+    }
+
+    public function physicalProfile()
+    {
+        return $this->hasOne(ItemPhysicalProfile::class);
+    }
+
+    public function serviceProfile()
+    {
+        return $this->hasOne(ItemServiceProfile::class);
+    }
+
+    public function costs()
+    {
+        return $this->hasMany(ItemCost::class);
+    }
+
+    public function inventory()
+    {
+        return $this->hasMany(InventoryStock::class);
+    }
+
+    public function taxes()
+    {
+        return $this->belongsToMany(TaxRate::class, 'item_tax_rates');
+    }
+
+    public function getProfileAttribute()
+    {
+        return $this->type === 'physical' ? $this->physicalProfile : $this->serviceProfile;
+    }
+}

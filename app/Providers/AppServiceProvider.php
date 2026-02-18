@@ -120,7 +120,7 @@ class AppServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(TenantResolverService::class);
-        
+
         // Currency
         $this->app->bind(
             \App\Domain\Interfaces\Currency\CurrencyRepositoryInterface::class,
@@ -131,6 +131,36 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Domain\Interfaces\ExchangeRate\ExchangeRateRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\ExchangeRate\EloquentExchangeRateRepository::class
+        );
+
+        // UnitType
+        $this->app->bind(
+            \App\Domain\Interfaces\UnitType\UnitTypeRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\UnitType\EloquentUnitTypeRepositoryCrud::class
+        );
+
+        // Unit
+        $this->app->bind(
+            \App\Domain\Interfaces\Unit\UnitRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Unit\EloquentUnitRepositoryCrud::class
+        );
+
+        // Category
+        $this->app->bind(
+            \App\Domain\Interfaces\Category\CategoryRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Category\EloquentCategoryRepositoryCrud::class
+        );
+
+        // Item
+        $this->app->bind(
+            \App\Domain\Interfaces\Item\ItemRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Item\EloquentItemRepositoryCrud::class
+        );
+
+        // InventoryStock
+        $this->app->bind(
+            \App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\InventoryStock\EloquentInventoryStockRepositoryCrud::class
         );
     }
 
