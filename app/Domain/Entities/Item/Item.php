@@ -31,6 +31,8 @@ final class Item
         private readonly ?string $unitName = null,
         private readonly ?string $categoryName = null,
         private readonly ?string $familyName = null,
+        private readonly ?\App\Domain\Entities\Category\Category $category = null,
+        private readonly array $inventory = [],
     ) {
         $this->validate();
     }
@@ -74,6 +76,8 @@ final class Item
             unitName: $this->unitName,
             categoryName: $this->categoryName,
             familyName: $this->familyName,
+            category: $this->category,
+            inventory: $this->inventory,
         );
     }
 
@@ -120,6 +124,12 @@ final class Item
             unitName: $model->relationLoaded('unit') && $model->unit ? $model->unit->name : null,
             categoryName: $model->relationLoaded('category') && $model->category ? $model->category->name : null,
             familyName: $model->relationLoaded('family') && $model->family ? $model->family->name : null,
+            category: $model->relationLoaded('category') && $model->category
+            ? \App\Domain\Entities\Category\Category::fromPrimitives($model->category)
+            : null,
+            inventory: $model->relationLoaded('inventory')
+            ? $model->inventory->map(fn($s) => \App\Domain\Entities\InventoryStock\InventoryStock::fromPrimitives($s))->toArray()
+            : [],
         );
     }
 
@@ -212,6 +222,21 @@ final class Item
     public function getFamilyName(): ?string
     {
         return $this->familyName;
+    }
+
+    public function getCategory(): ?\App\Domain\Entities\Category\Category
+    {
+        return $this->category;
+    }
+
+    public function getInventory(): array
+    {
+        return $this->inventory;
+    }
+
+    public function getTotalStock(): float
+    {
+        return array_reduce($this->inventory, fn($carry, $stock) => $carry + $stock->getAvailableQuantity(), 0.0);
     }
 
     private function validate(): void

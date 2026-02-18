@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
@@ -15,28 +14,42 @@ class CategorySeeder extends Seeder
         $companyId = 1;
 
         $categories = [
-            'Productos Físicos' => [
-                'Electrónica',
-                'Hogar',
-                'Herramientas'
+            'Tecnología' => [
+                'Computadoras' => 'Laptops, Desktops y Servidores',
+                'Periféricos' => 'Teclados, Mouses, Monitores',
+                'Componentes' => 'Discos Duros, RAM, Tarjetas de Video',
+                'Redes' => 'Routers, Switches, Cableado',
+                'Software' => 'Licencias, Antivirus, Sistemas Operativos'
             ],
-            'Servicios' => [
-                'Consultoría',
-                'Mantenimiento',
-                'Instalación'
+            'Mobiliario' => [
+                'Sillas' => 'Ergonómicas, Ejecutivas, Gamer',
+                'Escritorios' => 'De pie, Esquineros, Modulares',
+                'Almacenamiento' => 'Estanterías, Archiveros',
+                'Accesorios' => 'Soportes de monitor, Lámparas'
+            ],
+            'Servicios Profesionales' => [
+                'Consultoría' => 'Asesoría estratégica y técnica',
+                'Desarrollo' => 'Desarrollo de software a medida',
+                'Soporte Técnico' => 'Mantenimiento y reparación',
+                'Capacitación' => 'Cursos y talleres'
+            ],
+            'Oficina' => [
+                'Papelería' => 'Papel, Bolígrafos, Carpetas',
+                'Consumibles' => 'Tinta, Tóner, Cartuchos',
+                'Limpieza' => 'Artículos de limpieza y mantenimiento'
             ]
         ];
 
         foreach ($categories as $parentName => $children) {
             $parent = \App\Models\Category::firstOrCreate(
                 ['company_id' => $companyId, 'name' => $parentName],
-                ['description' => 'Categoría Raíz']
+                ['description' => "Categoría principal de $parentName", 'is_active' => true]
             );
 
-            foreach ($children as $childName) {
+            foreach ($children as $childName => $description) {
                 \App\Models\Category::firstOrCreate(
                     ['company_id' => $companyId, 'name' => $childName, 'parent_id' => $parent->id],
-                    ['description' => "Subcategoría de $parentName"]
+                    ['description' => $description, 'is_active' => true]
                 );
             }
         }

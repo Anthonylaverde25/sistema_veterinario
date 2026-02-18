@@ -19,10 +19,13 @@ class ItemCollection extends ResourceCollection
                 'name' => $item->getName(),
                 'type' => $item->getType(),
                 'unit_name' => $item->getUnitName(),
-                'category_name' => $item->getCategoryName(),
+                // 'category_name' => $item->getCategoryName(),
+                'category' => $item->getCategory() ? new \App\Http\Resources\Category\CategoryResource($item->getCategory()) : null,
                 'sale_price' => $item->getSalePrice(),
+                'total_stock' => $item->getTotalStock(),
                 'is_active' => $item->isActive(),
                 'tax_rates' => TaxRateResource::collection(collect($item->getTaxRates())),
+                'inventory' => \App\Http\Resources\InventoryStock\InventoryStockResource::collection(collect($item->getInventory())),
             ];
         })->toArray();
     }

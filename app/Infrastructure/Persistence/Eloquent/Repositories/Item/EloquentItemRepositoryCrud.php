@@ -13,7 +13,7 @@ use App\Models\ItemServiceProfile;
 
 class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 {
-    private array $relations = ['unit', 'category', 'family', 'taxes', 'physicalProfile', 'serviceProfile'];
+    private array $relations = ['unit', 'category', 'family', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
 
     public function index(): array
     {
