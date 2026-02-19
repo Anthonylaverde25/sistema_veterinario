@@ -13,7 +13,7 @@ class EloquentUnitTypeRepositoryCrud implements UnitTypeRepositoryInterface
 {
     public function index(): array
     {
-        $unitTypes = EloquentUnitType::all();
+        $unitTypes = EloquentUnitType::forActiveCompany()->get();
         return $unitTypes->map(fn(EloquentUnitType $model) => UnitTypeMapper::toDomain($model))->toArray();
     }
 
