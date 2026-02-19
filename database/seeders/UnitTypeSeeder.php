@@ -14,18 +14,18 @@ class UnitTypeSeeder extends Seeder
     {
         $companies = \App\Models\Company::all();
         $types = [
-            'Peso',
-            'Volumen',
-            'Longitud',
-            'Tiempo',
-            'Unidad/Conteo',
+            'Peso' => 'physical',
+            'Volumen' => 'physical',
+            'Longitud' => 'physical',
+            'Tiempo' => 'service',
+            'Unidad/Conteo' => 'both',
         ];
 
         foreach ($companies as $company) {
-            foreach ($types as $type) {
+            foreach ($types as $name => $applicability) {
                 \App\Models\UnitType::firstOrCreate(
-                    ['company_id' => $company->id, 'name' => $type],
-                    ['is_active' => true]
+                    ['company_id' => $company->id, 'name' => $name],
+                    ['is_active' => true, 'applicability' => $applicability]
                 );
             }
         }

@@ -15,6 +15,7 @@ class StoreUnitTypeRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255', 'unique:unit_types,name'],
+            'applicability' => ['required', 'in:physical,service,both'],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
         ];

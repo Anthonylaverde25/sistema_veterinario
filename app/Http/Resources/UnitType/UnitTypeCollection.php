@@ -12,10 +12,7 @@ class UnitTypeCollection extends ResourceCollection
     public function toArray(Request $request): array
     {
         return $this->collection->map(function ($unitType) {
-            return [
-                'id' => $unitType->getId(),
-                'name' => $unitType->getName(),
-            ];
+            return new UnitTypeResource($unitType);
         })->toArray();
     }
 }

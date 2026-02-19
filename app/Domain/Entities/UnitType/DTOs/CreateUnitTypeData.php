@@ -7,6 +7,7 @@ class CreateUnitTypeData
     public function __construct(
         public readonly int $companyId,
         public readonly string $name,
+        public readonly string $applicability,
         public readonly ?string $description = null,
         public readonly bool $isActive = true,
     ) {
@@ -17,6 +18,7 @@ class CreateUnitTypeData
         return new self(
             companyId: $data['company_id'],
             name: $data['name'],
+            applicability: $data['applicability'] ?? 'both',
             description: $data['description'] ?? null,
             isActive: $data['is_active'] ?? true,
         );
@@ -27,6 +29,7 @@ class CreateUnitTypeData
         return [
             'company_id' => $this->companyId,
             'name' => $this->name,
+            'applicability' => $this->applicability,
             'description' => $this->description,
             'is_active' => $this->isActive,
         ];
