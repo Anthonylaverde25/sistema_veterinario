@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Item;
 
 use App\Domain\Entities\Item\Item;
+use App\Http\Resources\InventoryStock\InventoryStockResource;
 use App\Http\Resources\TaxRate\TaxRateResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -16,6 +17,10 @@ class ItemResource extends JsonResource
     {
         /** @var Item $item */
         $item = $this->resource;
+        $category = $item->getCategory();
+        $hasSubcategory = $category && $category->getParentId() !== null;
+        $resolvedCategoryId = $hasSubcategory ? $category->getParentId() : $item->getCategoryId();
+        $resolvedCategoryName = $hasSubcategory ? $category->getParentName() : $item->getCategoryName();
 
         $data = [
             'id' => $item->getId(),
@@ -26,15 +31,20 @@ class ItemResource extends JsonResource
             'type' => $item->getType(),
             'unit_id' => $item->getUnitId(),
             'unit_name' => $item->getUnitName(),
-            'category_id' => $item->getCategoryId(),
-            'category_name' => $item->getCategoryName(),
+            'category_id' => $resolvedCategoryId,
+            'category_name' => $resolvedCategoryName,
+            'subcategory_id' => $hasSubcategory ? $category->getId() : null,
+            'subcategory_name' => $hasSubcategory ? $category->getName() : null,
             'family_id' => $item->getFamilyId(),
             'family_name' => $item->getFamilyName(),
+            'partner_id' => $item->getPartnerId(),
+            'partner_name' => $item->getPartnerName(),
             'sale_price' => $item->getSalePrice(),
             'purchase_price' => $item->getPurchasePrice(),
             'is_active' => $item->isActive(),
             'attributes' => $item->getAttributes(),
             'tax_rates' => TaxRateResource::collection(collect($item->getTaxRates())),
+            'inventory' => InventoryStockResource::collection(collect($item->getInventory())),
         ];
 
         // Include profile based on type

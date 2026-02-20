@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('partners')->group(function () {
     // Read operations
     Route::get('/', [PartnerCrudController::class, 'index']);
+    Route::get('/suppliers', [PartnerCrudController::class, 'suppliers']);
     Route::get('/{id}', [PartnerCrudController::class, 'show']);
 
     // Write operations

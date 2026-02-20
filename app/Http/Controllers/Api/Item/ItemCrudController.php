@@ -11,6 +11,7 @@ use App\Http\Requests\Item\UpdateItemRequest;
 use App\Http\Resources\Item\ItemCollection;
 use App\Http\Resources\Item\ItemCreateResource;
 use App\Http\Resources\Item\ItemResource;
+use App\Http\Resources\Item\UpdateItemResource;
 
 class ItemCrudController extends Controller
 {
@@ -51,7 +52,7 @@ class ItemCrudController extends Controller
         }
 
         $data = UpdateItemData::fromArray($payload);
-        return new ItemResource($this->service->update($id, $data));
+        return new UpdateItemResource($this->service->update($id, $data));
     }
 
     public function destroy(int $id)

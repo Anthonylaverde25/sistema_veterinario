@@ -48,6 +48,13 @@ class PartnerCrudController extends Controller
         return new PartnerResource($partner);
     }
 
+    public function suppliers()
+    {
+        $partners = $this->service->suppliers();
+
+        return new PartnerCollection($partners);
+    }
+
     public function update(UpdatePartnerRequest $request, $id)
     {
         $data = UpdatePartnerData::fromRequest($request->validated());

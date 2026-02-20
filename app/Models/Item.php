@@ -17,6 +17,7 @@ class Item extends Model
         'unit_id',
         'category_id',
         'family_id',
+        'partner_id',
         'sale_price',
         'purchase_price',
         'is_active',
@@ -48,6 +49,11 @@ class Item extends Model
     public function family()
     {
         return $this->belongsTo(Family::class);
+    }
+
+    public function partner()
+    {
+        return $this->belongsTo(Partner::class);
     }
 
     public function physicalProfile()

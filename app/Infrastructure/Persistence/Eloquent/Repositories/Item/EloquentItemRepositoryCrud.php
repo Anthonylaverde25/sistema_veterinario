@@ -2,10 +2,12 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Item;
 
+use App\Application\Item\Validation\UniqueTaxTypePerItemValidator;
 use App\Domain\Entities\Item\DTOs\CreateItemData;
 use App\Domain\Entities\Item\DTOs\UpdateItemData;
 use App\Domain\Entities\Item\Item;
 use App\Domain\Entities\InventoryStock\DTOs\CreateInventoryStockData;
+use App\Domain\Entities\InventoryStock\DTOs\UpdateInventoryStockData;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
 use App\Domain\Interfaces\Item\ItemRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\ItemMapper;
@@ -16,10 +18,11 @@ use Illuminate\Support\Facades\Auth;
 
 class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 {
-    private array $relations = ['unit', 'category', 'family', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
+    private array $relations = ['unit', 'category', 'category.parent', 'family', 'partner', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
 
     public function __construct(
         private readonly InventoryStockRepositoryInterface $inventoryStockRepository,
+        private readonly UniqueTaxTypePerItemValidator $uniqueTaxTypePerItemValidator,
     ) {
     }
 
@@ -42,6 +45,7 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
         // Sync Tax Rates (Many-to-Many)
         if (!empty($data->taxRateIds)) {
+            $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
             $model->taxes()->sync($data->taxRateIds);
         }
 
@@ -95,6 +99,7 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
         // Sync Tax Rates
         if ($data->taxRateIds !== null) {
+            $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
             $model->taxes()->sync($data->taxRateIds);
         }
 
@@ -111,6 +116,38 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
                 ['item_id' => $model->id],
                 $data->serviceProfile->toUpdatePrimitives()
             );
+        }
+
+        // Update stock if provided (Only for physical items)
+        if ($model->type === 'physical' && $data->quantity !== null) {
+            $storeId = $data->storeId;
+
+            if (!$storeId) {
+                $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
+            }
+
+            if ($storeId) {
+                $existingStock = $model->inventory()->where('store_id', $storeId)->first();
+
+                if ($existingStock) {
+                    $this->inventoryStockRepository->update(
+                        $existingStock->id,
+                        UpdateInventoryStockData::fromArray([
+                            'quantity_on_hand' => (float) $data->quantity,
+                            'last_count_at' => now()->toISOString(),
+                        ])
+                    );
+                } else {
+                    $this->inventoryStockRepository->create(
+                        CreateInventoryStockData::fromInitialItemStock(
+                            storeId: (int) $storeId,
+                            itemId: $model->id,
+                            quantityOnHand: (float) $data->quantity,
+                            lastCountAt: now()->toISOString(),
+                        )
+                    );
+                }
+            }
         }
 
         return ItemMapper::toDomain($model->fresh()->load($this->relations));

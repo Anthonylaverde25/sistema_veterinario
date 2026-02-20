@@ -2,6 +2,10 @@
 
 namespace App\Http\Requests\Item;
 
+use App\Application\Item\Validation\UniqueTaxTypePerItemValidator;
+use App\Models\Category;
+use App\Models\Partner;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -32,13 +36,23 @@ class StoreItemRequest extends FormRequest
             'store_id' => ['nullable', 'integer', 'exists:stores,id'],
             'quantity' => ['nullable', 'numeric', 'min:0'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'subcategory_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'partner_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('partners', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+            ],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],
             'sale_price' => ['numeric', 'min:0'],
             'purchase_price' => ['numeric', 'min:0'],
             'is_active' => ['boolean'],
             'attributes' => ['nullable', 'array'],
             'tax_rate_ids' => ['nullable', 'array'],
-            'tax_rate_ids.*' => ['integer', 'exists:tax_rates,id'],
+            'tax_rate_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('tax_rates', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+            ],
             // Physical Profile
             'physical_profile' => ['nullable', 'array', 'required_if:type,physical'],
             'physical_profile.barcode' => ['nullable', 'string', 'max:255'],
@@ -83,12 +97,66 @@ class StoreItemRequest extends FormRequest
 
         $this->merge([
             'company_id' => Auth::user()->active_company_id,
+            '_parent_category_id' => $this->input('category_id'),
+            'category_id' => $this->input('subcategory_id', $this->input('category_id')),
             'is_active' => $this->has('is_active')
                 ? filter_var($this->input('is_active'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
                 : $this->input('is_active'),
             'physical_profile' => $physicalProfile,
             'service_profile' => $serviceProfile,
         ]);
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $taxRateIds = $this->input('tax_rate_ids');
+            $categoryId = $this->input('_parent_category_id');
+            $subcategoryId = $this->input('subcategory_id');
+            $partnerId = $this->input('partner_id');
+
+            if ($categoryId && $subcategoryId) {
+                $subcategory = Category::query()->find($subcategoryId);
+
+                if (!$subcategory || (int) $subcategory->parent_id !== (int) $categoryId) {
+                    $validator->errors()->add(
+                        'subcategory_id',
+                        'La subcategoría seleccionada no pertenece a la categoría indicada.'
+                    );
+                }
+            }
+
+            if (!is_array($taxRateIds) || empty($taxRateIds)) {
+                // Continue to partner validation even without taxes
+            } else {
+                $validatorService = app(UniqueTaxTypePerItemValidator::class);
+                $duplicatedCodes = $validatorService->getDuplicatedTaxTypeCodes($taxRateIds);
+
+                if (!empty($duplicatedCodes)) {
+                    $validator->errors()->add(
+                        'tax_rate_ids',
+                        $validatorService->message($duplicatedCodes)
+                    );
+                }
+            }
+
+            if ($partnerId) {
+                $isValidSupplier = Partner::query()
+                    ->forActiveCompany()
+                    ->whereKey($partnerId)
+                    ->whereHas('roles', fn($q) => $q
+                        ->whereIn('role', ['supplier', 'provider'])
+                        ->where('status', 'active'))
+                    ->exists();
+
+                if (!$isValidSupplier) {
+                    $validator->errors()->add(
+                        'partner_id',
+                        'El partner seleccionado no es un proveedor activo.'
+                    );
+                }
+            }
+        });
     }
 
     public function validated($key = null, $default = null)

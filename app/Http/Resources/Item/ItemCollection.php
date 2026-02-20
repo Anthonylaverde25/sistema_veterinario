@@ -21,6 +21,8 @@ class ItemCollection extends ResourceCollection
                 'image' => $item->getImage() ? asset(Storage::url($item->getImage())) : null,
                 'type' => $item->getType(),
                 'unit_name' => $item->getUnitName(),
+                'partner_id' => $item->getPartnerId(),
+                'partner_name' => $item->getPartnerName(),
                 // 'category_name' => $item->getCategoryName(),
                 'category' => $item->getCategory() ? new \App\Http\Resources\Category\CategoryResource($item->getCategory()) : null,
                 'sale_price' => $item->getSalePrice(),

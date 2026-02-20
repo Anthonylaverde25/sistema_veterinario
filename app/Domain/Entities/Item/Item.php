@@ -23,6 +23,7 @@ final class Item
         private readonly int $unitId,
         private readonly ?int $categoryId,
         private readonly ?int $familyId,
+        private readonly ?int $partnerId,
         private readonly float $salePrice,
         private readonly float $purchasePrice,
         private readonly bool $isActive,
@@ -34,6 +35,7 @@ final class Item
         private readonly ?string $unitName = null,
         private readonly ?string $categoryName = null,
         private readonly ?string $familyName = null,
+        private readonly ?string $partnerName = null,
         private readonly ?\App\Domain\Entities\Category\Category $category = null,
         private readonly array $inventory = [],
     ) {
@@ -52,6 +54,7 @@ final class Item
             unitId: $data->unitId,
             categoryId: $data->categoryId,
             familyId: $data->familyId,
+            partnerId: $data->partnerId,
             salePrice: $data->salePrice,
             purchasePrice: $data->purchasePrice,
             isActive: $data->isActive,
@@ -73,6 +76,7 @@ final class Item
             unitId: $data->unitId ?? $this->unitId,
             categoryId: $data->categoryId !== null ? $data->categoryId : $this->categoryId,
             familyId: $data->familyId !== null ? $data->familyId : $this->familyId,
+            partnerId: $data->partnerId !== null ? $data->partnerId : $this->partnerId,
             salePrice: $data->salePrice ?? $this->salePrice,
             purchasePrice: $data->purchasePrice ?? $this->purchasePrice,
             isActive: $data->isActive ?? $this->isActive,
@@ -83,6 +87,7 @@ final class Item
             unitName: $this->unitName,
             categoryName: $this->categoryName,
             familyName: $this->familyName,
+            partnerName: $this->partnerName,
             category: $this->category,
             inventory: $this->inventory,
         );
@@ -123,6 +128,7 @@ final class Item
             unitId: $model->unit_id,
             categoryId: $model->category_id,
             familyId: $model->family_id,
+            partnerId: $model->partner_id,
             salePrice: (float) $model->sale_price,
             purchasePrice: (float) $model->purchase_price,
             isActive: (bool) $model->is_active,
@@ -135,6 +141,7 @@ final class Item
             unitName: $model->relationLoaded('unit') && $model->unit ? $model->unit->name : null,
             categoryName: $model->relationLoaded('category') && $model->category ? $model->category->name : null,
             familyName: $model->relationLoaded('family') && $model->family ? $model->family->name : null,
+            partnerName: $model->relationLoaded('partner') && $model->partner ? $model->partner->name : null,
             category: $model->relationLoaded('category') && $model->category
             ? \App\Domain\Entities\Category\Category::fromPrimitives($model->category)
             : null,
@@ -155,6 +162,7 @@ final class Item
             'unit_id' => $this->unitId,
             'category_id' => $this->categoryId,
             'family_id' => $this->familyId,
+            'partner_id' => $this->partnerId,
             'sale_price' => $this->salePrice,
             'purchase_price' => $this->purchasePrice,
             'is_active' => $this->isActive,
@@ -199,6 +207,10 @@ final class Item
     {
         return $this->familyId;
     }
+    public function getPartnerId(): ?int
+    {
+        return $this->partnerId;
+    }
     public function getSalePrice(): float
     {
         return $this->salePrice;
@@ -238,6 +250,10 @@ final class Item
     public function getFamilyName(): ?string
     {
         return $this->familyName;
+    }
+    public function getPartnerName(): ?string
+    {
+        return $this->partnerName;
     }
 
     public function getCategory(): ?\App\Domain\Entities\Category\Category

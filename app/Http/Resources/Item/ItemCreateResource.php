@@ -34,6 +34,8 @@ class ItemCreateResource extends JsonResource
             'category_name' => $item->getCategoryName(),
             'family_id' => $item->getFamilyId(),
             'family_name' => $item->getFamilyName(),
+            'partner_id' => $item->getPartnerId(),
+            'partner_name' => $item->getPartnerName(),
             'sale_price' => $item->getSalePrice(),
             'purchase_price' => $item->getPurchasePrice(),
             'is_active' => $item->isActive(),

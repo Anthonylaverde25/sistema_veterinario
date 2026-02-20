@@ -5,6 +5,7 @@ namespace App\Application\Partner\Services;
 use App\Application\Partner\UseCases\CreatePartnerUseCase;
 use App\Application\Partner\UseCases\GetPartnersUseCase;
 use App\Application\Partner\UseCases\GetPartnerByIdUseCase;
+use App\Application\Partner\UseCases\GetSupplierPartnersUseCase;
 use App\Application\Partner\UseCases\UpdatePartnerUseCase;
 use App\Domain\Entities\Partner\DTOs\CreatePartnerData;
 use App\Domain\Entities\Partner\DTOs\UpdatePartnerData;
@@ -17,6 +18,7 @@ class PartnerService
         private readonly CreatePartnerUseCase $createPartnerUseCase,
         private readonly UpdatePartnerUseCase $updatePartnerUseCase,
         private readonly GetPartnersUseCase $getPartnersUseCase,
+        private readonly GetSupplierPartnersUseCase $getSupplierPartnersUseCase,
         private readonly GetPartnerByIdUseCase $getPartnerByIdUseCase,
         // private readonly DeletePartnerUseCase $deletePartnerUseCase
     ) {
@@ -40,5 +42,10 @@ class PartnerService
     public function show(int $id): ?Partner
     {
         return $this->getPartnerByIdUseCase->execute($id);
+    }
+
+    public function suppliers(): Collection
+    {
+        return $this->getSupplierPartnersUseCase->execute();
     }
 }

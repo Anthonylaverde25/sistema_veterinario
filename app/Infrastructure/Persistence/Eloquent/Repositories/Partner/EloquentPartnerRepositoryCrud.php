@@ -36,6 +36,18 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
     }
 
+    public function suppliers(): Collection
+    {
+        $partners = EloquentPartner::forActiveCompany()
+            ->whereHas('roles', fn($q) => $q
+                ->whereIn('role', ['supplier', 'provider'])
+                ->where('status', 'active'))
+            ->with(self::RELATIONS)
+            ->get();
+
+        return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
+    }
+
     public function show(int $id): ?Partner
     {
         $partner = EloquentPartner::with(self::RELATIONS)
