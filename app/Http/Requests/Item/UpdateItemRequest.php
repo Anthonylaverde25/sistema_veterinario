@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Item;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateItemRequest extends FormRequest
 {
@@ -28,7 +29,15 @@ class UpdateItemRequest extends FormRequest
             'physical_profile' => ['nullable', 'array'],
             'physical_profile.barcode' => ['nullable', 'string', 'max:255'],
             'physical_profile.weight' => ['nullable', 'numeric', 'min:0'],
-            'physical_profile.dimensions' => ['nullable', 'array'],
+            'physical_profile.dimension_length' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_width' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_height' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_unit' => [
+                'nullable',
+                'string',
+                Rule::in(['mm', 'cm', 'm', 'in', 'ft']),
+                'required_with:physical_profile.dimension_length,physical_profile.dimension_width,physical_profile.dimension_height',
+            ],
             'physical_profile.is_inventoriable' => ['boolean'],
             'service_profile' => ['nullable', 'array'],
             'service_profile.estimated_time' => ['nullable', 'integer', 'min:0'],

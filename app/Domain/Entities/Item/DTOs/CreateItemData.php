@@ -19,6 +19,9 @@ class CreateItemData
         public readonly array $taxRateIds = [],
         public readonly ?array $physicalProfile = null,
         public readonly ?array $serviceProfile = null,
+        // Optional initial stock (physical items only)
+        public readonly ?int $storeId = null,
+        public readonly ?float $quantity = null,
     ) {
     }
 
@@ -39,6 +42,8 @@ class CreateItemData
             taxRateIds: $data['tax_rate_ids'] ?? [],
             physicalProfile: $data['physical_profile'] ?? null,
             serviceProfile: $data['service_profile'] ?? null,
+            storeId: $data['store_id'] ?? null,
+            quantity: $data['quantity'] ?? null,
         );
     }
 }

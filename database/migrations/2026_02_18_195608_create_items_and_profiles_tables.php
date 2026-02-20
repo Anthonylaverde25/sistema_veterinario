@@ -45,7 +45,10 @@ return new class extends Migration {
 
             $table->string('barcode')->nullable()->index(); // EAN/UPC
             $table->decimal('weight', 10, 4)->nullable(); // Kg
-            $table->json('dimensions')->nullable(); // { l: 10, w: 20, h: 5 }
+            $table->decimal('dimension_length', 10, 1)->nullable();
+            $table->decimal('dimension_width', 10, 1)->nullable();
+            $table->decimal('dimension_height', 10, 1)->nullable();
+            $table->enum('dimension_unit', ['mm', 'cm', 'm', 'in', 'ft'])->nullable();
             $table->boolean('is_inventoriable')->default(true);
 
             $table->timestamps();

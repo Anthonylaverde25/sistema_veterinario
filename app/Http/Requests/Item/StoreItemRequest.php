@@ -4,6 +4,7 @@ namespace App\Http\Requests\Item;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class StoreItemRequest extends FormRequest
 {
@@ -19,6 +20,9 @@ class StoreItemRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'in:physical,service'],
             'unit_id' => ['required', 'integer', 'exists:units,id'],
+            // Initial Stock (Optional)
+            'store_id' => ['nullable', 'integer', 'exists:stores,id'],
+            'quantity' => ['nullable', 'numeric', 'min:0'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],
             'sale_price' => ['numeric', 'min:0'],
@@ -31,7 +35,15 @@ class StoreItemRequest extends FormRequest
             'physical_profile' => ['nullable', 'array', 'required_if:type,physical'],
             'physical_profile.barcode' => ['nullable', 'string', 'max:255'],
             'physical_profile.weight' => ['nullable', 'numeric', 'min:0'],
-            'physical_profile.dimensions' => ['nullable', 'array'],
+            'physical_profile.dimension_length' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_width' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_height' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.dimension_unit' => [
+                'nullable',
+                'string',
+                Rule::in(['mm', 'cm', 'm', 'in', 'ft']),
+                'required_with:physical_profile.dimension_length,physical_profile.dimension_width,physical_profile.dimension_height',
+            ],
             'physical_profile.is_inventoriable' => ['boolean'],
             // Service Profile
             'service_profile' => ['nullable', 'array', 'required_if:type,service'],

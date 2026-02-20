@@ -11,9 +11,11 @@ use App\Domain\Entities\Companies\Company as CompanyEntity;
 use App\Traits\Shareable;
 
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 class Company extends Model
 {
-    use SoftDeletes, Shareable;
+    use HasFactory, SoftDeletes, Shareable;
     protected $fillable = [
         'name',
         'cif',

@@ -89,7 +89,10 @@ final class Item
             $physicalProfile = [
                 'barcode' => $p->barcode,
                 'weight' => $p->weight ? (float) $p->weight : null,
-                'dimensions' => $p->dimensions,
+                'dimension_length' => $p->dimension_length ? (float) $p->dimension_length : null,
+                'dimension_width' => $p->dimension_width ? (float) $p->dimension_width : null,
+                'dimension_height' => $p->dimension_height ? (float) $p->dimension_height : null,
+                'dimension_unit' => $p->dimension_unit,
                 'is_inventoriable' => (bool) $p->is_inventoriable,
             ];
         }

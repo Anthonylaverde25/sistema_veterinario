@@ -11,11 +11,17 @@ class CompanySetting extends Model
         'company_id',
         'max_users',
         'currency',
-        'timezone'
+        'timezone',
+        'default_store_id'
     ];
 
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function defaultStore(): BelongsTo
+    {
+        return $this->belongsTo(Store::class, 'default_store_id');
     }
 }

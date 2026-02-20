@@ -43,7 +43,10 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
                 'item_id' => $model->id,
                 'barcode' => $data->physicalProfile['barcode'] ?? null,
                 'weight' => $data->physicalProfile['weight'] ?? null,
-                'dimensions' => $data->physicalProfile['dimensions'] ?? null,
+                'dimension_length' => $data->physicalProfile['dimension_length'] ?? null,
+                'dimension_width' => $data->physicalProfile['dimension_width'] ?? null,
+                'dimension_height' => $data->physicalProfile['dimension_height'] ?? null,
+                'dimension_unit' => $data->physicalProfile['dimension_unit'] ?? null,
                 'is_inventoriable' => $data->physicalProfile['is_inventoriable'] ?? true,
             ]);
         }
@@ -54,6 +57,27 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
                 'estimated_time' => $data->serviceProfile['estimated_time'] ?? null,
                 'req_scheduling' => $data->serviceProfile['req_scheduling'] ?? false,
             ]);
+        }
+
+        // Create Initial Stock if provided (Only for physical items)
+        if ($data->type === 'physical' && $data->quantity !== null) {
+            $storeId = $data->storeId;
+
+            // If no store provided, try to get default from company settings
+            if (!$storeId) {
+                $storeId = \Illuminate\Support\Facades\Auth::user()->activeCompany->settings->default_store_id ?? null;
+            }
+
+            // Only create stock if we have a valid store ID
+            if ($storeId) {
+                \App\Models\InventoryStock::create([
+                    'store_id' => $storeId,
+                    'item_id' => $model->id,
+                    'quantity_on_hand' => $data->quantity,
+                    'quantity_reserved' => 0,
+                    'last_count_at' => now(),
+                ]);
+            }
         }
 
         return ItemMapper::toDomain($model->load($this->relations));

@@ -50,7 +50,10 @@ class ItemSeeder extends Seeder
                 'physical_profile' => [
                     'barcode' => 'APPLE-MBP-16-M3',
                     'weight' => 2.14,
-                    'dimensions' => ['width' => 35.57, 'height' => 1.68, 'depth' => 24.81],
+                    'dimension_length' => 35.6,
+                    'dimension_width' => 24.8,
+                    'dimension_height' => 1.7,
+                    'dimension_unit' => 'cm',
                     'is_inventoriable' => true
                 ]
             ],
@@ -66,7 +69,10 @@ class ItemSeeder extends Seeder
                 'physical_profile' => [
                     'barcode' => 'DELL-XPS-15-I9',
                     'weight' => 1.92,
-                    'dimensions' => ['width' => 34.47, 'height' => 1.80, 'depth' => 23.01],
+                    'dimension_length' => 34.5,
+                    'dimension_width' => 23.0,
+                    'dimension_height' => 1.8,
+                    'dimension_unit' => 'cm',
                     'is_inventoriable' => true
                 ]
             ],
