@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Item\StoreItemRequest;
 use App\Http\Requests\Item\UpdateItemRequest;
 use App\Http\Resources\Item\ItemCollection;
+use App\Http\Resources\Item\ItemCreateResource;
 use App\Http\Resources\Item\ItemResource;
 
 class ItemCrudController extends Controller
@@ -24,9 +25,14 @@ class ItemCrudController extends Controller
 
     public function store(StoreItemRequest $request)
     {
-        $data = CreateItemData::fromArray($request->validated());
+        $payload = $request->validated();
+        if ($request->hasFile('image')) {
+            $payload['image'] = $request->file('image')->store('items', 'public');
+        }
+
+        $data = CreateItemData::fromArray($payload);
         $item = $this->service->create($data);
-        return (new ItemResource($item))->response()->setStatusCode(201);
+        return (new ItemCreateResource($item))->response()->setStatusCode(201);
     }
 
     public function show(int $id)
@@ -39,7 +45,12 @@ class ItemCrudController extends Controller
 
     public function update(UpdateItemRequest $request, int $id)
     {
-        $data = UpdateItemData::fromArray($request->validated());
+        $payload = $request->validated();
+        if ($request->hasFile('image')) {
+            $payload['image'] = $request->file('image')->store('items', 'public');
+        }
+
+        $data = UpdateItemData::fromArray($payload);
         return new ItemResource($this->service->update($id, $data));
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Resources\Item;
 use App\Http\Resources\TaxRate\TaxRateResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class ItemCollection extends ResourceCollection
 {
@@ -17,6 +18,7 @@ class ItemCollection extends ResourceCollection
                 'id' => $item->getId(),
                 'sku' => $item->getSku(),
                 'name' => $item->getName(),
+                'image' => $item->getImage() ? asset(Storage::url($item->getImage())) : null,
                 'type' => $item->getType(),
                 'unit_name' => $item->getUnitName(),
                 // 'category_name' => $item->getCategoryName(),

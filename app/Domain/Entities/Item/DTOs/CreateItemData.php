@@ -2,6 +2,9 @@
 
 namespace App\Domain\Entities\Item\DTOs;
 
+use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
+use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
+
 class CreateItemData
 {
     public function __construct(
@@ -10,6 +13,7 @@ class CreateItemData
         public readonly string $name,
         public readonly string $type,
         public readonly int $unitId,
+        public readonly ?string $image = null,
         public readonly ?int $categoryId = null,
         public readonly ?int $familyId = null,
         public readonly float $salePrice = 0,
@@ -17,8 +21,8 @@ class CreateItemData
         public readonly bool $isActive = true,
         public readonly ?array $attributes = null,
         public readonly array $taxRateIds = [],
-        public readonly ?array $physicalProfile = null,
-        public readonly ?array $serviceProfile = null,
+        public readonly ?PhysicalProfile $physicalProfile = null,
+        public readonly ?ServiceProfile $serviceProfile = null,
         // Optional initial stock (physical items only)
         public readonly ?int $storeId = null,
         public readonly ?float $quantity = null,
@@ -31,6 +35,7 @@ class CreateItemData
             companyId: $data['company_id'],
             sku: $data['sku'],
             name: $data['name'],
+            image: $data['image'] ?? null,
             type: $data['type'],
             unitId: $data['unit_id'],
             categoryId: $data['category_id'] ?? null,
@@ -40,8 +45,12 @@ class CreateItemData
             isActive: $data['is_active'] ?? true,
             attributes: $data['attributes'] ?? null,
             taxRateIds: $data['tax_rate_ids'] ?? [],
-            physicalProfile: $data['physical_profile'] ?? null,
-            serviceProfile: $data['service_profile'] ?? null,
+            physicalProfile: isset($data['physical_profile']) && is_array($data['physical_profile']) && $data['physical_profile'] !== []
+                ? PhysicalProfile::fromArray($data['physical_profile'])
+                : null,
+            serviceProfile: isset($data['service_profile']) && is_array($data['service_profile']) && $data['service_profile'] !== []
+                ? ServiceProfile::fromArray($data['service_profile'])
+                : null,
             storeId: $data['store_id'] ?? null,
             quantity: $data['quantity'] ?? null,
         );

@@ -15,9 +15,17 @@ class StoreItemRequest extends FormRequest
 
     public function rules(): array
     {
+        $companyId = Auth::user()->active_company_id;
+
         return [
-            'sku' => ['required', 'string', 'max:100'],
+            'sku' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('items', 'sku')->where(fn($q) => $q->where('company_id', $companyId)),
+            ],
             'name' => ['required', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'max:5120'],
             'type' => ['required', 'string', 'in:physical,service'],
             'unit_id' => ['required', 'integer', 'exists:units,id'],
             // Initial Stock (Optional)
@@ -54,7 +62,33 @@ class StoreItemRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['company_id' => Auth::user()->active_company_id]);
+        $physicalProfile = $this->input('physical_profile', []);
+        $serviceProfile = $this->input('service_profile', []);
+
+        if (array_key_exists('is_inventoriable', $physicalProfile)) {
+            $physicalProfile['is_inventoriable'] = filter_var(
+                $physicalProfile['is_inventoriable'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
+        if (array_key_exists('req_scheduling', $serviceProfile)) {
+            $serviceProfile['req_scheduling'] = filter_var(
+                $serviceProfile['req_scheduling'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
+        $this->merge([
+            'company_id' => Auth::user()->active_company_id,
+            'is_active' => $this->has('is_active')
+                ? filter_var($this->input('is_active'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+                : $this->input('is_active'),
+            'physical_profile' => $physicalProfile,
+            'service_profile' => $serviceProfile,
+        ]);
     }
 
     public function validated($key = null, $default = null)

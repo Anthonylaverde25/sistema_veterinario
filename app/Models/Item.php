@@ -12,6 +12,7 @@ class Item extends Model
         'company_id',
         'sku',
         'name',
+        'image',
         'type',
         'unit_id',
         'category_id',

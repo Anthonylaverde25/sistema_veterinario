@@ -20,4 +20,19 @@ class CreateInventoryStockData
             lastCountAt: $data['last_count_at'] ?? null,
         );
     }
+
+    public static function fromInitialItemStock(
+        int $storeId,
+        int $itemId,
+        float $quantityOnHand,
+        ?string $lastCountAt = null,
+    ): self {
+        return new self(
+            storeId: $storeId,
+            itemId: $itemId,
+            quantityOnHand: $quantityOnHand,
+            quantityReserved: 0,
+            lastCountAt: $lastCountAt,
+        );
+    }
 }

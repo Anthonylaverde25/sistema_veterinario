@@ -2,11 +2,15 @@
 
 namespace App\Domain\Entities\Item\DTOs;
 
+use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
+use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
+
 class UpdateItemData
 {
     public function __construct(
         public readonly ?string $sku = null,
         public readonly ?string $name = null,
+        public readonly ?string $image = null,
         public readonly ?int $unitId = null,
         public readonly ?int $categoryId = null,
         public readonly ?int $familyId = null,
@@ -15,8 +19,8 @@ class UpdateItemData
         public readonly ?bool $isActive = null,
         public readonly ?array $attributes = null,
         public readonly ?array $taxRateIds = null,
-        public readonly ?array $physicalProfile = null,
-        public readonly ?array $serviceProfile = null,
+        public readonly ?PhysicalProfile $physicalProfile = null,
+        public readonly ?ServiceProfile $serviceProfile = null,
     ) {
     }
 
@@ -25,6 +29,7 @@ class UpdateItemData
         return new self(
             sku: $data['sku'] ?? null,
             name: $data['name'] ?? null,
+            image: $data['image'] ?? null,
             unitId: $data['unit_id'] ?? null,
             categoryId: $data['category_id'] ?? null,
             familyId: $data['family_id'] ?? null,
@@ -33,8 +38,12 @@ class UpdateItemData
             isActive: $data['is_active'] ?? null,
             attributes: $data['attributes'] ?? null,
             taxRateIds: $data['tax_rate_ids'] ?? null,
-            physicalProfile: $data['physical_profile'] ?? null,
-            serviceProfile: $data['service_profile'] ?? null,
+            physicalProfile: isset($data['physical_profile']) && is_array($data['physical_profile']) && $data['physical_profile'] !== []
+                ? PhysicalProfile::fromArray($data['physical_profile'])
+                : null,
+            serviceProfile: isset($data['service_profile']) && is_array($data['service_profile']) && $data['service_profile'] !== []
+                ? ServiceProfile::fromArray($data['service_profile'])
+                : null,
         );
     }
 }

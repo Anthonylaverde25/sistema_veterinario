@@ -6,6 +6,8 @@ namespace App\Domain\Entities\Item;
 
 use App\Domain\Entities\Item\DTOs\CreateItemData;
 use App\Domain\Entities\Item\DTOs\UpdateItemData;
+use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
+use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
 use App\Domain\Entities\TaxRate\TaxRate;
 use App\Models\Item as EloquentItem;
 
@@ -16,6 +18,7 @@ final class Item
         private readonly int $companyId,
         private readonly string $sku,
         private readonly string $name,
+        private readonly ?string $image,
         private readonly string $type,
         private readonly int $unitId,
         private readonly ?int $categoryId,
@@ -25,8 +28,8 @@ final class Item
         private readonly bool $isActive,
         private readonly ?array $attributes,
         private readonly array $taxRates = [],
-        private readonly ?array $physicalProfile = null,
-        private readonly ?array $serviceProfile = null,
+        private readonly ?PhysicalProfile $physicalProfile = null,
+        private readonly ?ServiceProfile $serviceProfile = null,
         // Denormalized names for display
         private readonly ?string $unitName = null,
         private readonly ?string $categoryName = null,
@@ -44,6 +47,7 @@ final class Item
             companyId: $data->companyId,
             sku: $data->sku,
             name: $data->name,
+            image: $data->image,
             type: $data->type,
             unitId: $data->unitId,
             categoryId: $data->categoryId,
@@ -52,6 +56,8 @@ final class Item
             purchasePrice: $data->purchasePrice,
             isActive: $data->isActive,
             attributes: $data->attributes,
+            physicalProfile: $data->physicalProfile,
+            serviceProfile: $data->serviceProfile,
         );
     }
 
@@ -62,6 +68,7 @@ final class Item
             companyId: $this->companyId,
             sku: $data->sku ?? $this->sku,
             name: $data->name ?? $this->name,
+            image: $data->image ?? $this->image,
             type: $this->type, // Type cannot change
             unitId: $data->unitId ?? $this->unitId,
             categoryId: $data->categoryId !== null ? $data->categoryId : $this->categoryId,
@@ -86,7 +93,7 @@ final class Item
         $physicalProfile = null;
         if ($model->relationLoaded('physicalProfile') && $model->physicalProfile) {
             $p = $model->physicalProfile;
-            $physicalProfile = [
+            $physicalProfile = PhysicalProfile::fromArray([
                 'barcode' => $p->barcode,
                 'weight' => $p->weight ? (float) $p->weight : null,
                 'dimension_length' => $p->dimension_length ? (float) $p->dimension_length : null,
@@ -94,16 +101,16 @@ final class Item
                 'dimension_height' => $p->dimension_height ? (float) $p->dimension_height : null,
                 'dimension_unit' => $p->dimension_unit,
                 'is_inventoriable' => (bool) $p->is_inventoriable,
-            ];
+            ]);
         }
 
         $serviceProfile = null;
         if ($model->relationLoaded('serviceProfile') && $model->serviceProfile) {
             $s = $model->serviceProfile;
-            $serviceProfile = [
+            $serviceProfile = ServiceProfile::fromArray([
                 'estimated_time' => $s->estimated_time,
                 'req_scheduling' => (bool) $s->req_scheduling,
-            ];
+            ]);
         }
 
         return new self(
@@ -111,6 +118,7 @@ final class Item
             companyId: $model->company_id,
             sku: $model->sku,
             name: $model->name,
+            image: $model->image,
             type: $model->type,
             unitId: $model->unit_id,
             categoryId: $model->category_id,
@@ -142,6 +150,7 @@ final class Item
             'company_id' => $this->companyId,
             'sku' => $this->sku,
             'name' => $this->name,
+            'image' => $this->image,
             'type' => $this->type,
             'unit_id' => $this->unitId,
             'category_id' => $this->categoryId,
@@ -169,6 +178,10 @@ final class Item
     public function getName(): string
     {
         return $this->name;
+    }
+    public function getImage(): ?string
+    {
+        return $this->image;
     }
     public function getType(): string
     {
@@ -208,11 +221,11 @@ final class Item
     }
     public function getPhysicalProfile(): ?array
     {
-        return $this->physicalProfile;
+        return $this->physicalProfile?->toArray();
     }
     public function getServiceProfile(): ?array
     {
-        return $this->serviceProfile;
+        return $this->serviceProfile?->toArray();
     }
     public function getUnitName(): ?string
     {

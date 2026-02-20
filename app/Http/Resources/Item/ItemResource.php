@@ -6,6 +6,7 @@ use App\Domain\Entities\Item\Item;
 use App\Http\Resources\TaxRate\TaxRateResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class ItemResource extends JsonResource
 {
@@ -21,6 +22,7 @@ class ItemResource extends JsonResource
             'company_id' => $item->getCompanyId(),
             'sku' => $item->getSku(),
             'name' => $item->getName(),
+            'image' => $item->getImage() ? asset(Storage::url($item->getImage())) : null,
             'type' => $item->getType(),
             'unit_id' => $item->getUnitId(),
             'unit_name' => $item->getUnitName(),

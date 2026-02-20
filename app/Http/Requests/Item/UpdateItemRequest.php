@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Item;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class UpdateItemRequest extends FormRequest
@@ -12,11 +13,52 @@ class UpdateItemRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $physicalProfile = $this->input('physical_profile', []);
+        $serviceProfile = $this->input('service_profile', []);
+
+        if (array_key_exists('is_inventoriable', $physicalProfile)) {
+            $physicalProfile['is_inventoriable'] = filter_var(
+                $physicalProfile['is_inventoriable'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
+        if (array_key_exists('req_scheduling', $serviceProfile)) {
+            $serviceProfile['req_scheduling'] = filter_var(
+                $serviceProfile['req_scheduling'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
+        $this->merge([
+            'is_active' => $this->has('is_active')
+                ? filter_var($this->input('is_active'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+                : $this->input('is_active'),
+            'physical_profile' => $physicalProfile,
+            'service_profile' => $serviceProfile,
+        ]);
+    }
+
     public function rules(): array
     {
+        $companyId = Auth::user()->active_company_id;
+        $itemId = (int) $this->route('id');
+
         return [
-            'sku' => ['sometimes', 'string', 'max:100'],
+            'sku' => [
+                'sometimes',
+                'string',
+                'max:100',
+                Rule::unique('items', 'sku')
+                    ->ignore($itemId)
+                    ->where(fn($q) => $q->where('company_id', $companyId)),
+            ],
             'name' => ['sometimes', 'string', 'max:255'],
+            'image' => ['sometimes', 'nullable', 'image', 'max:5120'],
             'unit_id' => ['sometimes', 'integer', 'exists:units,id'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],

@@ -5,15 +5,23 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\Item;
 use App\Domain\Entities\Item\DTOs\CreateItemData;
 use App\Domain\Entities\Item\DTOs\UpdateItemData;
 use App\Domain\Entities\Item\Item;
+use App\Domain\Entities\InventoryStock\DTOs\CreateInventoryStockData;
+use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
 use App\Domain\Interfaces\Item\ItemRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\ItemMapper;
 use App\Models\Item as EloquentItem;
 use App\Models\ItemPhysicalProfile;
 use App\Models\ItemServiceProfile;
+use Illuminate\Support\Facades\Auth;
 
 class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 {
     private array $relations = ['unit', 'category', 'family', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
+
+    public function __construct(
+        private readonly InventoryStockRepositoryInterface $inventoryStockRepository,
+    ) {
+    }
 
     public function index(): array
     {
@@ -41,21 +49,14 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         if ($data->type === 'physical' && $data->physicalProfile) {
             ItemPhysicalProfile::create([
                 'item_id' => $model->id,
-                'barcode' => $data->physicalProfile['barcode'] ?? null,
-                'weight' => $data->physicalProfile['weight'] ?? null,
-                'dimension_length' => $data->physicalProfile['dimension_length'] ?? null,
-                'dimension_width' => $data->physicalProfile['dimension_width'] ?? null,
-                'dimension_height' => $data->physicalProfile['dimension_height'] ?? null,
-                'dimension_unit' => $data->physicalProfile['dimension_unit'] ?? null,
-                'is_inventoriable' => $data->physicalProfile['is_inventoriable'] ?? true,
+                ...$data->physicalProfile->toCreatePrimitives(),
             ]);
         }
 
         if ($data->type === 'service' && $data->serviceProfile) {
             ItemServiceProfile::create([
                 'item_id' => $model->id,
-                'estimated_time' => $data->serviceProfile['estimated_time'] ?? null,
-                'req_scheduling' => $data->serviceProfile['req_scheduling'] ?? false,
+                ...$data->serviceProfile->toCreatePrimitives(),
             ]);
         }
 
@@ -65,18 +66,19 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
             // If no store provided, try to get default from company settings
             if (!$storeId) {
-                $storeId = \Illuminate\Support\Facades\Auth::user()->activeCompany->settings->default_store_id ?? null;
+                $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
             }
 
             // Only create stock if we have a valid store ID
             if ($storeId) {
-                \App\Models\InventoryStock::create([
-                    'store_id' => $storeId,
-                    'item_id' => $model->id,
-                    'quantity_on_hand' => $data->quantity,
-                    'quantity_reserved' => 0,
-                    'last_count_at' => now(),
-                ]);
+                $this->inventoryStockRepository->create(
+                    CreateInventoryStockData::fromInitialItemStock(
+                        storeId: (int) $storeId,
+                        itemId: $model->id,
+                        quantityOnHand: (float) $data->quantity,
+                        lastCountAt: now()->toISOString(),
+                    )
+                );
             }
         }
 
@@ -100,14 +102,14 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         if ($model->type === 'physical' && $data->physicalProfile) {
             ItemPhysicalProfile::updateOrCreate(
                 ['item_id' => $model->id],
-                $data->physicalProfile
+                $data->physicalProfile->toUpdatePrimitives()
             );
         }
 
         if ($model->type === 'service' && $data->serviceProfile) {
             ItemServiceProfile::updateOrCreate(
                 ['item_id' => $model->id],
-                $data->serviceProfile
+                $data->serviceProfile->toUpdatePrimitives()
             );
         }
 
