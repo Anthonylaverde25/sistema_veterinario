@@ -14,7 +14,7 @@ class UpdateItemData
         public readonly ?int $unitId = null,
         public readonly ?int $categoryId = null,
         public readonly ?int $familyId = null,
-        public readonly ?int $partnerId = null,
+        public readonly ?array $partnerIds = null,
         public readonly ?float $salePrice = null,
         public readonly ?float $purchasePrice = null,
         public readonly ?bool $isActive = null,
@@ -36,18 +36,18 @@ class UpdateItemData
             unitId: $data['unit_id'] ?? null,
             categoryId: $data['category_id'] ?? null,
             familyId: $data['family_id'] ?? null,
-            partnerId: $data['partner_id'] ?? null,
+            partnerIds: $data['partner_ids'] ?? null,
             salePrice: $data['sale_price'] ?? null,
             purchasePrice: $data['purchase_price'] ?? null,
             isActive: $data['is_active'] ?? null,
             attributes: $data['attributes'] ?? null,
             taxRateIds: $data['tax_rate_ids'] ?? null,
             physicalProfile: isset($data['physical_profile']) && is_array($data['physical_profile']) && $data['physical_profile'] !== []
-                ? PhysicalProfile::fromArray($data['physical_profile'])
-                : null,
+            ? PhysicalProfile::fromArray($data['physical_profile'])
+            : null,
             serviceProfile: isset($data['service_profile']) && is_array($data['service_profile']) && $data['service_profile'] !== []
-                ? ServiceProfile::fromArray($data['service_profile'])
-                : null,
+            ? ServiceProfile::fromArray($data['service_profile'])
+            : null,
             storeId: $data['store_id'] ?? null,
             quantity: $data['quantity'] ?? null,
         );

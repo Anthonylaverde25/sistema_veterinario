@@ -65,19 +65,31 @@ class ItemTest extends TestCase
             'sale_price' => 100.00,
             'physical_profile' => [
                 'barcode' => '123456789',
-                'weight' => 1.5,
+                'dimension_unit' => 'm',
                 'is_inventoriable' => true,
-            ]
+                'stock_min' => 15.5,
+                'has_stock_alert' => true,
+            ],
+            'quantity' => 50,
         ];
 
         $response = $this->actingAs($this->user)->postJson('/api/items', $data);
 
         $response->assertStatus(201)
             ->assertJsonPath('item.sku', 'PHYS-001')
-            ->assertJsonPath('item.physical_profile.barcode', '123456789');
+            ->assertJsonPath('item.physical_profile.barcode', '123456789')
+            ->assertJsonPath('item.physical_profile.dimension_unit', 'm')
+            ->assertJsonPath('item.physical_profile.is_inventoriable', true)
+            ->assertJsonPath('item.physical_profile.stock_min', 15.5)
+            ->assertJsonPath('item.physical_profile.has_stock_alert', true);
 
         $this->assertDatabaseHas('items', ['sku' => 'PHYS-001']);
-        $this->assertDatabaseHas('item_physical_profiles', ['barcode' => '123456789']);
+        $this->assertDatabaseHas('item_physical_profiles', [
+            'item_id' => $response->json('item.id'),
+            'barcode' => '123456789',
+            'stock_min' => 15.5,
+            'has_stock_alert' => true,
+        ]);
     }
 
     public function test_can_create_service_item_with_profile(): void
@@ -169,6 +181,7 @@ class ItemTest extends TestCase
             'tax_rate_ids' => [$tax2->id], // Switch tax
             'physical_profile' => [
                 'barcode' => 'NEW-BARCODE',
+                'stock_min' => 20
             ]
         ];
 
@@ -176,10 +189,14 @@ class ItemTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('item.name', 'Updated Name')
-            ->assertJsonPath('item.physical_profile.barcode', 'NEW-BARCODE');
+            ->assertJsonPath('item.physical_profile.barcode', 'NEW-BARCODE')
+            ->assertJsonPath('item.physical_profile.stock_min', 20);
 
         $this->assertDatabaseHas('items', ['name' => 'Updated Name']);
-        $this->assertDatabaseHas('item_physical_profiles', ['barcode' => 'NEW-BARCODE']);
+        $this->assertDatabaseHas('item_physical_profiles', [
+            'barcode' => 'NEW-BARCODE',
+            'stock_min' => 20.0
+        ]);
 
         $this->assertDatabaseHas('item_tax_rates', ['item_id' => $item->id, 'tax_rate_id' => $tax2->id]);
         $this->assertDatabaseMissing('item_tax_rates', ['item_id' => $item->id, 'tax_rate_id' => $tax1->id]);

@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 
 class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 {
-    private array $relations = ['unit', 'category', 'category.parent', 'family', 'partner', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
+    private array $relations = ['unit', 'category', 'category.parent', 'family', 'partners', 'taxes', 'physicalProfile', 'serviceProfile', 'inventory', 'inventory.store'];
 
     public function __construct(
         private readonly InventoryStockRepositoryInterface $inventoryStockRepository,
@@ -28,7 +28,10 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
     public function index(): array
     {
-        $items = EloquentItem::forActiveCompany()->with($this->relations)->get();
+        $items = EloquentItem::forActiveCompany()
+            ->with($this->relations)
+            ->withSum('inventory as total_stock', 'quantity_on_hand')
+            ->get();
         return $items->map(fn(EloquentItem $m) => ItemMapper::toDomain($m))->toArray();
     }
 
@@ -47,6 +50,15 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         if (!empty($data->taxRateIds)) {
             $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
             $model->taxes()->sync($data->taxRateIds);
+        }
+
+        // Sync Partners (Many-to-Many)
+        if (!empty($data->partnerIds)) {
+            $syncData = [];
+            foreach ($data->partnerIds as $i => $pid) {
+                $syncData[$pid] = ['is_default' => $i === 0];
+            }
+            $model->partners()->sync($syncData);
         }
 
         // Create Profile based on type
@@ -101,6 +113,15 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         if ($data->taxRateIds !== null) {
             $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
             $model->taxes()->sync($data->taxRateIds);
+        }
+
+        // Sync Partners
+        if ($data->partnerIds !== null) {
+            $syncData = [];
+            foreach ($data->partnerIds as $i => $pid) {
+                $syncData[$pid] = ['is_default' => $i === 0];
+            }
+            $model->partners()->sync($syncData);
         }
 
         // Update Profile

@@ -39,17 +39,31 @@ class ItemResource extends JsonResource
             'family_name' => $item->getFamilyName(),
             'partner_id' => $item->getPartnerId(),
             'partner_name' => $item->getPartnerName(),
+            'partners' => array_map(fn($p) => [
+                'id' => $p['id'],
+                'name' => $p['name'],
+                'is_default' => $p['is_default'],
+            ], $item->getPartners()),
             'sale_price' => $item->getSalePrice(),
             'purchase_price' => $item->getPurchasePrice(),
             'is_active' => $item->isActive(),
             'attributes' => $item->getAttributes(),
             'tax_rates' => TaxRateResource::collection(collect($item->getTaxRates())),
+            'total_stock' => $item->getTotalStock(),
+            'stock_min' => $item->getType() === 'physical' && $item->getPhysicalProfile() ? (float) ($item->getPhysicalProfile()['stock_min'] ?? 0) : null,
             'inventory' => InventoryStockResource::collection(collect($item->getInventory())),
         ];
 
         // Include profile based on type
         if ($item->getType() === 'physical') {
-            $data['physical_profile'] = $item->getPhysicalProfile();
+            $physicalProfile = $item->getPhysicalProfile();
+            if ($physicalProfile && isset($physicalProfile['stock_min'])) {
+                $physicalProfile['stock_min'] = (float) $physicalProfile['stock_min'];
+            }
+            if ($physicalProfile && isset($physicalProfile['has_stock_alert'])) {
+                $physicalProfile['has_stock_alert'] = (bool) $physicalProfile['has_stock_alert'];
+            }
+            $data['physical_profile'] = $physicalProfile;
         } else {
             $data['service_profile'] = $item->getServiceProfile();
         }

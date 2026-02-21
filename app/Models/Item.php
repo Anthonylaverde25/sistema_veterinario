@@ -17,7 +17,6 @@ class Item extends Model
         'unit_id',
         'category_id',
         'family_id',
-        'partner_id',
         'sale_price',
         'purchase_price',
         'is_active',
@@ -51,9 +50,11 @@ class Item extends Model
         return $this->belongsTo(Family::class);
     }
 
-    public function partner()
+    public function partners()
     {
-        return $this->belongsTo(Partner::class);
+        return $this->belongsToMany(Partner::class, 'item_partner')
+            ->withPivot('is_default')
+            ->withTimestamps();
     }
 
     public function physicalProfile()
@@ -84,5 +85,18 @@ class Item extends Model
     public function getProfileAttribute()
     {
         return $this->type === 'physical' ? $this->physicalProfile : $this->serviceProfile;
+    }
+
+    public function getTotalStockAttribute()
+    {
+        if (array_key_exists('total_stock', $this->attributes)) {
+            return (float) $this->attributes['total_stock'];
+        }
+
+        if ($this->relationLoaded('inventory')) {
+            return (float) $this->inventory->sum('quantity_on_hand');
+        }
+
+        return (float) $this->inventory()->sum('quantity_on_hand');
     }
 }

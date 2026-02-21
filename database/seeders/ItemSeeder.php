@@ -54,7 +54,8 @@ class ItemSeeder extends Seeder
                     'dimension_width' => 24.8,
                     'dimension_height' => 1.7,
                     'dimension_unit' => 'cm',
-                    'is_inventoriable' => true
+                    'is_inventoriable' => true,
+                    'stock_min' => 10
                 ]
             ],
             [
@@ -73,7 +74,8 @@ class ItemSeeder extends Seeder
                     'dimension_width' => 23.0,
                     'dimension_height' => 1.8,
                     'dimension_unit' => 'cm',
-                    'is_inventoriable' => true
+                    'is_inventoriable' => true,
+                    'stock_min' => 5
                 ]
             ],
 
@@ -180,7 +182,8 @@ class ItemSeeder extends Seeder
                 'physical_profile' => [
                     'barcode' => '7891234567890',
                     'weight' => 2.50,
-                    'is_inventoriable' => true
+                    'is_inventoriable' => true,
+                    'stock_min' => 50
                 ]
             ]
         ];

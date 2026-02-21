@@ -30,6 +30,14 @@ class UpdateItemRequest extends FormRequest
             );
         }
 
+        if (array_key_exists('has_stock_alert', $physicalProfile)) {
+            $physicalProfile['has_stock_alert'] = filter_var(
+                $physicalProfile['has_stock_alert'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
         if (array_key_exists('req_scheduling', $serviceProfile)) {
             $serviceProfile['req_scheduling'] = filter_var(
                 $serviceProfile['req_scheduling'],
@@ -70,15 +78,15 @@ class UpdateItemRequest extends FormRequest
             'quantity' => ['nullable', 'numeric', 'min:0'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'subcategory_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'partner_id' => [
-                'nullable',
+            'partner_ids' => ['nullable', 'array'],
+            'partner_ids.*' => [
                 'integer',
                 Rule::exists('partners', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
             ],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],
             'sale_price' => ['sometimes', 'numeric', 'min:0'],
             'purchase_price' => ['sometimes', 'numeric', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
+            'is_active' => ['sometimes', 'nullable', 'boolean'],
             'attributes' => ['nullable', 'array'],
             'tax_rate_ids' => ['nullable', 'array'],
             'tax_rate_ids.*' => [
@@ -99,6 +107,8 @@ class UpdateItemRequest extends FormRequest
                 'required_with:physical_profile.dimension_length,physical_profile.dimension_width,physical_profile.dimension_height',
             ],
             'physical_profile.is_inventoriable' => ['boolean'],
+            'physical_profile.stock_min' => ['nullable', 'numeric', 'min:0'],
+            'physical_profile.has_stock_alert' => ['boolean'],
             'service_profile' => ['nullable', 'array'],
             'service_profile.estimated_time' => ['nullable', 'integer', 'min:0'],
             'service_profile.req_scheduling' => ['boolean'],
@@ -111,7 +121,6 @@ class UpdateItemRequest extends FormRequest
             $taxRateIds = $this->input('tax_rate_ids');
             $categoryId = $this->input('_parent_category_id');
             $subcategoryId = $this->input('subcategory_id');
-            $partnerId = $this->input('partner_id');
 
             if ($categoryId && $subcategoryId) {
                 $subcategory = Category::query()->find($subcategoryId);
@@ -125,7 +134,7 @@ class UpdateItemRequest extends FormRequest
             }
 
             if (!is_array($taxRateIds) || empty($taxRateIds)) {
-                // Continue to partner validation even without taxes
+                // Continue
             } else {
                 $validatorService = app(UniqueTaxTypePerItemValidator::class);
                 $duplicatedCodes = $validatorService->getDuplicatedTaxTypeCodes($taxRateIds);
@@ -138,20 +147,24 @@ class UpdateItemRequest extends FormRequest
                 }
             }
 
-            if ($partnerId) {
-                $isValidSupplier = Partner::query()
-                    ->forActiveCompany()
-                    ->whereKey($partnerId)
-                    ->whereHas('roles', fn($q) => $q
-                        ->whereIn('role', ['supplier', 'provider'])
-                        ->where('status', 'active'))
-                    ->exists();
+            $partnerIds = $this->input('partner_ids', []);
 
-                if (!$isValidSupplier) {
-                    $validator->errors()->add(
-                        'partner_id',
-                        'El partner seleccionado no es un proveedor activo.'
-                    );
+            if (is_array($partnerIds) && !empty($partnerIds)) {
+                foreach ($partnerIds as $pId) {
+                    $isValidSupplier = Partner::query()
+                        ->forActiveCompany()
+                        ->whereKey($pId)
+                        ->whereHas('roles', fn($q) => $q
+                            ->whereIn('role', ['supplier', 'provider'])
+                            ->where('status', 'active'))
+                        ->exists();
+
+                    if (!$isValidSupplier) {
+                        $validator->errors()->add(
+                            'partner_ids',
+                            "El partner (ID: {$pId}) no es un proveedor activo."
+                        );
+                    }
                 }
             }
         });

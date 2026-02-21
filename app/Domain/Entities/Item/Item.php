@@ -23,7 +23,6 @@ final class Item
         private readonly int $unitId,
         private readonly ?int $categoryId,
         private readonly ?int $familyId,
-        private readonly ?int $partnerId,
         private readonly float $salePrice,
         private readonly float $purchasePrice,
         private readonly bool $isActive,
@@ -35,9 +34,10 @@ final class Item
         private readonly ?string $unitName = null,
         private readonly ?string $categoryName = null,
         private readonly ?string $familyName = null,
-        private readonly ?string $partnerName = null,
         private readonly ?\App\Domain\Entities\Category\Category $category = null,
         private readonly array $inventory = [],
+        private readonly ?float $totalStock = null,
+        private readonly array $partners = [],
     ) {
         $this->validate();
     }
@@ -54,13 +54,13 @@ final class Item
             unitId: $data->unitId,
             categoryId: $data->categoryId,
             familyId: $data->familyId,
-            partnerId: $data->partnerId,
             salePrice: $data->salePrice,
             purchasePrice: $data->purchasePrice,
             isActive: $data->isActive,
             attributes: $data->attributes,
             physicalProfile: $data->physicalProfile,
             serviceProfile: $data->serviceProfile,
+            totalStock: null,
         );
     }
 
@@ -76,7 +76,6 @@ final class Item
             unitId: $data->unitId ?? $this->unitId,
             categoryId: $data->categoryId !== null ? $data->categoryId : $this->categoryId,
             familyId: $data->familyId !== null ? $data->familyId : $this->familyId,
-            partnerId: $data->partnerId !== null ? $data->partnerId : $this->partnerId,
             salePrice: $data->salePrice ?? $this->salePrice,
             purchasePrice: $data->purchasePrice ?? $this->purchasePrice,
             isActive: $data->isActive ?? $this->isActive,
@@ -87,9 +86,10 @@ final class Item
             unitName: $this->unitName,
             categoryName: $this->categoryName,
             familyName: $this->familyName,
-            partnerName: $this->partnerName,
             category: $this->category,
             inventory: $this->inventory,
+            totalStock: $this->totalStock,
+            partners: $this->partners,
         );
     }
 
@@ -106,6 +106,8 @@ final class Item
                 'dimension_height' => $p->dimension_height ? (float) $p->dimension_height : null,
                 'dimension_unit' => $p->dimension_unit,
                 'is_inventoriable' => (bool) $p->is_inventoriable,
+                'stock_min' => $p->stock_min ? (float) $p->stock_min : null,
+                'has_stock_alert' => (bool) $p->has_stock_alert,
             ]);
         }
 
@@ -128,7 +130,6 @@ final class Item
             unitId: $model->unit_id,
             categoryId: $model->category_id,
             familyId: $model->family_id,
-            partnerId: $model->partner_id,
             salePrice: (float) $model->sale_price,
             purchasePrice: (float) $model->purchase_price,
             isActive: (bool) $model->is_active,
@@ -141,12 +142,19 @@ final class Item
             unitName: $model->relationLoaded('unit') && $model->unit ? $model->unit->name : null,
             categoryName: $model->relationLoaded('category') && $model->category ? $model->category->name : null,
             familyName: $model->relationLoaded('family') && $model->family ? $model->family->name : null,
-            partnerName: $model->relationLoaded('partner') && $model->partner ? $model->partner->name : null,
             category: $model->relationLoaded('category') && $model->category
             ? \App\Domain\Entities\Category\Category::fromPrimitives($model->category)
             : null,
             inventory: $model->relationLoaded('inventory')
             ? $model->inventory->map(fn($s) => \App\Domain\Entities\InventoryStock\InventoryStock::fromPrimitives($s))->toArray()
+            : [],
+            totalStock: $model->total_stock !== null ? (float) $model->total_stock : null,
+            partners: $model->relationLoaded('partners')
+            ? $model->partners->map(fn($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'is_default' => (bool) $p->pivot->is_default,
+            ])->toArray()
             : [],
         );
     }
@@ -162,7 +170,6 @@ final class Item
             'unit_id' => $this->unitId,
             'category_id' => $this->categoryId,
             'family_id' => $this->familyId,
-            'partner_id' => $this->partnerId,
             'sale_price' => $this->salePrice,
             'purchase_price' => $this->purchasePrice,
             'is_active' => $this->isActive,
@@ -209,7 +216,13 @@ final class Item
     }
     public function getPartnerId(): ?int
     {
-        return $this->partnerId;
+        $default = collect($this->partners)->firstWhere('is_default', true);
+        return $default ? $default['id'] : null;
+    }
+    public function getPartnerName(): ?string
+    {
+        $default = collect($this->partners)->firstWhere('is_default', true);
+        return $default ? $default['name'] : null;
     }
     public function getSalePrice(): float
     {
@@ -251,9 +264,11 @@ final class Item
     {
         return $this->familyName;
     }
-    public function getPartnerName(): ?string
+
+
+    public function getPartners(): array
     {
-        return $this->partnerName;
+        return $this->partners;
     }
 
     public function getCategory(): ?\App\Domain\Entities\Category\Category
@@ -268,7 +283,11 @@ final class Item
 
     public function getTotalStock(): float
     {
-        return array_reduce($this->inventory, fn($carry, $stock) => $carry + $stock->getAvailableQuantity(), 0.0);
+        if ($this->totalStock !== null) {
+            return $this->totalStock;
+        }
+
+        return array_reduce($this->inventory, fn($carry, $stock) => $carry + $stock->getQuantityOnHand(), 0.0);
     }
 
     private function validate(): void
