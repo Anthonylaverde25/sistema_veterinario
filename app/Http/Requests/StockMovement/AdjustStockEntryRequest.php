@@ -17,8 +17,8 @@ class AdjustStockEntryRequest extends FormRequest
             'item_id' => 'required|integer|exists:items,id',
             'destination_store_id' => 'required|integer|exists:stores,id',
             'quantity' => 'required|numeric|min:0.0001',
-            'reason' => 'required|string|max:100',
-            'reference' => 'nullable|string|max:100',
+            'reason' => 'nullable|string|max:100',
+            'reference' => 'nullable|string|max:150',
             'notes' => 'nullable|string|max:500',
             'client_timestamp' => 'required|date',
         ];

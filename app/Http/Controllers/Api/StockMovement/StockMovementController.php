@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\StockMovement;
 
 use App\Application\StockMovement\UseCases\AdjustStockEntryUseCase;
+use App\Application\StockMovement\UseCases\IndexStockMovementsUseCase;
 use App\Application\StockMovement\UseCases\RegisterStockMovementUseCase;
 use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Http\Controllers\Controller;
@@ -13,7 +14,8 @@ class StockMovementController extends Controller
 {
     public function __construct(
         private RegisterStockMovementUseCase $registerStockMovementUseCase,
-        private AdjustStockEntryUseCase $adjustStockEntryUseCase
+        private AdjustStockEntryUseCase $adjustStockEntryUseCase,
+        private IndexStockMovementsUseCase $indexStockMovementsUseCase
     ) {
     }
 
@@ -41,6 +43,31 @@ class StockMovementController extends Controller
                     'created_at' => $movement->created_at,
                 ],
             ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Devuelve el historial de movimientos físicos de un artículo (con paginación).
+     */
+    public function index(int $itemId)
+    {
+        try {
+            $perPage = request()->get('per_page', 15);
+            $paginator = $this->indexStockMovementsUseCase->execute($itemId, (int) $perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ]
+            ]);
         } catch (\Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),

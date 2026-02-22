@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Item\ItemActionsController;
 use App\Http\Controllers\Api\Item\ItemCrudController;
+use App\Http\Controllers\Api\StockMovement\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('items')->group(function () {
@@ -13,4 +14,5 @@ Route::prefix('items')->group(function () {
 
     // Actions
     Route::patch('/{id}/stock-alert', [ItemActionsController::class, 'updateStockAlert']);
+    Route::get('/{id}/stock-movements', [StockMovementController::class, 'index']);
 });

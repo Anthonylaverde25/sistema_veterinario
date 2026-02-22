@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Enums\StockMovementType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,7 +24,7 @@ class StockMovement extends Model
 
     protected $casts = [
         'quantity' => 'decimal:4',
-        'type' => \App\Domain\Enums\StockMovementType::class,
+        'type' => StockMovementType::class,
     ];
 
     public function item(): BelongsTo

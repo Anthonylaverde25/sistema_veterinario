@@ -30,7 +30,7 @@ class AdjustStockEntryUseCase
                 destination_store_id: $data['destination_store_id'],
                 quantity: (float) $data['quantity'],
                 type: StockMovementType::ENTRY,
-                reason: $data['reason'],
+                reason: $data['reason'] ?? 'adjustment',
                 reference: $data['reference'] ?? null,
                 user_id: Auth::id(),
                 notes: $data['notes'] ?? null,
