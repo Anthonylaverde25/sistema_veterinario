@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Api\StockMovement;
 
+use App\Application\StockMovement\UseCases\AdjustStockEntryUseCase;
 use App\Application\StockMovement\UseCases\RegisterStockMovementUseCase;
 use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StockMovement\AdjustStockEntryRequest;
 use App\Http\Requests\StockMovement\StoreStockMovementRequest;
 
 class StockMovementController extends Controller
 {
     public function __construct(
-        private RegisterStockMovementUseCase $registerStockMovementUseCase
+        private RegisterStockMovementUseCase $registerStockMovementUseCase,
+        private AdjustStockEntryUseCase $adjustStockEntryUseCase
     ) {
     }
 
@@ -31,12 +34,59 @@ class StockMovementController extends Controller
                     'source_store_id' => $movement->source_store_id,
                     'destination_store_id' => $movement->destination_store_id,
                     'quantity' => $movement->quantity,
-                    'type' => $movement->type,
+                    'type' => $movement->type->value,
                     'reason' => $movement->reason,
                     'reference' => $movement->reference,
                     'notes' => $movement->notes,
                     'created_at' => $movement->created_at,
                 ],
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Ajuste manual de entrada de stock.
+     * Solo permite entradas (type=entry). El user_id se toma del usuario autenticado.
+     */
+    public function adjustEntry(AdjustStockEntryRequest $request)
+    {
+        try {
+            $validated = $request->validated();
+            $serverNow = now();
+
+            // Validar congruencia de fechas (tolerancia de 5 minutos)
+            $clientTimestamp = \Carbon\Carbon::parse($validated['client_timestamp']);
+            $diffInMinutes = abs($serverNow->diffInMinutes($clientTimestamp));
+
+            if ($diffInMinutes > 5) {
+                return response()->json([
+                    'message' => 'La fecha del cliente difiere demasiado de la del servidor. Por favor, sincroniza tu reloj.',
+                    'client_timestamp' => $clientTimestamp->toIso8601String(),
+                    'server_timestamp' => $serverNow->toIso8601String(),
+                    'diff_minutes' => $diffInMinutes,
+                ], 422);
+            }
+
+            $movement = $this->adjustStockEntryUseCase->execute($validated);
+
+            return response()->json([
+                'message' => 'Entrada de stock registrada exitosamente',
+                'movement' => [
+                    'id' => $movement->id,
+                    'item_id' => $movement->item_id,
+                    'destination_store_id' => $movement->destination_store_id,
+                    'quantity' => $movement->quantity,
+                    'type' => $movement->type->value,
+                    'reason' => $movement->reason,
+                    'reference' => $movement->reference,
+                    'notes' => $movement->notes,
+                    'created_at' => $movement->created_at,
+                ],
+                'server_timestamp' => $serverNow->toIso8601String(),
             ], 201);
         } catch (\Exception $e) {
             return response()->json([

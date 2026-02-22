@@ -23,6 +23,7 @@ class StockMovement extends Model
 
     protected $casts = [
         'quantity' => 'decimal:4',
+        'type' => \App\Domain\Enums\StockMovementType::class,
     ];
 
     public function item(): BelongsTo

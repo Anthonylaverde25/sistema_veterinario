@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use App\Domain\Enums\StockMovementType;
 
 class StockMovementSeeder extends Seeder
 {
@@ -39,7 +40,7 @@ class StockMovementSeeder extends Seeder
                 source_store_id: null,
                 destination_store_id: $storeA->id,
                 quantity: 100,
-                type: 'entry',
+                type: StockMovementType::ENTRY,
                 reason: 'purchase',
                 reference: 'FAC-001',
                 user_id: $user->id,
@@ -52,7 +53,7 @@ class StockMovementSeeder extends Seeder
                 source_store_id: $storeA->id,
                 destination_store_id: $storeB->id,
                 quantity: 30,
-                type: 'transfer',
+                type: StockMovementType::TRANSFER,
                 reason: 'transfer',
                 reference: 'TRF-001',
                 user_id: $user->id,
@@ -65,7 +66,7 @@ class StockMovementSeeder extends Seeder
                 source_store_id: $storeA->id,
                 destination_store_id: null,
                 quantity: 10,
-                type: 'exit',
+                type: StockMovementType::EXIT ,
                 reason: 'sale',
                 reference: 'VEN-001',
                 user_id: $user->id,

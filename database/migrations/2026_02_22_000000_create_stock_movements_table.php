@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->foreignId('destination_store_id')->nullable()->constrained('stores')->nullOnDelete();
 
             $table->decimal('quantity', 15, 4);
-            $table->string('type'); // entry, exit, transfer
+            $table->enum('type', ['entry', 'exit', 'transfer']);
             $table->string('reason'); // purchase, sale, adjustment, transfer, damage, etc.
 
             $table->string('reference')->nullable();

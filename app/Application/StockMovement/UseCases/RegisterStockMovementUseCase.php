@@ -23,7 +23,7 @@ class RegisterStockMovementUseCase
     {
         return DB::transaction(function () use ($data) {
             // 1. Validar existencias si es salida o transferencia
-            if (in_array($data->type, ['exit', 'transfer'])) {
+            if (in_array($data->type, [\App\Domain\Enums\StockMovementType::EXIT , \App\Domain\Enums\StockMovementType::TRANSFER])) {
                 $this->validateStockAvailability($data->item_id, $data->source_store_id, $data->quantity);
             }
 
