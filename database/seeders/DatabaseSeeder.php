@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ItemSeeder::class,
             InventoryStockSeeder::class,
+            StockMovementSeeder::class,
         ]);
     }
 }

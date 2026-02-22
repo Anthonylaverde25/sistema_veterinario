@@ -162,6 +162,12 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\InventoryStock\EloquentInventoryStockRepositoryCrud::class
         );
+
+        // StockMovement
+        $this->app->bind(
+            \App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentStockMovementRepository::class
+        );
     }
 
     /**

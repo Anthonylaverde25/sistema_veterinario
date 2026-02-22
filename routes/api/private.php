@@ -28,3 +28,4 @@ require __DIR__ . '/modules/units.php';
 require __DIR__ . '/modules/categories.php';
 require __DIR__ . '/modules/items.php';
 require __DIR__ . '/modules/inventory_stocks.php';
+require __DIR__ . '/modules/stock_movements.php';
