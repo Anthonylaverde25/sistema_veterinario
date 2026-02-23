@@ -125,6 +125,11 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Company::class);
     }
+
+    public function departments(): BelongsToMany
+    {
+        return $this->belongsToMany(Department::class);
+    }
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

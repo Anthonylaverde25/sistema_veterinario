@@ -32,6 +32,10 @@ class DepartmentSeeder extends Seeder
                 'manager_id' => $manager?->id,
             ]);
 
+            if ($manager) {
+                $operations->users()->sync([$manager->id]);
+            }
+
             $finance = \App\Models\Department::create([
                 'company_id' => $company->id,
                 'name' => 'Finanzas',

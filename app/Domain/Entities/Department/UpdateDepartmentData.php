@@ -12,6 +12,7 @@ class UpdateDepartmentData
         public readonly ?int $managerId = null,
         public readonly ?int $parentId = null,
         public readonly ?bool $isActive = null,
+        public readonly ?array $userIds = null,
     ) {
     }
 

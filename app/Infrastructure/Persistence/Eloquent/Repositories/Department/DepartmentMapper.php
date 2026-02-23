@@ -24,7 +24,8 @@ class DepartmentMapper
             parentId: $model->parent_id,
             isActive: $model->is_active,
             manager: $model->relationLoaded('manager') && $model->manager ? clone $model->manager->toEntity() : null,
-            parent: $model->relationLoaded('parent') && $model->parent ? clone self::toDomain($model->parent) : null
+            parent: $model->relationLoaded('parent') && $model->parent ? clone self::toDomain($model->parent) : null,
+            userIds: $model->relationLoaded('users') ? $model->users->pluck('id')->toArray() : null
         );
 
         $department->setChildren($children);

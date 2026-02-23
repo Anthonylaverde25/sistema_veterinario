@@ -15,10 +15,10 @@ class DepartmentCrudController extends Controller
     ) {
     }
 
-    public function index(): JsonResponse
+    public function index()
     {
         $departments = $this->service->index();
-        return response()->json(DepartmentResource::collection($departments));
+        return new \App\Http\Resources\DepartmentCollection($departments);
     }
 
     public function show(int $id): JsonResponse

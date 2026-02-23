@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
 {
-    private array $relations = ['manager'];
+    private array $relations = ['manager', 'users'];
 
     public function all(): array
     {
@@ -50,6 +50,11 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
     {
         return DB::transaction(function () use ($entity) {
             $model = EloquentDepartment::create($entity->toPrimitives());
+
+            if ($entity->getUserIds() !== null) {
+                $model->users()->sync($entity->getUserIds());
+            }
+
             return DepartmentMapper::toDomain($model->load($this->relations));
         });
     }
@@ -59,6 +64,10 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
         return DB::transaction(function () use ($entity) {
             $model = EloquentDepartment::findOrFail($entity->getId());
             $model->update($entity->toPrimitives());
+
+            if ($entity->getUserIds() !== null) {
+                $model->users()->sync($entity->getUserIds());
+            }
 
             return DepartmentMapper::toDomain($model->fresh()->load($this->relations));
         });

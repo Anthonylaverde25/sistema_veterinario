@@ -23,7 +23,8 @@ class CreateDepartmentUseCase
             description: $data->description,
             managerId: $data->managerId,
             parentId: $data->parentId,
-            isActive: $data->isActive
+            isActive: $data->isActive,
+            userIds: $data->userIds
         );
 
         return $this->departmentRepository->create($department);

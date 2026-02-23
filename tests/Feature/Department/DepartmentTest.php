@@ -175,4 +175,32 @@ class DepartmentTest extends TestCase
             'id' => $department->id,
         ]);
     }
+
+    public function test_can_assign_users_to_department(): void
+    {
+        $department = Department::create([
+            'company_id' => $this->company->id,
+            'name' => 'IT',
+        ]);
+
+        $user1 = User::factory()->create(['active_company_id' => $this->company->id]);
+        $user2 = User::factory()->create(['active_company_id' => $this->company->id]);
+
+        $response = $this->putJson("/api/departments/{$department->id}", [
+            'name' => 'IT Department',
+            'user_ids' => [$user1->id, $user2->id],
+        ]);
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseHas('department_user', [
+            'department_id' => $department->id,
+            'user_id' => $user1->id,
+        ]);
+
+        $this->assertDatabaseHas('department_user', [
+            'department_id' => $department->id,
+            'user_id' => $user2->id,
+        ]);
+    }
 }

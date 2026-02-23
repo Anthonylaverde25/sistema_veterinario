@@ -39,7 +39,8 @@ class UpdateDepartmentUseCase
             description: $data->description !== null ? $data->description : $existingDepartment->getDescription(),
             managerId: $data->managerId !== null ? $data->managerId : $existingDepartment->getManagerId(),
             parentId: $data->parentId !== null ? $data->parentId : $existingDepartment->getParentId(),
-            isActive: $data->isActive ?? $existingDepartment->isActive()
+            isActive: $data->isActive ?? $existingDepartment->isActive(),
+            userIds: $data->userIds !== null ? $data->userIds : $existingDepartment->getUserIds()
         );
 
         return $this->departmentRepository->update($department);

@@ -23,6 +23,8 @@ class UpdateDepartmentRequest extends FormRequest
             'manager_id' => ['nullable', 'exists:users,id'],
             'parent_id' => ['nullable', 'exists:departments,id'],
             'is_active' => ['boolean'],
+            'user_ids' => ['nullable', 'array'],
+            'user_ids.*' => ['exists:users,id'],
         ];
     }
 
@@ -35,6 +37,7 @@ class UpdateDepartmentRequest extends FormRequest
             managerId: $this->input('manager_id'),
             parentId: $this->input('parent_id'),
             isActive: $this->input('is_active'),
+            userIds: $this->input('user_ids')
         );
     }
 }
