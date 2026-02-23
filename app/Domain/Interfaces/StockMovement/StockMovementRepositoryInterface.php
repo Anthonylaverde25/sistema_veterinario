@@ -7,7 +7,7 @@ use App\Domain\Entities\StockMovement\StockMovement;
 
 interface StockMovementRepositoryInterface
 {
-    public function create(RegisterStockMovementData $data): StockMovement;
+    public function create(StockMovement $entity): StockMovement;
 
     public function getByItemId(int $itemId, int $perPage = 15);
 }

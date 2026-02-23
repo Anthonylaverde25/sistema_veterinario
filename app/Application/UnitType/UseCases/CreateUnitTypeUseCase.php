@@ -15,6 +15,7 @@ class CreateUnitTypeUseCase
 
     public function execute(CreateUnitTypeData $data): UnitType
     {
-        return $this->repository->create($data);
+        $entity = UnitType::create($data);
+        return $this->repository->create($entity);
     }
 }

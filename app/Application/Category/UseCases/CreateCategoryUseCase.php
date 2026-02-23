@@ -10,6 +10,7 @@ class CreateCategoryUseCase
     }
     public function execute(CreateCategoryData $data): Category
     {
-        return $this->repository->create($data);
+        $entity = Category::create($data);
+        return $this->repository->create($entity);
     }
 }

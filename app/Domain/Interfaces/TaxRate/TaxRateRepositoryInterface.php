@@ -9,6 +9,12 @@ interface TaxRateRepositoryInterface
 {
     public function index(): array;
 
+    /**
+     * @param int[] $ids
+     * @return TaxRate[]
+     */
+    public function findByIds(array $ids): array;
+
     public function show(int $id): TaxRate;
 
     public function create(TaxRate $taxRate): TaxRate;

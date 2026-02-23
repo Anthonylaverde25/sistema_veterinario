@@ -60,15 +60,14 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         return PartnerMapper::toDomain($partner);
     }
 
-    public function create(CreatePartnerData $data): Partner
+    public function create(Partner $entity): Partner
     {
-        return DB::transaction(function () use ($data) {
-            $partnerDomain = Partner::create($data);
-            $partner = EloquentPartner::create($partnerDomain->toPrimitives());
+        return DB::transaction(function () use ($entity) {
+            $partner = EloquentPartner::create($entity->toPrimitives());
 
             // Sync Roles
-            if (!empty($data->roles)) {
-                foreach ($data->roles as $roleData) {
+            if (!empty($entity->getRawRoles())) {
+                foreach ($entity->getRawRoles() as $roleData) {
                     $partner->roles()->create([
                         'role' => $roleData,
                         'status' => 'active'
@@ -76,32 +75,32 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
                 }
             }
 
-            $this->createMorphologicals($partner, $data);
-            $this->syncTaxes($partner, $data->sale_tax_ids, $data->purchase_tax_ids);
+            $this->createRelated($partner, 'addresses', $entity->getRawAddresses());
+            $this->createRelated($partner, 'contacts', $entity->getRawContacts());
+            $this->createRelated($partner, 'bankAccounts', $entity->getRawBankAccounts());
+
+            $this->syncTaxes($partner, $entity->getRawSaleTaxIds(), $entity->getRawPurchaseTaxIds());
             return PartnerMapper::toDomain($partner->fresh(self::RELATIONS));
         });
     }
 
-    public function update(int $id, UpdatePartnerData $data): Partner
+    public function update(Partner $entity): Partner
     {
-        return DB::transaction(function () use ($id, $data) {
-            $partner = EloquentPartner::findOrFail($id);
-            $partnerDomain = PartnerMapper::toDomain($partner);
-            $partnerDomain = $partnerDomain->updateFrom($data);
-
-            $partner->update(array_filter($partnerDomain->toPrimitives(), fn($value) => !is_null($value)));
+        return DB::transaction(function () use ($entity) {
+            $partner = EloquentPartner::findOrFail($entity->getId());
+            $partner->update(array_filter($entity->toPrimitives(), fn($value) => !is_null($value)));
 
             // Roles Sync (Placeholder for future logic implementation)
-            if (!is_null($data->roles)) {
+            if (!is_null($entity->getRawRoles())) {
                 // Implementation pending based on requirements
             }
 
             // Sync Relationships
-            if (!is_null($data->bankAccounts)) {
-                $this->syncOneToMany($partner, 'bankAccounts', $data->bankAccounts);
+            if (!is_null($entity->getRawBankAccounts())) {
+                $this->syncOneToMany($partner, 'bankAccounts', $entity->getRawBankAccounts());
             }
 
-            $this->syncTaxes($partner, $data->sale_tax_ids, $data->purchase_tax_ids);
+            $this->syncTaxes($partner, $entity->getRawSaleTaxIds(), $entity->getRawPurchaseTaxIds());
 
             return PartnerMapper::toDomain($partner->fresh(self::RELATIONS));
         });

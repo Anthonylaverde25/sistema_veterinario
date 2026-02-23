@@ -27,6 +27,12 @@ class Partner
         private readonly Collection $bankAccounts,
         private readonly Collection $saleTaxes,
         private readonly Collection $purchaseTaxes,
+        private readonly ?array $rawRoles = null,
+        private readonly ?array $rawAddresses = null,
+        private readonly ?array $rawContacts = null,
+        private readonly ?array $rawBankAccounts = null,
+        private readonly ?array $rawSaleTaxIds = null,
+        private readonly ?array $rawPurchaseTaxIds = null,
         private readonly ?\DateTime $created_at = null,
         private readonly ?\DateTime $updated_at = null
     ) {
@@ -53,6 +59,12 @@ class Partner
             bankAccounts: new Collection(),
             saleTaxes: new Collection(),
             purchaseTaxes: new Collection(),
+            rawRoles: $data->roles,
+            rawAddresses: $data->addresses,
+            rawContacts: $data->contacts,
+            rawBankAccounts: $data->bankAccounts,
+            rawSaleTaxIds: $data->sale_tax_ids,
+            rawPurchaseTaxIds: $data->purchase_tax_ids,
             created_at: new \DateTime(),
             updated_at: new \DateTime()
         );
@@ -78,6 +90,12 @@ class Partner
             bankAccounts: $this->bankAccounts,
             saleTaxes: $this->saleTaxes,
             purchaseTaxes: $this->purchaseTaxes,
+            rawRoles: $data->roles ?? null, // Roles Sync is placeholder in Repo anyway
+            rawAddresses: null, // Address updating isn't supported via single Partner update currently in Repo (it creates morphologicals on create). Update only hits bankAccounts.
+            rawContacts: null,
+            rawBankAccounts: $data->bankAccounts ?? null,
+            rawSaleTaxIds: $data->sale_tax_ids ?? null,
+            rawPurchaseTaxIds: $data->purchase_tax_ids ?? null,
             created_at: $this->created_at,
             updated_at: new \DateTime()
         );
@@ -122,6 +140,12 @@ class Partner
             bankAccounts: $bankAccounts ?? new Collection(),
             saleTaxes: $saleTaxes ?? new Collection(),
             purchaseTaxes: $purchaseTaxes ?? new Collection(),
+            rawRoles: null,
+            rawAddresses: null,
+            rawContacts: null,
+            rawBankAccounts: null,
+            rawSaleTaxIds: null,
+            rawPurchaseTaxIds: null,
             created_at: $created_at ? new \DateTime($created_at) : null,
             updated_at: $updated_at ? new \DateTime($updated_at) : null
         );
@@ -239,6 +263,31 @@ class Partner
     public function getUpdatedAt(): ?string
     {
         return $this->updated_at?->format('Y-m-d H:i:s');
+    }
+
+    public function getRawRoles(): ?array
+    {
+        return $this->rawRoles;
+    }
+    public function getRawAddresses(): ?array
+    {
+        return $this->rawAddresses;
+    }
+    public function getRawContacts(): ?array
+    {
+        return $this->rawContacts;
+    }
+    public function getRawBankAccounts(): ?array
+    {
+        return $this->rawBankAccounts;
+    }
+    public function getRawSaleTaxIds(): ?array
+    {
+        return $this->rawSaleTaxIds;
+    }
+    public function getRawPurchaseTaxIds(): ?array
+    {
+        return $this->rawPurchaseTaxIds;
     }
 
     private function validate(): void

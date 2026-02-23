@@ -23,19 +23,16 @@ class EloquentCategoryRepositoryCrud implements CategoryRepositoryInterface
         return $model ? CategoryMapper::toDomain($model) : null;
     }
 
-    public function create(CreateCategoryData $data): Category
+    public function create(Category $entity): Category
     {
-        $entity = Category::create($data);
         $model = EloquentCategory::create($entity->toPrimitives());
         return CategoryMapper::toDomain($model->load(['parent', 'children']));
     }
 
-    public function update(int $id, UpdateCategoryData $data): Category
+    public function update(Category $entity): Category
     {
-        $model = EloquentCategory::findOrFail($id);
-        $entity = CategoryMapper::toDomain($model);
-        $updated = $entity->updateFrom($data);
-        $model->update($updated->toPrimitives());
+        $model = EloquentCategory::findOrFail($entity->getId());
+        $model->update($entity->toPrimitives());
         return CategoryMapper::toDomain($model->fresh()->load(['parent', 'children']));
     }
 

@@ -15,6 +15,7 @@ class CreateFamilyUseCase
 
     public function execute(CreateFamilyData $data): Family
     {
-        return $this->repository->create($data);
+        $entity = Family::create($data);
+        return $this->repository->create($entity);
     }
 }

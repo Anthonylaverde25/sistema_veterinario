@@ -15,6 +15,13 @@ class UpdatePartnerUseCase
 
     public function execute(int $id, UpdatePartnerData $data): Partner
     {
-        return $this->repository->update($id, $data);
+        $entity = $this->repository->show($id);
+
+        if (!$entity) {
+            throw new \Exception("Partner not found");
+        }
+
+        $updatedEntity = $entity->updateFrom($data);
+        return $this->repository->update($updatedEntity);
     }
 }

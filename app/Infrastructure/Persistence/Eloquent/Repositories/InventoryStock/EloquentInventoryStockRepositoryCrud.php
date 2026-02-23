@@ -25,19 +25,16 @@ class EloquentInventoryStockRepositoryCrud implements InventoryStockRepositoryIn
         return $model ? InventoryStockMapper::toDomain($model) : null;
     }
 
-    public function create(CreateInventoryStockData $data): InventoryStock
+    public function create(InventoryStock $entity): InventoryStock
     {
-        $entity = InventoryStock::create($data);
         $model = EloquentInventoryStock::create($entity->toPrimitives());
         return InventoryStockMapper::toDomain($model->load($this->relations));
     }
 
-    public function update(int $id, UpdateInventoryStockData $data): InventoryStock
+    public function update(InventoryStock $entity): InventoryStock
     {
-        $model = EloquentInventoryStock::findOrFail($id);
-        $entity = InventoryStockMapper::toDomain($model);
-        $updated = $entity->updateFrom($data);
-        $model->update($updated->toPrimitives());
+        $model = EloquentInventoryStock::findOrFail($entity->getId());
+        $model->update($entity->toPrimitives());
         return InventoryStockMapper::toDomain($model->fresh()->load($this->relations));
     }
 

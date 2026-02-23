@@ -10,6 +10,7 @@ class CreateItemUseCase
     }
     public function execute(CreateItemData $data): Item
     {
-        return $this->repository->create($data);
+        $entity = Item::create($data);
+        return $this->repository->create($entity);
     }
 }

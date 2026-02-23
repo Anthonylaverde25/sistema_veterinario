@@ -18,6 +18,7 @@ class CreatePartnerUseCase
         // Here we could add domain validation logic if needed
         // e.g., check if tax_id already exists (though likely handled by DB/Request validation)
 
-        return $this->repository->create($data);
+        $entity = Partner::create($data);
+        return $this->repository->create($entity);
     }
 }

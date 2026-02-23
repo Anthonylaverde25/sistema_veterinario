@@ -28,7 +28,8 @@ class RegisterStockMovementUseCase
             }
 
             // 2. Registrar el movimiento
-            $movement = $this->repository->create($data);
+            $entity = StockMovement::create($data);
+            $movement = $this->repository->create($entity);
 
             // 3. Actualizar inventario
             $this->updateInventory($data);

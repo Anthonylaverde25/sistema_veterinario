@@ -8,8 +8,8 @@ use App\Domain\Entities\Family\Family;
 
 interface FamilyRepositoryInterface
 {
-    public function create(CreateFamilyData $data): Family;
-    public function update(int $id, UpdateFamilyData $data): Family;
+    public function create(Family $entity): Family;
+    public function update(Family $entity): Family;
     public function delete(int $id): bool;
     public function show(int $id): ?Family;
     public function index(): array;

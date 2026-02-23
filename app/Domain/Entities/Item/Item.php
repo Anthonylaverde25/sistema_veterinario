@@ -38,6 +38,10 @@ final class Item
         private readonly array $inventory = [],
         private readonly ?float $totalStock = null,
         private readonly array $partners = [],
+        private readonly ?array $rawTaxRateIds = null,
+        private readonly ?array $rawPartnerIds = null,
+        private readonly ?float $rawQuantity = null,
+        private readonly ?int $rawStoreId = null,
     ) {
         $this->validate();
     }
@@ -61,6 +65,10 @@ final class Item
             physicalProfile: $data->physicalProfile,
             serviceProfile: $data->serviceProfile,
             totalStock: null,
+            rawTaxRateIds: $data->taxRateIds ?? null,
+            rawPartnerIds: $data->partnerIds ?? null,
+            rawQuantity: $data->quantity ?? null,
+            rawStoreId: $data->storeId ?? null,
         );
     }
 
@@ -81,8 +89,8 @@ final class Item
             isActive: $data->isActive ?? $this->isActive,
             attributes: $data->attributes !== null ? $data->attributes : $this->attributes,
             taxRates: $this->taxRates,
-            physicalProfile: $this->physicalProfile,
-            serviceProfile: $this->serviceProfile,
+            physicalProfile: $data->physicalProfile ?? $this->physicalProfile,
+            serviceProfile: $data->serviceProfile ?? $this->serviceProfile,
             unitName: $this->unitName,
             categoryName: $this->categoryName,
             familyName: $this->familyName,
@@ -90,6 +98,10 @@ final class Item
             inventory: $this->inventory,
             totalStock: $this->totalStock,
             partners: $this->partners,
+            rawTaxRateIds: $data->taxRateIds ?? null,
+            rawPartnerIds: $data->partnerIds ?? null,
+            rawQuantity: $data->quantity ?? null,
+            rawStoreId: $data->storeId ?? null,
         );
     }
 
@@ -156,6 +168,10 @@ final class Item
                 'is_default' => (bool) $p->pivot->is_default,
             ])->toArray()
             : [],
+            rawTaxRateIds: null,
+            rawPartnerIds: null,
+            rawQuantity: null,
+            rawStoreId: null,
         );
     }
 
@@ -274,6 +290,23 @@ final class Item
     public function getCategory(): ?\App\Domain\Entities\Category\Category
     {
         return $this->category;
+    }
+
+    public function getRawTaxRateIds(): ?array
+    {
+        return $this->rawTaxRateIds;
+    }
+    public function getRawPartnerIds(): ?array
+    {
+        return $this->rawPartnerIds;
+    }
+    public function getRawQuantity(): ?float
+    {
+        return $this->rawQuantity;
+    }
+    public function getRawStoreId(): ?int
+    {
+        return $this->rawStoreId;
     }
 
     public function getInventory(): array

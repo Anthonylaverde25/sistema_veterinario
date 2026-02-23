@@ -11,19 +11,9 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class EloquentStockMovementRepository implements StockMovementRepositoryInterface
 {
-    public function create(RegisterStockMovementData $data): DomainStockMovement
+    public function create(DomainStockMovement $entity): DomainStockMovement
     {
-        $eloquent = EloquentStockMovement::create([
-            'item_id' => $data->item_id,
-            'source_store_id' => $data->source_store_id,
-            'destination_store_id' => $data->destination_store_id,
-            'quantity' => $data->quantity,
-            'type' => $data->type,
-            'reason' => $data->reason,
-            'reference' => $data->reference,
-            'user_id' => $data->user_id,
-            'notes' => $data->notes,
-        ]);
+        $eloquent = EloquentStockMovement::create($entity->toPrimitives());
 
         return StockMovementMapper::toDomain($eloquent);
     }

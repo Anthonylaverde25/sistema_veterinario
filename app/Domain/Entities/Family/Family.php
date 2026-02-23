@@ -17,7 +17,8 @@ final class Family
         private readonly string $name,
         private readonly float $percentage,
         private readonly bool $isActive,
-        private readonly array $taxRates = []
+        private readonly array $taxRates = [],
+        private ?array $taxRateIds = null
     ) {
         $this->validate();
     }
@@ -30,7 +31,8 @@ final class Family
             name: $data->name,
             percentage: $data->percentage,
             isActive: $data->isActive,
-            taxRates: [] // Initial empty, will be loaded after save
+            taxRates: [], // Initial empty, will be loaded after save
+            taxRateIds: $data->taxRateIds
         );
     }
 
@@ -42,7 +44,8 @@ final class Family
             name: $data->name ?? $this->name,
             percentage: $data->percentage ?? $this->percentage,
             isActive: $data->isActive ?? $this->isActive,
-            taxRates: $this->taxRates // Preserve existing, repo will update real relations
+            taxRates: $this->taxRates, // Preserve existing, repo will update real relations
+            taxRateIds: $data->taxRateIds
         );
     }
 
@@ -98,6 +101,11 @@ final class Family
     public function getTaxRates(): array
     {
         return $this->taxRates;
+    }
+
+    public function getTaxRateIds(): ?array
+    {
+        return $this->taxRateIds;
     }
 
     private function validate(): void

@@ -99,6 +99,11 @@ final class TaxRate
         return $this->taxType;
     }
 
+    public function getTaxTypeCode(): ?string
+    {
+        return $this->taxType?->getCode();
+    }
+
     private function validate()
     {
         if (empty($this->name)) {

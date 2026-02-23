@@ -23,19 +23,16 @@ class EloquentUnitTypeRepositoryCrud implements UnitTypeRepositoryInterface
         return $model ? UnitTypeMapper::toDomain($model) : null;
     }
 
-    public function create(CreateUnitTypeData $data): UnitType
+    public function create(UnitType $entity): UnitType
     {
-        $entity = UnitType::create($data);
         $model = EloquentUnitType::create($entity->toPrimitives());
         return UnitTypeMapper::toDomain($model);
     }
 
-    public function update(int $id, UpdateUnitTypeData $data): UnitType
+    public function update(UnitType $entity): UnitType
     {
-        $model = EloquentUnitType::findOrFail($id);
-        $entity = UnitTypeMapper::toDomain($model);
-        $updated = $entity->updateFrom($data);
-        $model->update($updated->toPrimitives());
+        $model = EloquentUnitType::findOrFail($entity->getId());
+        $model->update($entity->toPrimitives());
         return UnitTypeMapper::toDomain($model->fresh());
     }
 

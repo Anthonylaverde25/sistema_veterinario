@@ -10,6 +10,7 @@ class CreateInventoryStockUseCase
     }
     public function execute(CreateInventoryStockData $data): InventoryStock
     {
-        return $this->repository->create($data);
+        $entity = InventoryStock::create($data);
+        return $this->repository->create($entity);
     }
 }

@@ -10,6 +10,7 @@ class CreateUnitUseCase
     }
     public function execute(CreateUnitData $data): Unit
     {
-        return $this->repository->create($data);
+        $entity = Unit::create($data);
+        return $this->repository->create($entity);
     }
 }

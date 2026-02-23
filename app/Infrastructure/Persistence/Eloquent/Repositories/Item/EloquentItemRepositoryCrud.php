@@ -8,13 +8,17 @@ use App\Domain\Entities\Item\DTOs\UpdateItemData;
 use App\Domain\Entities\Item\Item;
 use App\Domain\Entities\InventoryStock\DTOs\CreateInventoryStockData;
 use App\Domain\Entities\InventoryStock\DTOs\UpdateInventoryStockData;
+use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
+use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
 use App\Domain\Interfaces\Item\ItemRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\Mappers\InventoryStockMapper;
 use App\Infrastructure\Persistence\Eloquent\Mappers\ItemMapper;
 use App\Models\Item as EloquentItem;
 use App\Models\ItemPhysicalProfile;
 use App\Models\ItemServiceProfile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 {
@@ -41,141 +45,129 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         return $model ? ItemMapper::toDomain($model) : null;
     }
 
-    public function create(CreateItemData $data): Item
+    public function create(Item $entity): Item
     {
-        $entity = Item::create($data);
-        $model = EloquentItem::create($entity->toPrimitives());
+        return DB::transaction(function () use ($entity) {
+            $model = EloquentItem::create($entity->toPrimitives());
 
-        // Sync Tax Rates (Many-to-Many)
-        if (!empty($data->taxRateIds)) {
-            $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
-            $model->taxes()->sync($data->taxRateIds);
-        }
+            $this->syncTaxes($model, $entity->getRawTaxRateIds());
+            $this->syncPartners($model, $entity->getRawPartnerIds());
+            $this->manageProfile($model, $entity);
+            $this->manageInitialStock($model, $entity);
 
-        // Sync Partners (Many-to-Many)
-        if (!empty($data->partnerIds)) {
-            $syncData = [];
-            foreach ($data->partnerIds as $i => $pid) {
-                $syncData[$pid] = ['is_default' => $i === 0];
-            }
-            $model->partners()->sync($syncData);
-        }
-
-        // Create Profile based on type
-        if ($data->type === 'physical' && $data->physicalProfile) {
-            ItemPhysicalProfile::create([
-                'item_id' => $model->id,
-                ...$data->physicalProfile->toCreatePrimitives(),
-            ]);
-        }
-
-        if ($data->type === 'service' && $data->serviceProfile) {
-            ItemServiceProfile::create([
-                'item_id' => $model->id,
-                ...$data->serviceProfile->toCreatePrimitives(),
-            ]);
-        }
-
-        // Create Initial Stock if provided (Only for physical items)
-        if ($data->type === 'physical' && $data->quantity !== null) {
-            $storeId = $data->storeId;
-
-            // If no store provided, try to get default from company settings
-            if (!$storeId) {
-                $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
-            }
-
-            // Only create stock if we have a valid store ID
-            if ($storeId) {
-                $this->inventoryStockRepository->create(
-                    CreateInventoryStockData::fromInitialItemStock(
-                        storeId: (int) $storeId,
-                        itemId: $model->id,
-                        quantityOnHand: (float) $data->quantity,
-                        lastCountAt: now()->toISOString(),
-                    )
-                );
-            }
-        }
-
-        return ItemMapper::toDomain($model->load($this->relations));
+            return ItemMapper::toDomain($model->load($this->relations));
+        });
     }
 
-    public function update(int $id, UpdateItemData $data): Item
+    public function update(Item $entity): Item
     {
-        $model = EloquentItem::findOrFail($id);
-        $entity = ItemMapper::toDomain($model);
-        $updated = $entity->updateFrom($data);
+        return DB::transaction(function () use ($entity) {
+            $model = EloquentItem::findOrFail($entity->getId());
+            $model->update($entity->toPrimitives());
 
-        $model->update($updated->toPrimitives());
+            $this->syncTaxes($model, $entity->getRawTaxRateIds());
+            $this->syncPartners($model, $entity->getRawPartnerIds());
+            $this->manageProfile($model, $entity);
+            $this->updateStock($model, $entity);
 
-        // Sync Tax Rates
-        if ($data->taxRateIds !== null) {
-            $this->uniqueTaxTypePerItemValidator->assert($data->taxRateIds);
-            $model->taxes()->sync($data->taxRateIds);
-        }
-
-        // Sync Partners
-        if ($data->partnerIds !== null) {
-            $syncData = [];
-            foreach ($data->partnerIds as $i => $pid) {
-                $syncData[$pid] = ['is_default' => $i === 0];
-            }
-            $model->partners()->sync($syncData);
-        }
-
-        // Update Profile
-        if ($model->type === 'physical' && $data->physicalProfile) {
-            ItemPhysicalProfile::updateOrCreate(
-                ['item_id' => $model->id],
-                $data->physicalProfile->toUpdatePrimitives()
-            );
-        }
-
-        if ($model->type === 'service' && $data->serviceProfile) {
-            ItemServiceProfile::updateOrCreate(
-                ['item_id' => $model->id],
-                $data->serviceProfile->toUpdatePrimitives()
-            );
-        }
-
-        // Update stock if provided (Only for physical items)
-        if ($model->type === 'physical' && $data->quantity !== null) {
-            $storeId = $data->storeId;
-
-            if (!$storeId) {
-                $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
-            }
-
-            if ($storeId) {
-                $existingStock = $model->inventory()->where('store_id', $storeId)->first();
-
-                if ($existingStock) {
-                    $this->inventoryStockRepository->update(
-                        $existingStock->id,
-                        UpdateInventoryStockData::fromArray([
-                            'quantity_on_hand' => (float) $data->quantity,
-                            'last_count_at' => now()->toISOString(),
-                        ])
-                    );
-                } else {
-                    $this->inventoryStockRepository->create(
-                        CreateInventoryStockData::fromInitialItemStock(
-                            storeId: (int) $storeId,
-                            itemId: $model->id,
-                            quantityOnHand: (float) $data->quantity,
-                            lastCountAt: now()->toISOString(),
-                        )
-                    );
-                }
-            }
-        }
-
-        return ItemMapper::toDomain($model->fresh()->load($this->relations));
+            return ItemMapper::toDomain($model->fresh()->load($this->relations));
+        });
     }
 
     public function delete(int $id): bool
     {
         return EloquentItem::findOrFail($id)->delete();
+    }
+
+    private function syncTaxes(EloquentItem $model, ?array $taxIds): void
+    {
+        if ($taxIds !== null) {
+            $this->uniqueTaxTypePerItemValidator->assert($taxIds);
+            $model->taxes()->sync($taxIds);
+        }
+    }
+
+    private function syncPartners(EloquentItem $model, ?array $partnerIds): void
+    {
+        if ($partnerIds !== null) {
+            $syncData = [];
+            foreach ($partnerIds as $i => $pid) {
+                $syncData[$pid] = ['is_default' => $i === 0];
+            }
+            $model->partners()->sync($syncData);
+        }
+    }
+
+    private function manageProfile(EloquentItem $model, Item $entity): void
+    {
+        if ($entity->getType() === 'physical' && $entity->getPhysicalProfile()) {
+            $profileVO = PhysicalProfile::fromArray($entity->getPhysicalProfile());
+            ItemPhysicalProfile::updateOrCreate(
+                ['item_id' => $model->id],
+                $profileVO->toUpdatePrimitives()
+            );
+        }
+
+        if ($entity->getType() === 'service' && $entity->getServiceProfile()) {
+            $profileVO = ServiceProfile::fromArray($entity->getServiceProfile());
+            ItemServiceProfile::updateOrCreate(
+                ['item_id' => $model->id],
+                $profileVO->toUpdatePrimitives()
+            );
+        }
+    }
+
+    private function manageInitialStock(EloquentItem $model, Item $entity): void
+    {
+        if ($entity->getType() !== 'physical' || $entity->getRawQuantity() === null) {
+            return;
+        }
+
+        $storeId = $this->determineStoreId($entity);
+
+        if ($storeId) {
+            $stockData = CreateInventoryStockData::fromInitialItemStock(
+                storeId: (int) $storeId,
+                itemId: $model->id,
+                quantityOnHand: (float) $entity->getRawQuantity(),
+                lastCountAt: now()->toISOString(),
+            );
+            $this->inventoryStockRepository->create(\App\Domain\Entities\InventoryStock\InventoryStock::create($stockData));
+        }
+    }
+
+    private function updateStock(EloquentItem $model, Item $entity): void
+    {
+        if ($entity->getType() !== 'physical' || $entity->getRawQuantity() === null) {
+            return;
+        }
+
+        $storeId = $this->determineStoreId($entity);
+
+        if ($storeId) {
+            $existingStock = $model->inventory()->where('store_id', $storeId)->first();
+
+            if ($existingStock) {
+                $stockDomain = InventoryStockMapper::toDomain($existingStock);
+                $updatedStockDomain = $stockDomain->updateFrom(
+                    UpdateInventoryStockData::fromArray([
+                        'quantity_on_hand' => (float) $entity->getRawQuantity(),
+                        'last_count_at' => now()->toISOString(),
+                    ])
+                );
+                $this->inventoryStockRepository->update($updatedStockDomain);
+            } else {
+                $this->manageInitialStock($model, $entity);
+            }
+        }
+    }
+
+    private function determineStoreId(Item $entity): ?int
+    {
+        $storeId = $entity->getRawStoreId();
+        if (!$storeId) {
+            $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
+        }
+        return $storeId;
     }
 }

@@ -18,4 +18,35 @@ class StockMovement
         public readonly ?string $created_at = null,
     ) {
     }
+
+    public static function create(\App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData $data): self
+    {
+        return new self(
+            id: null,
+            item_id: $data->item_id,
+            source_store_id: $data->source_store_id,
+            destination_store_id: $data->destination_store_id,
+            quantity: $data->quantity,
+            type: $data->type,
+            reason: $data->reason,
+            reference: $data->reference,
+            user_id: $data->user_id,
+            notes: $data->notes
+        );
+    }
+
+    public function toPrimitives(): array
+    {
+        return [
+            'item_id' => $this->item_id,
+            'source_store_id' => $this->source_store_id,
+            'destination_store_id' => $this->destination_store_id,
+            'quantity' => $this->quantity,
+            'type' => $this->type,
+            'reason' => $this->reason,
+            'reference' => $this->reference,
+            'user_id' => $this->user_id,
+            'notes' => $this->notes,
+        ];
+    }
 }

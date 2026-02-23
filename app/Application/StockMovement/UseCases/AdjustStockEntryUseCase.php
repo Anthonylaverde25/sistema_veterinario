@@ -37,7 +37,8 @@ class AdjustStockEntryUseCase
             );
 
             // Registrar el movimiento
-            $movement = $this->repository->create($movementData);
+            $entity = StockMovement::create($movementData);
+            $movement = $this->repository->create($entity);
 
             // Actualizar inventario (sumar al destino)
             $stock = InventoryStock::firstOrCreate(

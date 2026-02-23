@@ -16,6 +16,20 @@ class EloquentTaxRateRepositoryCrud implements TaxRateRepositoryInterface
         return $taxRates->map(fn(EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
     }
 
+    public function findByIds(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        $taxRates = EloquentTaxRate::forActiveCompany()
+            ->whereIn('id', array_unique($ids))
+            ->with('taxType')
+            ->get();
+
+        return $taxRates->map(fn(EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
+    }
+
     public function show(int $id): TaxRate
     {
         $taxRate = EloquentTaxRate::with('taxType')->findOrFail($id);

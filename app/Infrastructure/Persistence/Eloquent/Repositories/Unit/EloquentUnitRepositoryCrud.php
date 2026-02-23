@@ -23,19 +23,16 @@ class EloquentUnitRepositoryCrud implements UnitRepositoryInterface
         return $model ? UnitMapper::toDomain($model) : null;
     }
 
-    public function create(CreateUnitData $data): Unit
+    public function create(Unit $entity): Unit
     {
-        $entity = Unit::create($data);
         $model = EloquentUnit::create($entity->toPrimitives());
         return UnitMapper::toDomain($model->load('type'));
     }
 
-    public function update(int $id, UpdateUnitData $data): Unit
+    public function update(Unit $entity): Unit
     {
-        $model = EloquentUnit::findOrFail($id);
-        $entity = UnitMapper::toDomain($model);
-        $updated = $entity->updateFrom($data);
-        $model->update($updated->toPrimitives());
+        $model = EloquentUnit::findOrFail($entity->getId());
+        $model->update($entity->toPrimitives());
         return UnitMapper::toDomain($model->fresh()->load('type'));
     }
 

@@ -24,28 +24,24 @@ class EloquentFamilyRepositoryCrud implements FamilyRepositoryInterface
         $eloquentFamily = EloquentFamily::with('taxRates')->find($id);
         return $eloquentFamily ? FamilyMapper::toDomain($eloquentFamily) : null;
     }
-    public function create(CreateFamilyData $data): Family
+    public function create(Family $entity): Family
     {
-        $familyEntity = Family::create($data);
-        $eloquentFamily = EloquentFamily::create($familyEntity->toPrimitives());
+        $eloquentFamily = EloquentFamily::create($entity->toPrimitives());
 
-        if (!empty($data->taxRateIds)) {
-            $eloquentFamily->taxRates()->sync($data->taxRateIds);
+        if (!empty($entity->getTaxRateIds())) {
+            $eloquentFamily->taxRates()->sync($entity->getTaxRateIds());
         }
 
         return FamilyMapper::toDomain($eloquentFamily->load('taxRates'));
     }
 
-    public function update(int $id, UpdateFamilyData $data): Family
+    public function update(Family $entity): Family
     {
-        $eloquentFamily = EloquentFamily::findOrFail($id);
-        $familyEntity = FamilyMapper::toDomain($eloquentFamily);
-        $updatedEntity = $familyEntity->updateFrom($data);
+        $eloquentFamily = EloquentFamily::findOrFail($entity->getId());
+        $eloquentFamily->update($entity->toPrimitives());
 
-        $eloquentFamily->update($updatedEntity->toPrimitives());
-
-        if ($data->taxRateIds !== null) {
-            $eloquentFamily->taxRates()->sync($data->taxRateIds);
+        if ($entity->getTaxRateIds() !== null) {
+            $eloquentFamily->taxRates()->sync($entity->getTaxRateIds());
         }
 
         return FamilyMapper::toDomain($eloquentFamily->load('taxRates'));

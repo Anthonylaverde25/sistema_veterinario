@@ -10,6 +10,13 @@ class UpdateCategoryUseCase
     }
     public function execute(int $id, UpdateCategoryData $data): Category
     {
-        return $this->repository->update($id, $data);
+        $entity = $this->repository->show($id);
+
+        if (!$entity) {
+            throw new \Exception("Category not found");
+        }
+
+        $updatedEntity = $entity->updateFrom($data);
+        return $this->repository->update($updatedEntity);
     }
 }

@@ -2,11 +2,17 @@
 
 namespace App\Application\Item\Validation;
 
-use App\Models\TaxRate;
+use App\Domain\Entities\TaxRate\TaxRate;
+use App\Domain\Interfaces\TaxRate\TaxRateRepositoryInterface;
 use Illuminate\Validation\ValidationException;
 
 class UniqueTaxTypePerItemValidator
 {
+    public function __construct(
+        private readonly TaxRateRepositoryInterface $taxRateRepository
+    ) {
+    }
+
     public function assert(array $taxRateIds): void
     {
         $duplicatedCodes = $this->getDuplicatedTaxTypeCodes($taxRateIds);
@@ -24,14 +30,11 @@ class UniqueTaxTypePerItemValidator
             return [];
         }
 
-        $taxRates = TaxRate::query()
-            ->forActiveCompany()
-            ->whereIn('id', array_values(array_unique($taxRateIds)))
-            ->with('taxType:id,code,name')
-            ->get();
+        /** @var TaxRate[] $taxRates */
+        $taxRates = $this->taxRateRepository->findByIds($taxRateIds);
 
-        return $taxRates
-            ->groupBy(fn(TaxRate $rate) => (string) optional($rate->taxType)->code)
+        return collect($taxRates)
+            ->groupBy(fn(TaxRate $rate) => (string) $rate->getTaxTypeCode())
             ->filter(fn($group) => $group->count() > 1)
             ->keys()
             ->filter()

@@ -10,6 +10,13 @@ class UpdateUnitUseCase
     }
     public function execute(int $id, UpdateUnitData $data): Unit
     {
-        return $this->repository->update($id, $data);
+        $entity = $this->repository->show($id);
+
+        if (!$entity) {
+            throw new \Exception("Unit not found");
+        }
+
+        $updatedEntity = $entity->updateFrom($data);
+        return $this->repository->update($updatedEntity);
     }
 }
