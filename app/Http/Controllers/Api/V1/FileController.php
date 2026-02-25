@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Application\File\Services\FileService;
 use App\Domain\Entities\File\UploadFileData;
+use App\Imports\DataImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class FileController extends Controller
 {
@@ -123,5 +125,41 @@ class FileController extends Controller
         return Storage::disk('public')->response($fileEntity->getFilePath(), $fileEntity->getFileName(), [
             'Content-Disposition' => 'inline; filename="' . $fileEntity->getFileName() . '"'
         ]);
+    }
+
+    /**
+     * Preview the file as JSON data.
+     */
+    public function previewJson(int $id): JsonResponse
+    {
+        $fileEntity = $this->fileService->download($id);
+
+        if (!$fileEntity) {
+            abort(404, 'File record not found.');
+        }
+
+        if (!Storage::disk('public')->exists($fileEntity->getFilePath())) {
+            abort(404, 'File not found physically on disk.');
+        }
+
+        $allowedExtensions = ['csv', 'xls', 'xlsx'];
+        $extension = pathinfo($fileEntity->getFileName(), PATHINFO_EXTENSION);
+        if (!in_array(strtolower($extension), $allowedExtensions)) {
+            abort(400, 'File type not supported for preview.');
+        }
+
+        $filePath = Storage::disk('public')->path($fileEntity->getFilePath());
+
+        try {
+            $dataArray = Excel::toArray(new DataImport, $filePath);
+            $sheetData = $dataArray[0] ?? [];
+            return response()->json([
+                'success' => true,
+                'data' => $sheetData,
+                'total_rows' => count($sheetData)
+            ]);
+        } catch (\Exception $e) {
+            abort(500, 'Error parsing file: ' . $e->getMessage());
+        }
     }
 }

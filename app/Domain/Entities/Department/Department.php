@@ -21,6 +21,7 @@ class Department
         private readonly ?User $manager = null,
         private readonly ?Department $parent = null,
         private readonly ?array $userIds = null,
+        private readonly ?array $users = null,
     ) {
     }
 
@@ -77,6 +78,11 @@ class Department
     public function getUserIds(): ?array
     {
         return $this->userIds;
+    }
+
+    public function getUsers(): ?array
+    {
+        return $this->users;
     }
 
     /**

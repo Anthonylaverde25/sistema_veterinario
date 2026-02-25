@@ -125,10 +125,11 @@ class DepartmentTest extends TestCase
 
         // Assert that the 'children' key exists and contains the child department
         $responseData = $response->json();
+        $departmentsList = $responseData['departments'] ?? $responseData['data'] ?? $responseData;
 
         // Find the Operations department in the response
         $operationsDept = null;
-        foreach ($responseData as $dept) {
+        foreach ($departmentsList as $dept) {
             if ($dept['name'] === 'Operations') {
                 $operationsDept = $dept;
                 break;

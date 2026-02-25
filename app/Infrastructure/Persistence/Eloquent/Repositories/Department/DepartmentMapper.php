@@ -25,7 +25,8 @@ class DepartmentMapper
             isActive: $model->is_active,
             manager: $model->relationLoaded('manager') && $model->manager ? clone $model->manager->toEntity() : null,
             parent: $model->relationLoaded('parent') && $model->parent ? clone self::toDomain($model->parent) : null,
-            userIds: $model->relationLoaded('users') ? $model->users->pluck('id')->toArray() : null
+            userIds: $model->relationLoaded('users') ? $model->users->pluck('id')->toArray() : null,
+            users: $model->relationLoaded('users') ? $model->users->map(fn($user) => \App\Domain\Entities\Users\User::fromPrimitives($user))->all() : null
         );
 
         $department->setChildren($children);

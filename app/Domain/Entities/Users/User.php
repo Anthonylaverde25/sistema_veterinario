@@ -22,7 +22,7 @@ class User
         private readonly string $color,
         private readonly UserStatus $status,
         private readonly ?string $password,
-        private readonly int|string $roleId,
+        private readonly int|string|null $roleId = null,
         private readonly ?string $observations = null,
         private readonly ?string $emailVerifiedAt = null,
         private readonly ?Role $role = null,
@@ -100,7 +100,7 @@ class User
             address: $user->address,
             siglas: $user->siglas,
             color: $user->color,
-            status: $user->status,
+            status: $user->status instanceof UserStatus ? $user->status : UserStatus::from($user->status),
             password: $user->password,
             roleId: $user->role_id,
             observations: $user->observations,
@@ -120,10 +120,10 @@ class User
         $this->validateColor($this->color);
     }
 
-    private function validateRoleId(int|string $roleId): void
+    private function validateRoleId(int|string|null $roleId): void
     {
-        if (!is_int($roleId) && !is_string($roleId)) {
-            throw new InvalidArgumentException("Role ID must be an integer or a string");
+        if ($roleId !== null && !is_int($roleId) && !is_string($roleId)) {
+            throw new InvalidArgumentException("Role ID must be an integer, string, or null");
         }
     }
 
@@ -285,7 +285,7 @@ class User
     {
         return $this->emailVerifiedAt;
     }
-    public function getRoleId(): int|string
+    public function getRoleId(): int|string|null
     {
         return $this->roleId;
     }
