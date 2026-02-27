@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\V1\FileTypeController;
+use App\Http\Controllers\Api\FileType\FileTypeCrudController;
 use Illuminate\Support\Facades\Route;
 
-Route::apiResource('file-types', FileTypeController::class);
+Route::apiResource('file-types', FileTypeCrudController::class);

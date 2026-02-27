@@ -3,11 +3,8 @@
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Item;
 
 use App\Application\Item\Validation\UniqueTaxTypePerItemValidator;
-use App\Domain\Entities\Item\DTOs\CreateItemData;
-use App\Domain\Entities\Item\DTOs\UpdateItemData;
 use App\Domain\Entities\Item\Item;
-use App\Domain\Entities\InventoryStock\DTOs\CreateInventoryStockData;
-use App\Domain\Entities\InventoryStock\DTOs\UpdateInventoryStockData;
+use App\Domain\Entities\InventoryStock\InventoryStock;
 use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
 use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
@@ -126,13 +123,14 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         $storeId = $this->determineStoreId($entity);
 
         if ($storeId) {
-            $stockData = CreateInventoryStockData::fromInitialItemStock(
+            $stockEntity = InventoryStock::createFromValues(
                 storeId: (int) $storeId,
                 itemId: $model->id,
                 quantityOnHand: (float) $entity->getRawQuantity(),
-                lastCountAt: now()->toISOString(),
+                quantityReserved: 0,
+                lastCountAt: now()->toISOString()
             );
-            $this->inventoryStockRepository->create(\App\Domain\Entities\InventoryStock\InventoryStock::create($stockData));
+            $this->inventoryStockRepository->create($stockEntity);
         }
     }
 
@@ -149,11 +147,9 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
             if ($existingStock) {
                 $stockDomain = InventoryStockMapper::toDomain($existingStock);
-                $updatedStockDomain = $stockDomain->updateFrom(
-                    UpdateInventoryStockData::fromArray([
-                        'quantity_on_hand' => (float) $entity->getRawQuantity(),
-                        'last_count_at' => now()->toISOString(),
-                    ])
+                $updatedStockDomain = $stockDomain->withUpdatedValues(
+                    quantityOnHand: (float) $entity->getRawQuantity(),
+                    lastCountAt: now()->toISOString()
                 );
                 $this->inventoryStockRepository->update($updatedStockDomain);
             } else {

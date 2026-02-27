@@ -2,12 +2,14 @@
 
 namespace App\Application\File\UseCases;
 
+use App\Application\File\Support\FileableTypeResolver;
 use App\Domain\Interfaces\File\FileRepositoryInterface;
 
 class IndexFilesUseCase
 {
     public function __construct(
-        private readonly FileRepositoryInterface $repository
+        private readonly FileRepositoryInterface $repository,
+        private readonly FileableTypeResolver $fileableTypeResolver
     ) {
     }
 
@@ -18,6 +20,8 @@ class IndexFilesUseCase
      */
     public function execute(string $fileableType, int $fileableId): array
     {
-        return $this->repository->getByFileable($fileableType, $fileableId);
+        $fileableModelClass = $this->fileableTypeResolver->resolve($fileableType);
+
+        return $this->repository->getByFileable($fileableModelClass, $fileableId);
     }
 }

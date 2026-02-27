@@ -1,9 +1,6 @@
 <?php
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Partner;
-
-use App\Domain\Entities\Partner\DTOs\CreatePartnerData;
-use App\Domain\Entities\Partner\DTOs\UpdatePartnerData;
 use App\Domain\Entities\Partner\Partner;
 use App\Domain\Enums\TaxRelationType;
 use App\Domain\Interfaces\Partner\PartnerRepositoryInterface;
@@ -111,12 +108,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         return EloquentPartner::destroy($id) > 0;
     }
 
-    private function createMorphologicals(EloquentPartner $partner, CreatePartnerData $data): void
-    {
-        $this->createRelated($partner, 'addresses', $data->addresses);
-        $this->createRelated($partner, 'contacts', $data->contacts);
-        $this->createRelated($partner, 'bankAccounts', $data->bankAccounts);
-    }
+   
 
     private function syncTaxes(EloquentPartner $partner, ?array $saleTaxIds, ?array $purchaseTaxIds): void
     {

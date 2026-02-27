@@ -5,6 +5,7 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\File;
 use App\Domain\Entities\File\File;
 use App\Domain\Interfaces\File\FileRepositoryInterface;
 use App\Models\File as EloquentFile;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class EloquentFileRepository implements FileRepositoryInterface
@@ -23,7 +24,18 @@ class EloquentFileRepository implements FileRepositoryInterface
 
     public function create(File $entity): File
     {
-        $model = EloquentFile::create($entity->toPrimitives());
+        $fileableModelClass = $entity->getFileableType();
+        $query = $fileableModelClass::query();
+
+        if (method_exists($fileableModelClass, 'scopeForActiveCompany')) {
+            $query->forActiveCompany();
+        }
+
+        /** @var Model $fileable */
+        $fileable = $query->findOrFail($entity->getFileableId());
+
+        $model = $fileable->files()->create($entity->toPrimitives());
+
         return FileMapper::toDomain($model->load(['fileType', 'uploader']));
     }
 

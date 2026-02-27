@@ -34,6 +34,23 @@ final class InventoryStock
         );
     }
 
+    public static function createFromValues(
+        int $storeId,
+        int $itemId,
+        float $quantityOnHand = 0,
+        float $quantityReserved = 0,
+        ?string $lastCountAt = null
+    ): self {
+        return new self(
+            id: null,
+            storeId: $storeId,
+            itemId: $itemId,
+            quantityOnHand: $quantityOnHand,
+            quantityReserved: $quantityReserved,
+            lastCountAt: $lastCountAt
+        );
+    }
+
     public function updateFrom(UpdateInventoryStockData $data): self
     {
         return new self(
@@ -45,6 +62,23 @@ final class InventoryStock
             lastCountAt: $data->lastCountAt ?? $this->lastCountAt,
             storeName: $this->storeName,
             itemName: $this->itemName,
+        );
+    }
+
+    public function withUpdatedValues(
+        ?float $quantityOnHand = null,
+        ?float $quantityReserved = null,
+        ?string $lastCountAt = null
+    ): self {
+        return new self(
+            id: $this->id,
+            storeId: $this->storeId,
+            itemId: $this->itemId,
+            quantityOnHand: $quantityOnHand ?? $this->quantityOnHand,
+            quantityReserved: $quantityReserved ?? $this->quantityReserved,
+            lastCountAt: $lastCountAt ?? $this->lastCountAt,
+            storeName: $this->storeName,
+            itemName: $this->itemName
         );
     }
 

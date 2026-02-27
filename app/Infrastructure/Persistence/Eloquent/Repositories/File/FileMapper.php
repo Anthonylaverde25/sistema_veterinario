@@ -9,7 +9,7 @@ class FileMapper
 {
     public static function toDomain(EloquentFile $model): File
     {
-        return new File(
+        return File::fromPrimitives(
             id: $model->id,
             companyId: $model->company_id,
             fileTypeId: $model->file_type_id,

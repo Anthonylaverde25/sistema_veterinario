@@ -1,7 +1,5 @@
 <?php
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\InventoryStock;
-use App\Domain\Entities\InventoryStock\DTOs\CreateInventoryStockData;
-use App\Domain\Entities\InventoryStock\DTOs\UpdateInventoryStockData;
 use App\Domain\Entities\InventoryStock\InventoryStock;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\InventoryStockMapper;

@@ -25,6 +25,11 @@ class RepositoryServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\File\FileRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\File\EloquentFileRepository::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Document\DocumentRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Document\EloquentDocumentRepositoryCrud::class
+        );
     }
 
     /**

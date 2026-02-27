@@ -2,8 +2,6 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Category;
 
-use App\Domain\Entities\Category\DTOs\CreateCategoryData;
-use App\Domain\Entities\Category\DTOs\UpdateCategoryData;
 use App\Domain\Entities\Category\Category;
 use App\Domain\Interfaces\Category\CategoryRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\CategoryMapper;

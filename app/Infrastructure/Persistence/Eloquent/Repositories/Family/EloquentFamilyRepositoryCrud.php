@@ -2,13 +2,10 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Family;
 
-use App\Domain\Entities\Family\DTOs\CreateFamilyData;
-use App\Domain\Entities\Family\DTOs\UpdateFamilyData;
 use App\Domain\Entities\Family\Family;
 use App\Domain\Interfaces\Family\FamilyRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\FamilyMapper;
 use App\Models\Family as EloquentFamily;
-use Illuminate\Database\Eloquent\Collection;
 
 class EloquentFamilyRepositoryCrud implements FamilyRepositoryInterface
 {

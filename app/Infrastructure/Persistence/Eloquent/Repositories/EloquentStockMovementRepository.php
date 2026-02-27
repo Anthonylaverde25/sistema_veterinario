@@ -2,7 +2,6 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories;
 
-use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Domain\Entities\StockMovement\StockMovement as DomainStockMovement;
 use App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\StockMovementMapper;

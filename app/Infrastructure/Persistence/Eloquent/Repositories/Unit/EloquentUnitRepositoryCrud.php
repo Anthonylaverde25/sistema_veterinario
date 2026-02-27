@@ -2,8 +2,6 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Unit;
 
-use App\Domain\Entities\Unit\DTOs\CreateUnitData;
-use App\Domain\Entities\Unit\DTOs\UpdateUnitData;
 use App\Domain\Entities\Unit\Unit;
 use App\Domain\Interfaces\Unit\UnitRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\UnitMapper;

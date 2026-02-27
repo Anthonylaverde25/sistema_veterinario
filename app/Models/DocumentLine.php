@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class DocumentLine extends Model
+{
+    protected $fillable = [
+        'document_id',
+        'item_id',
+        'position',
+        'name',
+        'description',
+        'quantity',
+        'unit_price',
+        'discount_percent',
+        'discount_amount',
+        'line_subtotal',
+        'tax_amount',
+        'line_total',
+        'meta',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'quantity' => 'decimal:4',
+            'unit_price' => 'decimal:4',
+            'discount_percent' => 'decimal:4',
+            'discount_amount' => 'decimal:4',
+            'line_subtotal' => 'decimal:4',
+            'tax_amount' => 'decimal:4',
+            'line_total' => 'decimal:4',
+            'meta' => 'json',
+        ];
+    }
+
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(Document::class);
+    }
+
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    public function taxes(): HasMany
+    {
+        return $this->hasMany(DocumentLineTax::class);
+    }
+}
