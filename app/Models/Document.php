@@ -8,9 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 class Document extends Model
 {
-    use SoftDeletes, Shareable;
+    use HasFactory, SoftDeletes, Shareable, LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['status', 'subtotal', 'tax_total', 'total', 'partner_id'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     protected $fillable = [
         'company_id',
@@ -38,22 +50,44 @@ class Document extends Model
         'meta',
         'created_by',
         'issued_by',
+        'updated_by',
+        'cancelled_by',
+        'cancelled_at',
     ];
 
-    protected function casts(): array
+    protected $casts = [
+        'issue_date' => 'date',
+        'due_date' => 'date',
+        'partner_snapshot' => 'array',
+        'billing_snapshot' => 'array',
+        'meta' => 'array',
+        'exchange_rate' => 'decimal:8',
+        'subtotal' => 'decimal:4',
+        'discount_total' => 'decimal:4',
+        'tax_total' => 'decimal:4',
+        'total' => 'decimal:4',
+        'cancelled_at' => 'datetime',
+    ];
+
+    /** Relaciones de Auditoría */
+    public function creator(): BelongsTo
     {
-        return [
-            'issue_date' => 'date',
-            'due_date' => 'date',
-            'partner_snapshot' => 'json',
-            'billing_snapshot' => 'json',
-            'meta' => 'json',
-            'exchange_rate' => 'decimal:8',
-            'subtotal' => 'decimal:4',
-            'discount_total' => 'decimal:4',
-            'tax_total' => 'decimal:4',
-            'total' => 'decimal:4',
-        ];
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function issuer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'issued_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
     }
 
     public function company(): BelongsTo
@@ -69,16 +103,6 @@ class Document extends Model
     public function taxSummaries(): HasMany
     {
         return $this->hasMany(DocumentTaxSummary::class);
-    }
-
-    public function creator(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
-
-    public function issuer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'issued_by');
     }
 
     public function partner(): BelongsTo

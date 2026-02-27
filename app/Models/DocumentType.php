@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DocumentType extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'name',
         'description',
         'code',
-        'category',
+        'document_category_id',
         'sort_order',
         'is_active',
     ];
@@ -24,5 +27,10 @@ class DocumentType extends Model
     public function numberSeries(): HasMany
     {
         return $this->hasMany(NumberSeries::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(DocumentCategory::class, 'document_category_id');
     }
 }

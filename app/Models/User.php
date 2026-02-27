@@ -139,4 +139,25 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Company::class, 'active_company_id');
     }
+
+    /** Relaciones de Auditoría de Documentos */
+    public function createdDocuments(): HasMany
+    {
+        return $this->hasMany(Document::class, 'created_by');
+    }
+
+    public function issuedDocuments(): HasMany
+    {
+        return $this->hasMany(Document::class, 'issued_by');
+    }
+
+    public function updatedDocuments(): HasMany
+    {
+        return $this->hasMany(Document::class, 'updated_by');
+    }
+
+    public function cancelledDocuments(): HasMany
+    {
+        return $this->hasMany(Document::class, 'cancelled_by');
+    }
 }

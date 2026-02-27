@@ -11,9 +11,10 @@ final class DocumentType
         private readonly string $name,
         private readonly string $code,
         private readonly ?string $description,
-        private readonly string $category,
+        private readonly ?int $documentCategoryId,
         private readonly int $sortOrder,
-        private readonly bool $isActive
+        private readonly bool $isActive,
+        private readonly ?\App\Domain\Entities\DocumentCategories\DocumentCategory $category = null
     ) {
         $this->validate();
     }
@@ -25,9 +26,12 @@ final class DocumentType
             name: $documentType->name,
             code: $documentType->code,
             description: $documentType->description,
-            category: $documentType->category,
+            documentCategoryId: $documentType->document_category_id,
             sortOrder: $documentType->sort_order,
-            isActive: $documentType->is_active
+            isActive: $documentType->is_active,
+            category: $documentType->relationLoaded('category') && $documentType->category
+            ? \App\Domain\Entities\DocumentCategories\DocumentCategory::fromPrimitives($documentType->category)
+            : null
         );
     }
 
@@ -37,15 +41,10 @@ final class DocumentType
             'name' => $this->name,
             'code' => $this->code,
             'description' => $this->description,
-            'category' => $this->category,
+            'document_category_id' => $this->documentCategoryId,
             'sort_order' => $this->sortOrder,
             'is_active' => $this->isActive,
         ];
-    }
-
-    public function toEntity(): EloquentDocumentType
-    {
-        return EloquentDocumentType::fromPrimitives($this);
     }
 
     public function getId(): ?int
@@ -68,7 +67,12 @@ final class DocumentType
         return $this->description;
     }
 
-    public function getCategory(): string
+    public function getDocumentCategoryId(): ?int
+    {
+        return $this->documentCategoryId;
+    }
+
+    public function getCategory(): ?\App\Domain\Entities\DocumentCategories\DocumentCategory
     {
         return $this->category;
     }
@@ -91,10 +95,6 @@ final class DocumentType
 
         if (empty($this->code)) {
             throw new \InvalidArgumentException('Code is required');
-        }
-
-        if (empty($this->category)) {
-            throw new \InvalidArgumentException('Category is required');
         }
     }
 }

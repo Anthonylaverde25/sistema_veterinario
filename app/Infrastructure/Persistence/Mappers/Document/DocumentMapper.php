@@ -58,7 +58,8 @@ class DocumentMapper
 
     public static function toEloquent(Document $entity): EloquentDocument
     {
-        $model = new EloquentDocument($entity->toPrimitives());
+        $data = $entity->toPrimitives();
+        $model = new EloquentDocument($data);
         if ($entity->getId()) {
             $model->exists = true;
             $model->id = $entity->getId();

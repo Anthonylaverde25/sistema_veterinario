@@ -15,6 +15,15 @@ class DocumentTypeMapper
 
     public static function toEloquent(DocumentType $entity): EloquentDocumentType
     {
-        return $entity->toEntity();
+        $data = $entity->toPrimitives();
+        $id = $entity->getId();
+
+        if ($id) {
+            $model = EloquentDocumentType::findOrFail($id);
+            $model->fill($data);
+            return $model;
+        }
+
+        return new EloquentDocumentType($data);
     }
 }

@@ -175,6 +175,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \App\Models\Document::observe(\App\Observers\DocumentObserver::class);
         Request::macro('tenant', function (): ?Tenant {
             return $this->attributes->get('tenant');
         });

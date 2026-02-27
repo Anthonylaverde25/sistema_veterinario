@@ -28,6 +28,9 @@ class Document
         private readonly float $total,
         private readonly int $created_by,
         private readonly ?int $issued_by,
+        private readonly ?int $updated_by,
+        private readonly ?int $cancelled_by,
+        private readonly ?string $cancelled_at,
         private readonly ?array $partner_snapshot,
         private readonly ?array $billing_snapshot,
         private readonly ?string $document_type_name,
@@ -65,6 +68,9 @@ class Document
             total: (float) $data['total'],
             created_by: $data['created_by'],
             issued_by: $data['issued_by'] ?? null,
+            updated_by: $data['updated_by'] ?? null,
+            cancelled_by: $data['cancelled_by'] ?? null,
+            cancelled_at: $data['cancelled_at'] ?? null,
             partner_snapshot: $data['partner_snapshot'] ?? null,
             billing_snapshot: $data['billing_snapshot'] ?? null,
             document_type_name: $data['document_type_name'] ?? null,
@@ -98,13 +104,32 @@ class Document
             'total' => $this->total,
             'created_by' => $this->created_by,
             'issued_by' => $this->issued_by,
+            'updated_by' => $this->updated_by,
+            'cancelled_by' => $this->cancelled_by,
+            'cancelled_at' => $this->cancelled_at,
             'partner_snapshot' => $this->partner_snapshot,
             'billing_snapshot' => $this->billing_snapshot,
             'document_type_name' => $this->document_type_name,
         ];
     }
 
-    // Getters
+    // ... (getters)
+
+    public function getUpdatedBy(): ?int
+    {
+        return $this->updated_by;
+    }
+
+    public function getCancelledBy(): ?int
+    {
+        return $this->cancelled_by;
+    }
+
+    public function getCancelledAt(): ?string
+    {
+        return $this->cancelled_at;
+    }
+
     public function getDocumentTypeName(): ?string
     {
         return $this->document_type_name;
