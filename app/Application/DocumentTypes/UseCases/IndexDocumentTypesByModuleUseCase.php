@@ -5,15 +5,15 @@ namespace App\Application\DocumentTypes\UseCases;
 
 use App\Domain\Interfaces\DocumentTypes\DocumentTypeRepositoryActionInterface;
 
-final class IndexDocumentTypesByCategoryUseCase
+final class IndexDocumentTypesByModuleUseCase
 {
     public function __construct(
         private readonly DocumentTypeRepositoryActionInterface $repository
     ) {
     }
 
-    public function __invoke(string $category): array
+    public function __invoke(string $module): array
     {
-        return $this->repository->indexByCategory($category);
+        return $this->repository->indexByModule($module);
     }
 }

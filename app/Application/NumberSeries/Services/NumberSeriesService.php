@@ -21,9 +21,9 @@ class NumberSeriesService
     ) {
     }
 
-    public function index(): array
+    public function index(?string $documentTypeCode = null): array
     {
-        return ($this->indexNumberSeriesUseCase)();
+        return ($this->indexNumberSeriesUseCase)($documentTypeCode);
     }
 
     public function show(int $id)

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('items')->group(function () {
     Route::get('/', [ItemCrudController::class, 'index']);
+    Route::get('/search', [ItemCrudController::class, 'search']);
     Route::get('/{id}', [ItemCrudController::class, 'show']);
     Route::post('/', [ItemCrudController::class, 'store']);
     Route::put('/{id}', [ItemCrudController::class, 'update']);

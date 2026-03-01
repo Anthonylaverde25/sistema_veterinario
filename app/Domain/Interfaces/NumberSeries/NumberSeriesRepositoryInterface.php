@@ -7,7 +7,7 @@ use App\Domain\Entities\NumberSeries\NumberSeries;
 
 interface NumberSeriesRepositoryInterface
 {
-    public function index(): array;
+    public function index(?string $documentTypeCode = null): array;
 
     public function show(int $id): NumberSeries;
 

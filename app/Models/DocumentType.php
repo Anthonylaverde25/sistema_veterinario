@@ -14,7 +14,8 @@ class DocumentType extends Model
         'name',
         'description',
         'code',
-        'document_category_id',
+        'module',
+        'settings',
         'sort_order',
         'is_active',
     ];
@@ -22,15 +23,11 @@ class DocumentType extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'settings' => 'json',
     ];
 
     public function numberSeries(): HasMany
     {
         return $this->hasMany(NumberSeries::class);
-    }
-
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(DocumentCategory::class, 'document_category_id');
     }
 }

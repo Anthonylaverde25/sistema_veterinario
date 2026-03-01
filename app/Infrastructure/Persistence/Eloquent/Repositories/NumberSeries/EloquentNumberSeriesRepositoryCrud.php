@@ -10,9 +10,17 @@ use App\Models\Company as EloquentCompany;
 
 class EloquentNumberSeriesRepositoryCrud implements NumberSeriesRepositoryInterface
 {
-    public function index(): array
+    public function index(?string $documentTypeCode = null): array
     {
-        $series = EloquentNumberSeries::forActiveCompany()->with('documentType')->paginate(15);
+        $query = EloquentNumberSeries::forActiveCompany()->with('documentType');
+
+        if ($documentTypeCode) {
+            $query->whereHas('documentType', function ($q) use ($documentTypeCode) {
+                $q->where('code', $documentTypeCode);
+            });
+        }
+
+        $series = $query->paginate(15);
         return $series->map(fn(EloquentNumberSeries $serie) => NumberSeriesMapper::toDomain($serie))->toArray();
     }
 

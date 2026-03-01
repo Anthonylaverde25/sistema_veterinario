@@ -11,10 +11,10 @@ final class DocumentType
         private readonly string $name,
         private readonly string $code,
         private readonly ?string $description,
-        private readonly ?int $documentCategoryId,
+        private readonly string $module,
+        private readonly array $settings,
         private readonly int $sortOrder,
-        private readonly bool $isActive,
-        private readonly ?\App\Domain\Entities\DocumentCategories\DocumentCategory $category = null
+        private readonly bool $isActive
     ) {
         $this->validate();
     }
@@ -26,22 +26,22 @@ final class DocumentType
             name: $documentType->name,
             code: $documentType->code,
             description: $documentType->description,
-            documentCategoryId: $documentType->document_category_id,
-            sortOrder: $documentType->sort_order,
-            isActive: $documentType->is_active,
-            category: $documentType->relationLoaded('category') && $documentType->category
-            ? \App\Domain\Entities\DocumentCategories\DocumentCategory::fromPrimitives($documentType->category)
-            : null
+            module: $documentType->module,
+            settings: $documentType->settings ?? [],
+            sortOrder: (int) $documentType->sort_order,
+            isActive: (bool) $documentType->is_active
         );
     }
 
     public function toPrimitives(): array
     {
         return [
+            'id' => $this->id,
             'name' => $this->name,
             'code' => $this->code,
             'description' => $this->description,
-            'document_category_id' => $this->documentCategoryId,
+            'module' => $this->module,
+            'settings' => $this->settings,
             'sort_order' => $this->sortOrder,
             'is_active' => $this->isActive,
         ];
@@ -67,14 +67,14 @@ final class DocumentType
         return $this->description;
     }
 
-    public function getDocumentCategoryId(): ?int
+    public function getModule(): string
     {
-        return $this->documentCategoryId;
+        return $this->module;
     }
 
-    public function getCategory(): ?\App\Domain\Entities\DocumentCategories\DocumentCategory
+    public function getSettings(): array
     {
-        return $this->category;
+        return $this->settings;
     }
 
     public function getSortOrder(): int

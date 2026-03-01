@@ -30,7 +30,7 @@ class NumberSeriesCollection extends ResourceCollection
                     'name' => $documentType->getName(),
                     'code' => $documentType->getCode(),
                     'description' => $documentType->getDescription(),
-                    'category' => $documentType->getCategory(),
+                    'module' => $documentType->getModule(),
                 ];
             }
 

@@ -22,7 +22,6 @@ class DatabaseSeeder extends Seeder
             PaymentMethodSeeder::class,
             StoreSeeder::class,
             BankAccountSeeder::class,
-            DocumentCategorySeeder::class,
             DocumentTypeSeeder::class,
             NumberSeriesSeeder::class,
             TaxTypeSeeder::class,

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Application\DocumentTypes\Services\DocumentTypeService;
 use App\Http\Resources\DocumentTypes\DocumentTypeCollection;
 use App\Http\Resources\DocumentTypes\DocumentTypeResource;
+use Illuminate\Http\Request;
 
 class DocumentTypeCrudController extends Controller
 {
@@ -14,9 +15,14 @@ class DocumentTypeCrudController extends Controller
     ) {
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $documentTypes = $this->documentTypeService->index();
+        if ($request->has('module')) {
+            $documentTypes = $this->documentTypeService->indexByModule($request->get('module'));
+        } else {
+            $documentTypes = $this->documentTypeService->index();
+        }
+
         return new DocumentTypeCollection($documentTypes);
     }
 

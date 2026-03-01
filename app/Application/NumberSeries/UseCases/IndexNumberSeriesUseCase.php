@@ -12,8 +12,8 @@ final class IndexNumberSeriesUseCase
     ) {
     }
 
-    public function __invoke(): array
+    public function __invoke(?string $documentTypeCode = null): array
     {
-        return $this->repository->index();
+        return $this->repository->index($documentTypeCode);
     }
 }

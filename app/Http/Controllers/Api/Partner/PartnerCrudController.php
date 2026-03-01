@@ -22,7 +22,7 @@ class PartnerCrudController extends Controller
 
     public function index(Request $request)
     {
-        $partners = $this->service->index();
+        $partners = $this->service->index($request->query('type'));
 
         return new PartnerCollection($partners);
     }

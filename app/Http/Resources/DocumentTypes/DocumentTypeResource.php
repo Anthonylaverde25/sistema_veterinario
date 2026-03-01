@@ -21,7 +21,7 @@ class DocumentTypeResource extends JsonResource
             'name' => $documentType->getName(),
             'code' => $documentType->getCode(),
             'description' => $documentType->getDescription(),
-            'category' => $documentType->getCategory(),
+            'module' => $documentType->getModule(),
             'sort_order' => $documentType->getSortOrder(),
             'is_active' => $documentType->getIsActive(),
         ];

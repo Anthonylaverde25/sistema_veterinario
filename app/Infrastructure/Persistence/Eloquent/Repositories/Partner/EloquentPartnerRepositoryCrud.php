@@ -24,11 +24,21 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         'purchaseTaxes'
     ];
 
-    public function index(): Collection
+    public function index(?string $type = null): Collection
     {
-        $partners = EloquentPartner::forActiveCompany()
-            ->with(self::RELATIONS)
-            ->get();
+        $query = EloquentPartner::forActiveCompany();
+
+        if ($type) {
+            $roles = match ($type) {
+                'customer' => ['client', 'customer'],
+                'vendor' => ['provider', 'supplier', 'vendor'],
+                default => [$type]
+            };
+
+            $query->whereHas('roles', fn($q) => $q->whereIn('role', $roles)->where('status', 'active'));
+        }
+
+        $partners = $query->with(self::RELATIONS)->get();
 
         return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
     }
@@ -108,7 +118,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         return EloquentPartner::destroy($id) > 0;
     }
 
-   
+
 
     private function syncTaxes(EloquentPartner $partner, ?array $saleTaxIds, ?array $purchaseTaxIds): void
     {

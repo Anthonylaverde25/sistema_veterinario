@@ -9,9 +9,9 @@ use App\Models\DocumentType as EloquentDocumentType;
 
 class EloquentDocumentTypeRepositoryAction implements DocumentTypeRepositoryActionInterface
 {
-    public function indexByCategory(string $category): array
+    public function indexByModule(string $module): array
     {
-        $documentTypes = EloquentDocumentType::where('category', $category)->get();
+        $documentTypes = EloquentDocumentType::where('module', $module)->get();
         return $documentTypes->map(fn(EloquentDocumentType $type) => DocumentTypeMapper::toDomain($type))->toArray();
     }
 }

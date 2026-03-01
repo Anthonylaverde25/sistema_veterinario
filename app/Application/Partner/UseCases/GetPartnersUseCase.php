@@ -12,8 +12,8 @@ class GetPartnersUseCase
     ) {
     }
 
-    public function execute(): Collection
+    public function execute(?string $type = null): Collection
     {
-        return $this->repository->index();
+        return $this->repository->index($type);
     }
 }

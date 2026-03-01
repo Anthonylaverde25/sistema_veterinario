@@ -48,7 +48,15 @@ class DocumentSeeder extends Seeder
                 $user = $users->random();
                 $partner = $partners->isNotEmpty() ? $partners->random() : null;
                 $currency = $currencies->random();
-                $docType = $docTypes->random();
+
+                // Filtrar los tipos de documentos según la operación
+                $module = ($operation === 'sale') ? 'SALES' : 'PURCHASES';
+                $filteredDocTypes = $docTypes->where('module', $module);
+
+                if ($filteredDocTypes->isEmpty())
+                    continue;
+
+                $docType = $filteredDocTypes->random();
 
                 $year = $currentYear;
                 $series = null;

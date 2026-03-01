@@ -20,9 +20,10 @@ class NumberSeriesCrudController extends Controller
     ) {
     }
 
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
-        $series = $this->numberSeriesService->index();
+        $documentTypeCode = $request->query('document_type_code');
+        $series = $this->numberSeriesService->index($documentTypeCode);
         return new NumberSeriesCollection($series);
     }
 

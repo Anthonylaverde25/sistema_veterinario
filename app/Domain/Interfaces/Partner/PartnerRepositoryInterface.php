@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 interface PartnerRepositoryInterface
 {
-    public function index(): Collection;
+    public function index(?string $type = null): Collection;
     public function suppliers(): Collection;
     public function show(int $id): ?Partner;
     public function create(Partner $entity): Partner;

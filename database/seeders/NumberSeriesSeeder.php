@@ -23,7 +23,7 @@ class NumberSeriesSeeder extends Seeder
         // Para cada empresa crear series de numeración
         foreach ($companies as $company) {
             // Para tipos de documentos de ventas, crear series A, B, C
-            $salesTypes = $documentTypes->where('category', 'sales');
+            $salesTypes = $documentTypes->where('module', 'SALES');
 
             foreach ($salesTypes as $docType) {
                 // Serie A - Principal
@@ -37,7 +37,7 @@ class NumberSeriesSeeder extends Seeder
                 ]);
 
                 // Serie B - Secundaria (solo para algunos tipos)
-                if (in_array($docType->code, ['INV', 'QUO', 'ORD'])) {
+                if (in_array($docType->code, ['INV', 'QUO', 'ORD', 'TKT'])) {
                     NumberSeries::create([
                         'company_id' => $company->id,
                         'document_type_id' => $docType->id,
@@ -59,20 +59,6 @@ class NumberSeriesSeeder extends Seeder
                         'terms' => 'Serie de exportación para ' . $docType->name,
                     ]);
                 }
-            }
-
-            // Para documentos de producción, crear serie PROD
-            $productionTypes = $documentTypes->where('category', 'production');
-
-            foreach ($productionTypes as $docType) {
-                NumberSeries::create([
-                    'company_id' => $company->id,
-                    'document_type_id' => $docType->id,
-                    'serie' => 'PROD',
-                    'year' => $currentYear,
-                    'current_number' => 0,
-                    'terms' => 'Serie de producción',
-                ]);
             }
         }
 

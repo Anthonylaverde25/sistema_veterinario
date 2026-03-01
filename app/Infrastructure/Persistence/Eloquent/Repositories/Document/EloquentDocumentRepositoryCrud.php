@@ -22,6 +22,12 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $query->where('status', $filters['status']);
         }
 
+        if (isset($filters['document_type_code'])) {
+            $query->whereHas('documentType', function ($q) use ($filters) {
+                $q->where('code', $filters['document_type_code']);
+            });
+        }
+
         $documents = $query->with(['partner', 'documentType'])->paginate(15);
 
         return [

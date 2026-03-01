@@ -4,14 +4,14 @@ namespace App\Application\DocumentTypes\Services;
 
 use App\Application\DocumentTypes\UseCases\IndexDocumentTypesUseCase;
 use App\Application\DocumentTypes\UseCases\ShowDocumentTypeUseCase;
-use App\Application\DocumentTypes\UseCases\IndexDocumentTypesByCategoryUseCase;
+use App\Application\DocumentTypes\UseCases\IndexDocumentTypesByModuleUseCase;
 
 class DocumentTypeService
 {
     public function __construct(
-        public readonly IndexDocumentTypesUseCase $indexDocumentTypesUseCase,
-        public readonly ShowDocumentTypeUseCase $showDocumentTypeUseCase,
-        public readonly IndexDocumentTypesByCategoryUseCase $indexDocumentTypesByCategoryUseCase
+        private readonly IndexDocumentTypesUseCase $indexDocumentTypesUseCase,
+        private readonly ShowDocumentTypeUseCase $showDocumentTypeUseCase,
+        private readonly IndexDocumentTypesByModuleUseCase $indexDocumentTypesByModuleUseCase
     ) {
     }
 
@@ -25,8 +25,8 @@ class DocumentTypeService
         return ($this->showDocumentTypeUseCase)($id);
     }
 
-    public function indexByCategory(string $category): array
+    public function indexByModule(string $module): array
     {
-        return ($this->indexDocumentTypesByCategoryUseCase)($category);
+        return ($this->indexDocumentTypesByModuleUseCase)($module);
     }
 }

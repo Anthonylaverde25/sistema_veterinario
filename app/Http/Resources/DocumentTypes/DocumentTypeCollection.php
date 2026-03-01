@@ -17,7 +17,8 @@ class DocumentTypeCollection extends ResourceCollection
                 'name' => $documentType->getName(),
                 'code' => $documentType->getCode(),
                 'description' => $documentType->getDescription(),
-                'category' => $documentType->getCategory(),
+                'module' => $documentType->getModule(),
+                'settings' => $documentType->getSettings(),
                 'sort_order' => $documentType->getSortOrder(),
                 'is_active' => $documentType->getIsActive(),
             ];

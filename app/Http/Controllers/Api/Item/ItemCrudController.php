@@ -12,6 +12,8 @@ use App\Http\Resources\Item\ItemCollection;
 use App\Http\Resources\Item\ItemCreateResource;
 use App\Http\Resources\Item\ItemResource;
 use App\Http\Resources\Item\UpdateItemResource;
+use App\Models\Item;
+use Illuminate\Http\Request;
 
 class ItemCrudController extends Controller
 {
@@ -22,6 +24,50 @@ class ItemCrudController extends Controller
     public function index()
     {
         return new ItemCollection($this->service->index());
+    }
+
+    public function search(Request $request)
+    {
+        $query = $request->query('q', '');
+        $type = $request->query('type');
+
+        $items = Item::forActiveCompany()
+            ->with('taxes.taxType')
+            ->when($query, function ($q) use ($query) {
+                $q->where(function ($sub) use ($query) {
+                    $sub->where('name', 'LIKE', "%{$query}%")
+                        ->orWhere('sku', 'LIKE', "%{$query}%");
+                });
+            })
+            ->when($type, function ($q) use ($type) {
+                $q->where('type', $type);
+            })
+            ->where('is_active', true)
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'items' => $items->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'sku' => $item->sku,
+                    'name' => $item->name,
+                    'type' => $item->type,
+                    'sale_price' => $item->sale_price,
+                    'purchase_price' => $item->purchase_price,
+                    'description' => $item->description ?? '',
+                    'tax_rates' => $item->taxes->map(function ($tax) {
+                        return [
+                            'id' => $tax->id,
+                            'name' => $tax->name,
+                            'rate' => (float) $tax->rate,
+                            'tax_type_id' => $tax->tax_type_id,
+                            'operation' => $tax->taxType?->operation?->value ?? 'add',
+                        ];
+                    }),
+                ];
+            }),
+        ]);
     }
 
     public function store(StoreItemRequest $request)
