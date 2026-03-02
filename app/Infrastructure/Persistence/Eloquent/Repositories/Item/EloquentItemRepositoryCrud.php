@@ -78,10 +78,24 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
 
     private function syncTaxes(EloquentItem $model, ?array $taxIds): void
     {
-        if ($taxIds !== null) {
-            $this->uniqueTaxTypePerItemValidator->assert($taxIds);
-            $model->taxes()->sync($taxIds);
+        if ($taxIds === null) {
+            return;
         }
+
+        // Fallback: if no tax rates provided but item has a family,
+        // inherit the family's tax rates
+        if (empty($taxIds) && $model->family_id) {
+            $family = \App\Models\Family::find($model->family_id);
+            if ($family) {
+                $taxIds = $family->taxRates()->pluck('tax_rates.id')->toArray();
+            }
+        }
+
+        if (!empty($taxIds)) {
+            $this->uniqueTaxTypePerItemValidator->assert($taxIds);
+        }
+
+        $model->taxes()->sync($taxIds);
     }
 
     private function syncPartners(EloquentItem $model, ?array $partnerIds): void
