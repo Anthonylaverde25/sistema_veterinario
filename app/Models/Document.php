@@ -52,6 +52,7 @@ class Document extends Model
         'issued_by',
         'updated_by',
         'cancelled_by',
+        'issued_at',
         'cancelled_at',
     ];
 
@@ -66,6 +67,7 @@ class Document extends Model
         'discount_total' => 'decimal:4',
         'tax_total' => 'decimal:4',
         'total' => 'decimal:4',
+        'issued_at' => 'datetime',
         'cancelled_at' => 'datetime',
     ];
 

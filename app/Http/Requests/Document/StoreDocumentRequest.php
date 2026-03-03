@@ -19,14 +19,19 @@ class StoreDocumentRequest extends FormRequest
             'number_series_id' => 'nullable|exists:number_series,id',
             'issue_date' => 'required|date',
             'due_date' => 'nullable|date|after_or_equal:issue_date',
+            'number' => 'nullable|string',
+            'status' => 'nullable|string|in:draft,issued',
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.item_id' => 'nullable|exists:items,id',
             'lines.*.name' => 'required|string',
+            'lines.*.description' => 'nullable|string',
             'lines.*.quantity' => 'required|numeric|min:0.0001',
             'lines.*.unit_price' => 'required|numeric|min:0',
+            'lines.*.discount_percentage' => 'nullable|numeric|min:0|max:100',
             'lines.*.tax_rates' => 'nullable|array',
             'lines.*.tax_rates.*' => 'exists:tax_rates,id',
         ];
     }
+
 }
