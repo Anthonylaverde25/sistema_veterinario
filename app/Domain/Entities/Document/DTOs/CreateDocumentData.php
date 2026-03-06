@@ -19,6 +19,7 @@ class CreateDocumentData
         public readonly ?string $notes = null,
         public readonly ?int $currency_id = null,
         public readonly float $exchange_rate = 1.0,
+        public readonly ?int $parent_document_id = null,
     ) {
     }
 

@@ -4,10 +4,35 @@ namespace App\Application\Document\UseCases;
 
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
+use App\Domain\Exceptions\DocumentImmutableException;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 
 class UpdateDocumentUseCase
 {
+    /**
+     * Estados terminales donde el documento es completamente inmutable.
+     * Solo se permiten acciones compensatorias (devoluciones, rectificativas).
+     */
+    private const IMMUTABLE_STATES = [
+        'delivered',
+        'issued',
+        'collected',
+        'paid',
+        'partially_collected',
+        'partially_paid',
+        'invoiced',
+    ];
+
+    /**
+     * Estados donde solo se permite cambiar el status_key (ej. revertir a borrador)
+     * pero no modificar líneas, partner, ni importes.
+     */
+    private const STATUS_ONLY_STATES = [
+        'validated',
+        'ready',
+        'shipped',
+    ];
+
     public function __construct(
         private readonly DocumentRepositoryInterface $repository
     ) {
@@ -16,6 +41,39 @@ class UpdateDocumentUseCase
     public function execute(int $id, UpdateDocumentData $data): Document
     {
         $existing = $this->repository->show($id);
+        $currentStatusKey = $existing->getStatus()['key'] ?? 'draft';
+
+        // 1. Completely immutable documents: reject any edit with lines/partner/dates
+        if (in_array($currentStatusKey, self::IMMUTABLE_STATES)) {
+            $hasSubstantiveChanges = $data->lines !== null
+                || $data->partner_id !== null
+                || $data->issue_date !== null
+                || $data->due_date !== null
+                || $data->currency_id !== null
+                || $data->exchange_rate !== null;
+
+            if ($hasSubstantiveChanges) {
+                throw new DocumentImmutableException(
+                    $currentStatusKey,
+                    $existing->getDocumentTypeName() ?? ''
+                );
+            }
+        }
+
+        // 2. Status-only states: allow status transitions but block line/partner edits
+        if (in_array($currentStatusKey, self::STATUS_ONLY_STATES)) {
+            $hasSubstantiveChanges = $data->lines !== null
+                || $data->partner_id !== null;
+
+            if ($hasSubstantiveChanges) {
+                throw new DocumentImmutableException(
+                    $currentStatusKey,
+                    $existing->getDocumentTypeName() ?? ''
+                );
+            }
+        }
+
+        // 3. Draft: allow everything
         $updated = $existing->updateFrom($data);
         return $this->repository->update($updated);
     }

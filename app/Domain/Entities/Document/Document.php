@@ -47,6 +47,7 @@ class Document
         private readonly ?array $rawLines = null,
         // Transient: used by the repository to resolve document_status_id
         private readonly ?string $status_key = null,
+        private readonly ?int $parent_document_id = null,
     ) {
         $this->validate();
     }
@@ -94,6 +95,7 @@ class Document
             taxSummaries: new Collection(),
             rawLines: $data->lines,
             status_key: $data->status_key,
+            parent_document_id: $data->parent_document_id ?? null,
         );
     }
 
@@ -139,6 +141,7 @@ class Document
             taxSummaries: $this->taxSummaries,
             rawLines: $data->lines,
             status_key: $data->status_key,
+            parent_document_id: $this->parent_document_id,
         );
     }
 
@@ -184,6 +187,7 @@ class Document
             lines: $lines ?? new Collection(),
             taxSummaries: $taxSummaries ?? new Collection(),
             rawLines: null,
+            parent_document_id: $data['parent_document_id'] ?? null,
         );
     }
 
@@ -218,7 +222,11 @@ class Document
             'billing_snapshot' => $this->billing_snapshot,
             'notes' => $this->notes,
             'status_key' => $this->status_key,
+            'parent_document_id' => $this->parent_document_id,
         ];
+
+        // Remove null values that shouldn't be sent in INSERT/UPDATE queries
+        return array_filter($primitives, fn($value) => !is_null($value));
     }
 
     // --- Getters ---
@@ -364,12 +372,18 @@ class Document
         return $this->rawLines;
     }
 
+    public function getParentDocumentId(): ?int
+    {
+        return $this->parent_document_id;
+    }
+
     public function toArray(): array
     {
         return array_merge($this->toPrimitives(), [
             'id' => $this->id,
             'document_type_name' => $this->document_type_name,
             'status' => $this->status, // Resolved metadata
+            'parent_document_id' => $this->parent_document_id,
             'lines' => $this->lines->map(fn($line) => $line->toArray())->toArray(),
             'tax_summaries' => $this->taxSummaries->map(fn($s) => $s->toArray())->toArray(),
         ]);

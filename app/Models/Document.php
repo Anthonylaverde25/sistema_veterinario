@@ -54,6 +54,7 @@ class Document extends Model
         'cancelled_by',
         'issued_at',
         'cancelled_at',
+        'parent_document_id',
     ];
 
     protected $casts = [
@@ -70,6 +71,18 @@ class Document extends Model
         'issued_at' => 'datetime',
         'cancelled_at' => 'datetime',
     ];
+
+    /** Relación con el documento padre (en caso de devoluciones) */
+    public function parentDocument(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_document_id');
+    }
+
+    /** Documentos hijos (devoluciones generadas a partir de este documento) */
+    public function childDocuments(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_document_id');
+    }
 
     /** Relaciones de Auditoría */
     public function creator(): BelongsTo

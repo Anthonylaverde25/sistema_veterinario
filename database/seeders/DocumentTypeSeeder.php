@@ -97,6 +97,21 @@ class DocumentTypeSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 6,
             ],
+            [
+                'name' => 'Albarán de Devolución',
+                'code' => 'SDLV',
+                'description' => 'Documento de devolución de mercancía de un cliente (entrada de stock)',
+                'module' => 'SALES',
+                'settings' => [
+                    'affects_stock' => true,
+                    'stock_direction' => 'increment',
+                    'is_financial' => false,
+                    'requires_partner' => true,
+                    'is_return' => true,
+                ],
+                'is_active' => true,
+                'sort_order' => 7,
+            ],
 
             // --- COMPRAS (PURCHASES) ---
             [
@@ -139,6 +154,21 @@ class DocumentTypeSeeder extends Seeder
                 ],
                 'is_active' => true,
                 'sort_order' => 3,
+            ],
+            [
+                'name' => 'Devolución a Proveedor',
+                'code' => 'PRDLV',
+                'description' => 'Documento de devolución de mercancía a un proveedor (salida de stock)',
+                'module' => 'PURCHASES',
+                'settings' => [
+                    'affects_stock' => true,
+                    'stock_direction' => 'decrement',
+                    'is_financial' => false,
+                    'requires_partner' => true,
+                    'is_return' => true,
+                ],
+                'is_active' => true,
+                'sort_order' => 4,
             ],
         ];
 
