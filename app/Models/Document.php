@@ -30,7 +30,7 @@ class Document extends Model
         'number_series_id',
         'operation',
         'partner_id',
-        'status',
+        'document_status_id',
         'issue_date',
         'due_date',
         'year',
@@ -110,6 +110,11 @@ class Document extends Model
     public function partner(): BelongsTo
     {
         return $this->belongsTo(Partner::class);
+    }
+
+    public function status(): BelongsTo
+    {
+        return $this->belongsTo(DocumentStatus::class, 'document_status_id');
     }
 
     public function documentType(): BelongsTo

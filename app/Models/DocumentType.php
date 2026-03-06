@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class DocumentType extends Model
 {
@@ -29,5 +30,10 @@ class DocumentType extends Model
     public function numberSeries(): HasMany
     {
         return $this->hasMany(NumberSeries::class);
+    }
+
+    public function statuses(): BelongsToMany
+    {
+        return $this->belongsToMany(DocumentStatus::class, 'document_type_status');
     }
 }

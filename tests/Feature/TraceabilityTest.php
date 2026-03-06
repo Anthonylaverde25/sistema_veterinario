@@ -50,7 +50,17 @@ class TraceabilityTest extends TestCase
         $otherUser = User::factory()->create();
         $this->actingAs($otherUser);
 
-        $document->update(['status' => 'issued']);
+        $issuedStatus = \App\Models\DocumentStatus::firstOrCreate(
+            ['key' => 'issued'],
+            [
+                'name' => 'Emitida',
+                'color' => 'success',
+                'icon' => 'check-circle',
+                'is_final' => true,
+                'sort_order' => 20
+            ]
+        );
+        $document->update(['document_status_id' => $issuedStatus->id]);
 
         $this->assertEquals($otherUser->id, $document->updated_by);
         $this->assertDatabaseHas('documents', [

@@ -4,12 +4,23 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\Document;
 
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\Repositories\Document\Traits\ResolvesDocumentData;
 use App\Infrastructure\Persistence\Mappers\Document\DocumentMapper;
+use App\Infrastructure\Persistence\Services\DocumentLineProcessor;
 use App\Models\Document as EloquentDocument;
-use App\Models\Company as EloquentCompany;
+use Illuminate\Support\Facades\DB;
 
 class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
+    use ResolvesDocumentData;
+
+    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status'];
+
+    public function __construct(
+        private readonly DocumentLineProcessor $lineProcessor
+    ) {
+    }
+
     public function index(array $filters = []): array
     {
         $query = EloquentDocument::forActiveCompany();
@@ -19,7 +30,15 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
         }
 
         if (isset($filters['status'])) {
-            $query->where('status', $filters['status']);
+            $query->whereHas('status', function ($q) use ($filters) {
+                $q->where('key', $filters['status']);
+            });
+        }
+
+        if (isset($filters['status_key'])) {
+            $query->whereHas('status', function ($q) use ($filters) {
+                $q->where('key', $filters['status_key']);
+            });
         }
 
         if (isset($filters['document_type_code'])) {
@@ -28,7 +47,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             });
         }
 
-        $documents = $query->with(['partner', 'documentType'])->paginate(15);
+        $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
 
         return [
             'data' => $documents->map(fn(EloquentDocument $doc) => DocumentMapper::toDomain($doc))->toArray(),
@@ -42,29 +61,85 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function show(int $id): Document
     {
-        $document = EloquentDocument::with(['lines.taxes', 'taxSummaries', 'partner', 'documentType'])->findOrFail($id);
+        $document = EloquentDocument::with(self::RELATIONS)->findOrFail($id);
         return DocumentMapper::toDomain($document);
     }
 
-    public function create(Document $document): Document
+    public function create(Document $entity): Document
     {
-        $eloquentModel = EloquentDocument::create($document->toPrimitives());
+        return DB::transaction(function () use ($entity) {
+            $documentType = $this->resolveDocumentType($entity->getDocumentTypeCode());
+            $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
 
-        // Handle lines and taxes if provided in the entity (though usually done in UseCase)
-        // For now, simple return of the header
-        return DocumentMapper::toDomain($eloquentModel);
+            // Resolve Status ID from payload status_key (or default to 'draft' if missing inside entity payload) -> check via relations
+            $statusKey = $entity->toPrimitives()['status_key'] ?? 'draft';
+            $documentStatus = $documentType->statuses()->where('key', $statusKey)->first();
+            if (!$documentStatus) {
+                throw new \InvalidArgumentException("Status '{$statusKey}' is not valid for document type '{$documentType->name}'");
+            }
+
+            $primitives = $entity->toPrimitives();
+            $primitives['document_type_id'] = $documentType->id;
+            $primitives['operation'] = $operation;
+            $primitives['document_status_id'] = $documentStatus->id;
+
+            // Partner snapshots
+            [$partnerSnapshot, $billingSnapshot] = $this->resolvePartnerSnapshots($entity->getPartnerId());
+            $primitives['partner_snapshot'] = $partnerSnapshot;
+            $primitives['billing_snapshot'] = $billingSnapshot;
+
+            // Numbering
+            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getNumberSeriesId(), $operation);
+            $primitives['series'] = $series;
+            $primitives['number'] = $number;
+            $primitives['number_serie'] = $numberSerie;
+
+            $eloquentDocument = EloquentDocument::create($primitives);
+
+            // Process lines, taxes, and totals
+            $rawLines = $entity->getRawLines() ?? [];
+            if (!empty($rawLines)) {
+                $this->lineProcessor->processLines($eloquentDocument, $rawLines);
+            }
+
+            return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
+        });
     }
 
-    public function update(Document $document): Document
+    public function update(Document $entity): Document
     {
-        $eloquentModel = EloquentDocument::findOrFail($document->getId());
-        $eloquentModel->update($document->toPrimitives());
-        return DocumentMapper::toDomain($eloquentModel);
+        return DB::transaction(function () use ($entity) {
+            $eloquentDocument = EloquentDocument::findOrFail($entity->getId());
+
+            // Update header fields
+            $primitives = array_filter($entity->toPrimitives(), fn($value) => !is_null($value));
+            unset($primitives['document_type_id'], $primitives['operation'], $primitives['company_id']);
+
+            if (isset($primitives['status_key'])) {
+                $documentType = $eloquentDocument->documentType;
+                $documentStatus = $documentType->statuses()->where('key', $primitives['status_key'])->first();
+                if (!$documentStatus) {
+                    throw new \InvalidArgumentException("Status '{$primitives['status_key']}' is not valid for document type '{$documentType->name}'");
+                }
+                $primitives['document_status_id'] = $documentStatus->id;
+                unset($primitives['status_key']);
+            }
+
+            $eloquentDocument->update($primitives);
+
+            // Re-sync lines if provided
+            $rawLines = $entity->getRawLines();
+            if (!is_null($rawLines)) {
+                $this->lineProcessor->clearExistingLines($eloquentDocument);
+                $this->lineProcessor->processLines($eloquentDocument, $rawLines);
+            }
+
+            return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
+        });
     }
 
     public function delete(int $id): bool
     {
-        $eloquentModel = EloquentDocument::findOrFail($id);
-        return $eloquentModel->delete();
+        return EloquentDocument::findOrFail($id)->delete();
     }
 }

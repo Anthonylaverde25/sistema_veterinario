@@ -11,13 +11,13 @@ class EloquentDocumentTypeRepositoryCrud implements DocumentTypeRepositoryInterf
 {
     public function index(): array
     {
-        $documentTypes = EloquentDocumentType::orderBy('sort_order')->paginate(15);
+        $documentTypes = EloquentDocumentType::with('statuses')->orderBy('sort_order')->paginate(15);
         return $documentTypes->map(fn(EloquentDocumentType $type) => DocumentTypeMapper::toDomain($type))->toArray();
     }
 
     public function show(int $id): DocumentType
     {
-        $documentType = EloquentDocumentType::findOrFail($id);
+        $documentType = EloquentDocumentType::with('statuses')->findOrFail($id);
         return DocumentTypeMapper::toDomain($documentType);
     }
 }

@@ -4,10 +4,14 @@ namespace App\Http\Controllers\API\Document;
 
 use App\Http\Controllers\Controller;
 use App\Application\Document\Services\DocumentService;
+use App\Domain\Entities\Document\DTOs\CreateDocumentData;
+use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Http\Resources\Document\DocumentResource;
 use App\Http\Resources\Document\DocumentCollection;
 use App\Http\Requests\Document\StoreDocumentRequest;
+use App\Http\Requests\Document\UpdateDocumentRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DocumentCrudController extends Controller
 {
@@ -33,7 +37,35 @@ class DocumentCrudController extends Controller
 
     public function store(StoreDocumentRequest $request)
     {
-        $document = $this->documentService->create($request->validated());
+        $data = CreateDocumentData::fromRequest(
+            $request->validated(),
+            Auth::user()->active_company_id,
+            Auth::id()
+        );
+
+        $document = $this->documentService->create($data);
+
+        return (new DocumentResource($document))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function update(UpdateDocumentRequest $request, int $id)
+    {
+        $data = UpdateDocumentData::fromRequest(
+            $request->validated(),
+            Auth::id()
+        );
+
+        $document = $this->documentService->update($id, $data);
+
         return new DocumentResource($document);
+    }
+
+    public function destroy(int $id)
+    {
+        $this->documentService->delete($id);
+
+        return response()->json(['message' => 'Document deleted successfully.'], 200);
     }
 }

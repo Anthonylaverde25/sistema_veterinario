@@ -79,9 +79,10 @@ class DocumentSeeder extends Seeder
                     $numberSerie = "FACT-" . strtoupper(bin2hex(random_bytes(2))) . "-" . rand(100, 999);
                 }
 
-                $status = rand(0, 10) > 3 ? 'issued' : 'draft';
-                if (rand(0, 10) > 8)
-                    $status = 'cancelled';
+                // Retrieve a valid random status from the mapped statuses for this docType
+                $availableStatuses = $docType->statuses;
+                $documentStatus = $availableStatuses->isNotEmpty() ? $availableStatuses->random() : null;
+                $statusKey = $documentStatus ? $documentStatus->key : 'draft';
 
                 $document = Document::create([
                     'company_id' => $company->id,
@@ -89,7 +90,7 @@ class DocumentSeeder extends Seeder
                     'number_series_id' => $seriesId,
                     'operation' => $operation,
                     'partner_id' => $partner?->id,
-                    'status' => $status,
+                    'document_status_id' => $documentStatus?->id,
                     'issue_date' => now()->subDays(rand(0, 30)),
                     'due_date' => now()->addDays(rand(10, 60)),
                     'year' => $year,
@@ -98,10 +99,10 @@ class DocumentSeeder extends Seeder
                     'currency_id' => $currency->id,
                     'number_serie' => $numberSerie,
                     'created_by' => $user->id,
-                    'issued_by' => $status !== 'draft' ? $user->id : null,
+                    'issued_by' => $statusKey !== 'draft' ? $user->id : null,
                     'updated_by' => rand(0, 10) > 5 ? $users->random()->id : null,
-                    'cancelled_by' => $status === 'cancelled' ? $users->random()->id : null,
-                    'cancelled_at' => $status === 'cancelled' ? now()->subMinutes(rand(1, 1000)) : null,
+                    'cancelled_by' => $statusKey === 'cancelled' ? $users->random()->id : null,
+                    'cancelled_at' => $statusKey === 'cancelled' ? now()->subMinutes(rand(1, 1000)) : null,
                     'partner_snapshot' => ['name' => $partner?->name],
                     'billing_snapshot' => ['tax_id' => 'ID-' . rand(1000, 9999), 'address' => 'Fake St ' . rand(1, 100)],
                 ]);

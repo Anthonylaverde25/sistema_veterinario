@@ -5,32 +5,36 @@ namespace App\Domain\Entities\Document\DTOs;
 class UpdateDocumentData
 {
     public function __construct(
-        public readonly ?int $document_type_id = null,
         public readonly ?int $partner_id = null,
-        public readonly ?int $currency_id = null,
-        public readonly ?array $lines = null,
-        public readonly ?string $status = null,
         public readonly ?string $issue_date = null,
         public readonly ?string $due_date = null,
+        public readonly ?int $document_status_id = null,
+        public readonly ?string $status_key = null,
+        public readonly ?string $notes = null,
+        public readonly ?array $lines = null,
+        public readonly ?int $currency_id = null,
         public readonly ?float $exchange_rate = null,
-        public readonly ?array $partner_snapshot = null,
-        public readonly ?array $billing_snapshot = null
+        public readonly ?int $updated_by = null,
+        public readonly ?int $issued_by = null,
+        public readonly ?string $issued_at = null,
     ) {
     }
 
-    public static function fromArray(array $data): self
+    public static function fromRequest(array $data, int $userId): self
     {
         return new self(
-            document_type_id: $data['document_type_id'] ?? null,
             partner_id: $data['partner_id'] ?? null,
-            currency_id: $data['currency_id'] ?? null,
-            lines: $data['lines'] ?? null,
-            status: $data['status'] ?? null,
             issue_date: $data['issue_date'] ?? null,
             due_date: $data['due_date'] ?? null,
+            document_status_id: $data['document_status_id'] ?? null,
+            status_key: $data['status_key'] ?? null,
+            notes: $data['notes'] ?? null,
+            lines: $data['lines'] ?? null,
+            currency_id: $data['currency_id'] ?? null,
             exchange_rate: isset($data['exchange_rate']) ? (float) $data['exchange_rate'] : null,
-            partner_snapshot: $data['partner_snapshot'] ?? null,
-            billing_snapshot: $data['billing_snapshot'] ?? null
+            updated_by: $userId,
+            issued_by: ($data['status_key'] ?? null) === 'issued' ? $userId : null,
+            issued_at: ($data['status_key'] ?? null) === 'issued' ? now()->toDateTimeString() : null,
         );
     }
 }

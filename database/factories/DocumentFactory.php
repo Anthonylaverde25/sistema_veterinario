@@ -20,7 +20,18 @@ class DocumentFactory extends Factory
             'company_id' => \App\Models\Company::factory(),
             'document_type_id' => \App\Models\DocumentType::factory(),
             'operation' => 'sale',
-            'status' => 'draft',
+            'document_status_id' => function () {
+                return \App\Models\DocumentStatus::firstOrCreate(
+                    ['key' => 'draft'],
+                    [
+                        'name' => 'Borrador',
+                        'color' => 'default',
+                        'icon' => 'loader',
+                        'is_final' => false,
+                        'sort_order' => 10
+                    ]
+                )->id;
+            },
             'series' => 'A',
             'number' => $this->faker->unique()->numberBetween(1, 10000),
             'currency_id' => \App\Models\Currency::factory(),

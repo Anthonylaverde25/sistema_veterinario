@@ -19,7 +19,6 @@ class DocumentTypeFactory extends Factory
         return [
             'name' => $this->faker->words(2, true),
             'code' => $this->faker->unique()->lexify('???'),
-            'document_category_id' => \App\Models\DocumentCategory::factory(),
             'is_active' => true,
         ];
     }

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\Document\Traits;
+
+use App\Models\DocumentType;
+use App\Models\NumberSeries;
+use App\Models\Partner as EloquentPartner;
+
+trait ResolvesDocumentData
+{
+    /**
+     * Resuelve el DocumentType desde su código
+     */
+    private function resolveDocumentType(string $code): DocumentType
+    {
+        return DocumentType::where('code', $code)->firstOrFail();
+    }
+
+    /**
+     * Resuelve y genera el snapshot (foto fija) de los datos del Partner
+     */
+    private function resolvePartnerSnapshots(?int $partnerId): array
+    {
+        if (!$partnerId) {
+            return [null, null];
+        }
+
+        $partner = EloquentPartner::with(['addresses'])->findOrFail($partnerId);
+
+        $partnerSnapshot = [
+            'name' => $partner->name,
+            'vat_number' => $partner->vat_number,
+            'email' => $partner->email,
+        ];
+
+        $address = $partner->addresses->where('is_primary', true)->first()
+            ?? $partner->addresses->first();
+
+        $billingSnapshot = $address ? [
+            'address' => $address->address,
+            'city' => $address->city,
+            'postal_code' => $address->postal_code,
+            'country' => $address->country,
+        ] : [];
+
+        return [$partnerSnapshot, $billingSnapshot];
+    }
+
+    /**
+     * Resuelve la numeración automática de la serie (solo para ventas)
+     */
+    private function resolveNumbering(?int $numberSeriesId, string $operation): array
+    {
+        if (!$numberSeriesId || $operation !== 'sale') {
+            return [null, null, null];
+        }
+
+        $seriesModel = NumberSeries::lockForUpdate()->findOrFail($numberSeriesId);
+        $number = $seriesModel->current_number + 1;
+        $series = $seriesModel->serie;
+        $numberSerie = "{$series}-" . str_pad($number, 6, '0', STR_PAD_LEFT);
+
+        $seriesModel->update(['current_number' => $number]);
+
+        return [$series, $number, $numberSerie];
+    }
+}

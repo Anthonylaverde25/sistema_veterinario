@@ -32,6 +32,19 @@ class DocumentMapper
         $data = $model->toArray();
         if ($model->relationLoaded('documentType')) {
             $data['document_type_name'] = $model->documentType->name;
+            $data['document_type_code'] = $model->documentType->code;
+        }
+
+        if ($model->relationLoaded('status') && $model->status) {
+            $data['status'] = [
+                'id' => $model->status->id,
+                'key' => $model->status->key,
+                'name' => $model->status->name,
+                'color' => $model->status->color,
+                'icon' => $model->status->icon,
+            ];
+        } else {
+            $data['status'] = null;
         }
 
         return Document::fromPrimitives($data, $lines, $summaries, $partner);

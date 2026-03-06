@@ -20,7 +20,7 @@ class StoreDocumentRequest extends FormRequest
             'issue_date' => 'required|date',
             'due_date' => 'nullable|date|after_or_equal:issue_date',
             'number' => 'nullable|string',
-            'status' => 'nullable|string|in:draft,issued',
+            'status_key' => 'nullable|string', // Validated in business logic / repository depending on document_type
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.item_id' => 'nullable|exists:items,id',

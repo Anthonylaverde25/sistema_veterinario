@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Infrastructure\Persistence\Services;
+
+use App\Models\Document as EloquentDocument;
+use App\Models\TaxRate;
+
+class DocumentLineProcessor
+{
+    /**
+     * Process raw lines: create document_lines, document_line_taxes,
+     * document_tax_summaries, and update document totals.
+     *
+     * @param EloquentDocument $eloquentDocument
+     * @param array $rawLines
+     * @return void
+     */
+    public function processLines(EloquentDocument $eloquentDocument, array $rawLines): void
+    {
+        $documentSubtotal = 0;
+        $documentTaxTotal = 0;
+        $documentDiscountTotal = 0;
+        $taxSummaryAccumulator = [];
+
+        $position = 1;
+
+        foreach ($rawLines as $lineData) {
+            [$eloquentLine, $lineCalculations] = $this->createLine($eloquentDocument, $lineData, $position++);
+            [$lineTaxAmount, $lineTaxSummaries] = $this->createLineTaxes($eloquentLine, $lineData, $lineCalculations['taxable_base']);
+
+            // Update line totals
+            $eloquentLine->update([
+                'tax_amount' => abs($lineTaxAmount),
+                'line_total' => $lineCalculations['taxable_base'] + $lineTaxAmount,
+            ]);
+
+            // Accumulate document totals
+            $documentSubtotal += $lineCalculations['taxable_base'];
+            $documentTaxTotal += $lineTaxAmount;
+            $documentDiscountTotal += $lineCalculations['discount_amount'];
+
+            // Merge tax summaries
+            foreach ($lineTaxSummaries as $key => $summary) {
+                if (!isset($taxSummaryAccumulator[$key])) {
+                    $taxSummaryAccumulator[$key] = $summary;
+                } else {
+                    $taxSummaryAccumulator[$key]['base_amount'] += $summary['base_amount'];
+                    $taxSummaryAccumulator[$key]['tax_amount'] += $summary['tax_amount'];
+                }
+            }
+        }
+
+        // Create tax summaries
+        foreach ($taxSummaryAccumulator as $summary) {
+            $eloquentDocument->taxSummaries()->create($summary);
+        }
+
+        // Update document totals
+        $eloquentDocument->update([
+            'subtotal' => $documentSubtotal,
+            'discount_total' => $documentDiscountTotal,
+            'tax_total' => $documentTaxTotal,
+            'total' => $documentSubtotal + $documentTaxTotal,
+        ]);
+    }
+
+    /**
+     * Remove all existing lines, taxes, and summaries before reprocessing.
+     */
+    public function clearExistingLines(EloquentDocument $eloquentDocument): void
+    {
+        foreach ($eloquentDocument->lines as $existingLine) {
+            $existingLine->taxes()->delete();
+        }
+        $eloquentDocument->lines()->delete();
+        $eloquentDocument->taxSummaries()->delete();
+    }
+
+    /**
+     * Create a single document line and return it with calculated values.
+     */
+    private function createLine(EloquentDocument $eloquentDocument, array $lineData, int $position): array
+    {
+        $quantity = (float) $lineData['quantity'];
+        $unitPrice = (float) $lineData['unit_price'];
+        $discountPercentage = (float) ($lineData['discount_percentage'] ?? 0);
+
+        $lineSubtotal = $quantity * $unitPrice;
+        $discountAmount = $lineSubtotal * ($discountPercentage / 100);
+        $taxableBase = $lineSubtotal - $discountAmount;
+
+        $eloquentLine = $eloquentDocument->lines()->create([
+            'item_id' => $lineData['item_id'] ?? null,
+            'position' => $position,
+            'name' => $lineData['name'],
+            'description' => $lineData['description'] ?? null,
+            'quantity' => $quantity,
+            'unit_price' => $unitPrice,
+            'discount_percent' => $discountPercentage,
+            'discount_amount' => $discountAmount,
+            'line_subtotal' => $taxableBase,
+            'tax_amount' => 0,
+            'line_total' => $taxableBase,
+        ]);
+
+        return [
+            $eloquentLine,
+            [
+                'taxable_base' => $taxableBase,
+                'discount_amount' => $discountAmount,
+            ]
+        ];
+    }
+
+    /**
+     * Create taxes for a line and return the accumulated tax amount + summaries.
+     */
+    private function createLineTaxes($eloquentLine, array $lineData, float $taxableBase): array
+    {
+        $lineTaxAmount = 0;
+        $taxSummaries = [];
+        $taxRateIds = $lineData['tax_rates'] ?? [];
+
+        if (empty($taxRateIds)) {
+            return [0, []];
+        }
+
+        $taxRates = TaxRate::with('taxType')->whereIn('id', $taxRateIds)->get();
+
+        foreach ($taxRates as $taxRate) {
+            $taxOperation = $taxRate->taxType->operation->value ?? 'add';
+            $percentage = (float) $taxRate->percentage;
+            $taxAmount = $taxableBase * ($percentage / 100);
+
+            $eloquentLine->taxes()->create([
+                'tax_rate_id' => $taxRate->id,
+                'name' => $taxRate->name,
+                'percentage' => $percentage,
+                'tax_operation' => $taxOperation,
+                'base_amount' => $taxableBase,
+                'tax_amount' => $taxAmount,
+            ]);
+
+            $lineTaxAmount += ($taxOperation === 'add') ? $taxAmount : -$taxAmount;
+
+            $taxSummaries[$taxRate->id] = [
+                'tax_rate_id' => $taxRate->id,
+                'name' => $taxRate->name,
+                'rate' => $percentage,
+                'tax_operation' => $taxOperation,
+                'base_amount' => $taxableBase,
+                'tax_amount' => $taxAmount,
+            ];
+        }
+
+        return [$lineTaxAmount, $taxSummaries];
+    }
+}

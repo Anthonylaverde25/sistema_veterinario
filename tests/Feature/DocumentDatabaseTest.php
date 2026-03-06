@@ -25,6 +25,7 @@ class DocumentDatabaseTest extends TestCase
         $user = User::first();
         $currency = Currency::first();
         $docType = DocumentType::first();
+        $status = \App\Models\DocumentStatus::where('key', 'draft')->first();
         $vatRate = TaxRate::whereHas('taxType', fn($q) => $q->where('code', 'vat'))->first();
 
         // Create a specific document for testing
@@ -32,7 +33,7 @@ class DocumentDatabaseTest extends TestCase
             'company_id' => $company->id,
             'document_type_id' => $docType->id,
             'operation' => 'sale',
-            'status' => 'draft',
+            'document_status_id' => $status->id,
             'year' => 2026,
             'series' => 'A',
             'number' => 1,
@@ -61,7 +62,7 @@ class DocumentDatabaseTest extends TestCase
         ]);
 
         // Verify relationships
-        $this->assertDatabaseHas('documents', ['id' => $document->id, 'status' => 'draft']);
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'document_status_id' => $status->id]);
         $this->assertCount(1, $document->fresh()->lines);
         $this->assertCount(1, $line->fresh()->taxes);
         $this->assertEquals('add', $line->taxes->first()->tax_operation);

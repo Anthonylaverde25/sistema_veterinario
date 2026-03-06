@@ -11,7 +11,7 @@ class EloquentDocumentTypeRepositoryAction implements DocumentTypeRepositoryActi
 {
     public function indexByModule(string $module): array
     {
-        $documentTypes = EloquentDocumentType::where('module', $module)->get();
+        $documentTypes = EloquentDocumentType::with('statuses')->where('module', $module)->get();
         return $documentTypes->map(fn(EloquentDocumentType $type) => DocumentTypeMapper::toDomain($type))->toArray();
     }
 }

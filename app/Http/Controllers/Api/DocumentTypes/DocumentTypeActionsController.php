@@ -19,4 +19,15 @@ class DocumentTypeActionsController extends Controller
         $documentTypes = $this->documentTypeService->indexByCategory($category);
         return new DocumentTypeCollection($documentTypes);
     }
+
+    /**
+     * Returns the available statuses for a document type by its code.
+     */
+    public function statusesByCode(string $code): JsonResponse
+    {
+        $documentType = \App\Models\DocumentType::where('code', $code)->firstOrFail();
+        $statuses = $documentType->statuses()->orderBy('sort_order')->get(['document_statuses.id', 'key', 'name', 'color', 'icon', 'is_final', 'sort_order']);
+
+        return response()->json(['statuses' => $statuses]);
+    }
 }
