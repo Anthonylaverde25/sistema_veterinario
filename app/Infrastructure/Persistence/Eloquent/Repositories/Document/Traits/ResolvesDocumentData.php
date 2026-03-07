@@ -48,10 +48,11 @@ trait ResolvesDocumentData
 
     /**
      * Resuelve la numeración automática de la serie (solo para ventas)
+     * No se asigna número si el estado inicial es 'draft'
      */
-    private function resolveNumbering(?int $numberSeriesId, string $operation): array
+    private function resolveNumbering(?int $numberSeriesId, string $operation, string $statusKey): array
     {
-        if (!$numberSeriesId || $operation !== 'sale') {
+        if (!$numberSeriesId || $operation !== 'sale' || $statusKey === 'draft') {
             return [null, null, null];
         }
 

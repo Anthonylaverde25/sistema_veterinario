@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Application\Document\UseCases;
+
+use App\Domain\Entities\Document\DTOs\CreateDocumentData;
+use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
+use App\Domain\Entities\Document\Document;
+use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+class ConvertDocumentUseCase
+{
+    /** Códigos de tipo que representan albaranes de venta/compra. */
+    private const ALLOWED_SOURCES = ['DLV', 'PDLV'];
+
+    /** Mapa: código de albarán → código de factura destino. */
+    private const TARGET_TYPE = [
+        'DLV' => 'INV',
+        'PDLV' => 'PINV',
+    ];
+
+    /** Estado requerido en el albarán para poder convertirlo. */
+    private const REQUIRED_STATUS = [
+        'DLV' => 'delivered',
+        'PDLV' => 'received',
+    ];
+
+    public function __construct(
+        private readonly DocumentRepositoryInterface $repository,
+        private readonly CreateDocumentUseCase $createUseCase,
+        private readonly UpdateDocumentUseCase $updateUseCase,
+    ) {
+    }
+
+    /**
+     * Convierte un albarán entregado/recibido en su correspondiente factura.
+     *
+     * @param  int  $sourceId   ID del albarán origen.
+     * @param  int  $createdBy  ID del usuario que realiza la conversión.
+     * @param  int|null $numberSeriesId Serie de numeración para el nuevo documento.
+     * @param  string $statusKey  Estado inicial del nuevo documento (por defecto draft).
+     * @return Document         El documento de factura recién creado.
+     *
+     * @throws InvalidArgumentException  Si el documento origen no es válido para conversión.
+     */
+    public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'draft'): Document
+    {
+        $source = $this->repository->show($sourceId);
+
+        $sourceCode = $source->getDocumentTypeCode();
+        $sourceStatus = $source->getStatus()['key'] ?? '';
+
+        // ── Validaciones de negocio ───────────────────────────────────────
+        if (!in_array($sourceCode, self::ALLOWED_SOURCES)) {
+            throw new InvalidArgumentException(
+                "Solo se pueden convertir albaranes (DLV/PDLV). Tipo recibido: {$sourceCode}"
+            );
+        }
+
+        $requiredStatus = self::REQUIRED_STATUS[$sourceCode];
+        if ($sourceStatus !== $requiredStatus) {
+            throw new InvalidArgumentException(
+                "El albarán debe estar en estado '{$requiredStatus}' para convertirse en factura. Estado actual: '{$sourceStatus}'"
+            );
+        }
+
+        // ── Transacción atómica: crear factura + actualizar albarán ────────
+        return DB::transaction(function () use ($source, $sourceCode, $sourceId, $createdBy, $numberSeriesId, $statusKey) {
+
+            // 1. Construir líneas para el nuevo documento
+            $lines = $source->getLines()->map(fn($line) => [
+                'item_id' => $line->getItemId(),
+                'name' => $line->getName(),
+                'quantity' => $line->getQuantity(),
+                'unit_price' => $line->getUnitPrice(),
+                'discount_percentage' => $line->getDiscountPercentage(),
+                // DocumentLineTax is a domain entity — use getTaxRateId() not array pluck
+                'tax_ids' => $line->getTaxes()
+                    ->map(fn($tax) => $tax->getTaxRateId())
+                    ->filter()
+                    ->values()
+                    ->toArray(),
+            ])->toArray();
+
+            // 2. Crear la factura a partir de los datos del albarán
+            $invoiceData = new CreateDocumentData(
+                company_id: $source->getCompanyId(),
+                document_type_code: self::TARGET_TYPE[$sourceCode],
+                partner_id: $source->getPartnerId(),
+                issue_date: now()->toDateString(),
+                lines: $lines,
+                created_by: $createdBy,
+                number_series_id: $numberSeriesId,      // Se pasa para resolver su auto-asignacion o guardado
+                due_date: $source->getDueDate(),
+                document_status_id: null,
+                status_key: $statusKey,                 // Aplica estado recibido
+                is_issued_flag: $statusKey === 'issued',
+                notes: $source->getNotes(),
+                currency_id: $source->getCurrencyId(),
+                exchange_rate: $source->getExchangeRate(),
+                parent_document_id: $sourceId,
+            );
+
+            $invoice = $this->createUseCase->execute($invoiceData);
+
+            // 3. Marcar el albarán como facturado
+            $statusUpdate = new UpdateDocumentData(
+                status_key: 'invoiced',
+                updated_by: $createdBy,
+            );
+
+            $this->updateUseCase->execute($sourceId, $statusUpdate);
+
+            return $invoice;
+        });
+    }
+}

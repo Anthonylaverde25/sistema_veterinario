@@ -7,6 +7,7 @@ use App\Application\Document\UseCases\ShowDocumentUseCase;
 use App\Application\Document\UseCases\CreateDocumentUseCase;
 use App\Application\Document\UseCases\UpdateDocumentUseCase;
 use App\Application\Document\UseCases\DeleteDocumentUseCase;
+use App\Application\Document\UseCases\ConvertDocumentUseCase;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
@@ -19,6 +20,7 @@ class DocumentService
         private readonly CreateDocumentUseCase $createDocumentUseCase,
         private readonly UpdateDocumentUseCase $updateDocumentUseCase,
         private readonly DeleteDocumentUseCase $deleteDocumentUseCase,
+        private readonly ConvertDocumentUseCase $convertDocumentUseCase,
     ) {
     }
 
@@ -45,5 +47,10 @@ class DocumentService
     public function delete(int $id): bool
     {
         return $this->deleteDocumentUseCase->execute($id);
+    }
+
+    public function convert(int $sourceId, int $createdBy): Document
+    {
+        return $this->convertDocumentUseCase->execute($sourceId, $createdBy);
     }
 }

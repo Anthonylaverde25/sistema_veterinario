@@ -3,19 +3,50 @@
 namespace App\Application\Document\UseCases;
 
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
+use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class CreateDocumentUseCase
 {
     public function __construct(
-        private readonly DocumentRepositoryInterface $repository
+        private readonly DocumentRepositoryInterface $repository,
+        private readonly UpdateDocumentUseCase $updateUseCase
     ) {
     }
 
     public function execute(CreateDocumentData $data): Document
     {
-        $entity = Document::create($data);
-        return $this->repository->create($entity);
+        return DB::transaction(function () use ($data) {
+            // 1. Crear el nuevo documento
+            $entity = Document::create($data);
+            $createdDocument = $this->repository->create($entity);
+
+            // 2. Si se está creando a partir de otro documento, actualizar el estado del padre
+            if ($data->parent_document_id) {
+                $newDocTypeCode = $data->document_type_code;
+                $parentStatusKey = null;
+
+                // Definir el estado que debe tomar el padre dependiendo del tipo del documento hijo creado
+                if (in_array($newDocTypeCode, ['INV', 'PINV'])) {
+                    $parentStatusKey = 'invoiced';
+                } elseif ($newDocTypeCode === 'DLV') {
+                    $parentStatusKey = 'delivered';
+                } elseif ($newDocTypeCode === 'PDLV') {
+                    $parentStatusKey = 'received';
+                }
+
+                if ($parentStatusKey) {
+                    $statusUpdate = new UpdateDocumentData(
+                        status_key: $parentStatusKey,
+                        updated_by: $data->created_by,
+                    );
+                    $this->updateUseCase->execute($data->parent_document_id, $statusUpdate);
+                }
+            }
+
+            return $createdDocument;
+        });
     }
 }

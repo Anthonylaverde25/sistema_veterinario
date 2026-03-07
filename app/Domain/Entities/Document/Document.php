@@ -108,7 +108,7 @@ class Document
             id: $this->id,
             company_id: $this->company_id,
             document_type_id: $this->document_type_id,
-            number_series_id: $this->number_series_id,
+            number_series_id: $data->number_series_id ?? $this->number_series_id,
             operation: $this->operation,
             partner_id: $data->partner_id ?? $this->partner_id,
             document_status_id: $data->document_status_id ?? $this->document_status_id,

@@ -88,8 +88,8 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $primitives['partner_snapshot'] = $partnerSnapshot;
             $primitives['billing_snapshot'] = $billingSnapshot;
 
-            // Numbering
-            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getNumberSeriesId(), $operation);
+            // Numbering (Deferred if draft)
+            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getNumberSeriesId(), $operation, $statusKey);
             $primitives['series'] = $series;
             $primitives['number'] = $number;
             $primitives['number_serie'] = $numberSerie;
@@ -122,6 +122,22 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                     throw new \InvalidArgumentException("Status '{$primitives['status_key']}' is not valid for document type '{$documentType->name}'");
                 }
                 $primitives['document_status_id'] = $documentStatus->id;
+
+                // Defer numbering logic: if moving to a non-draft status and doesn't have a number, assign it now
+                if ($primitives['status_key'] !== 'draft' && is_null($eloquentDocument->number)) {
+                    $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
+                    // User may have selected a different series during document validation, or we use the existing one
+                    $seriesIdToUse = $primitives['number_series_id'] ?? $eloquentDocument->number_series_id;
+
+                    if ($seriesIdToUse) {
+                        [$series, $number, $numberSerie] = $this->resolveNumbering($seriesIdToUse, $operation, $primitives['status_key']);
+                        $primitives['number_series_id'] = $seriesIdToUse;
+                        $primitives['series'] = $series;
+                        $primitives['number'] = $number;
+                        $primitives['number_serie'] = $numberSerie;
+                    }
+                }
+
                 unset($primitives['status_key']);
             }
 

@@ -17,6 +17,7 @@ class UpdateDocumentData
         public readonly ?int $updated_by = null,
         public readonly ?int $issued_by = null,
         public readonly ?string $issued_at = null,
+        public readonly ?int $number_series_id = null,
     ) {
     }
 
@@ -35,6 +36,7 @@ class UpdateDocumentData
             updated_by: $userId,
             issued_by: ($data['status_key'] ?? null) === 'issued' ? $userId : null,
             issued_at: ($data['status_key'] ?? null) === 'issued' ? now()->toDateTimeString() : null,
+            number_series_id: $data['number_series_id'] ?? null,
         );
     }
 }
