@@ -47,6 +47,18 @@ class DocumentMapper
             $data['status'] = null;
         }
 
+        if ($model->relationLoaded('parentDocument') && $model->parentDocument) {
+            $data['parent_document'] = [
+                'id' => $model->parentDocument->id,
+                'number_serie' => $model->parentDocument->number_serie,
+                'document_type_name' => $model->parentDocument->relationLoaded('documentType')
+                    ? $model->parentDocument->documentType->name
+                    : null
+            ];
+        } else {
+            $data['parent_document'] = null;
+        }
+
         return Document::fromPrimitives($data, $lines, $summaries, $partner);
     }
 

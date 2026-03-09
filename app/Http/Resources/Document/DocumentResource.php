@@ -30,6 +30,7 @@ class DocumentResource extends JsonResource
             'series' => $document->getSeries(),
             'number' => $document->getNumber(),
             'number_serie' => $document->getNumberSerie(),
+            'external_reference' => $document->getExternalReference(),
             'currency_id' => $document->getCurrencyId(),
             'subtotal' => $document->getSubtotal(),
             'discount_total' => $document->getDiscountTotal(),
@@ -46,6 +47,7 @@ class DocumentResource extends JsonResource
             'partner' => $document->getPartner()
                 ? new \App\Http\Resources\Partner\PartnerResource($document->getPartner())
                 : null,
+            'parent_document' => $document->getParentDocument(),
         ];
     }
 }

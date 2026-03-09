@@ -22,6 +22,7 @@ class Document
         private readonly ?string $series,
         private readonly ?int $number,
         private readonly ?string $number_serie,
+        private readonly ?string $external_reference,
         private readonly int $currency_id,
         private readonly float $exchange_rate,
         private readonly float $subtotal,
@@ -48,6 +49,7 @@ class Document
         // Transient: used by the repository to resolve document_status_id
         private readonly ?string $status_key = null,
         private readonly ?int $parent_document_id = null,
+        private readonly ?array $parent_document = null,
     ) {
         $this->validate();
     }
@@ -72,6 +74,7 @@ class Document
             series: null, // Resolved by repository from NumberSeries
             number: null, // Resolved by repository from NumberSeries
             number_serie: null, // Resolved by repository from NumberSeries
+            external_reference: $data->external_reference,
             currency_id: $data->currency_id ?? 1,
             exchange_rate: $data->exchange_rate,
             subtotal: 0, // Calculated by repository after processing lines
@@ -96,6 +99,7 @@ class Document
             rawLines: $data->lines,
             status_key: $data->status_key,
             parent_document_id: $data->parent_document_id ?? null,
+            parent_document: null,
         );
     }
 
@@ -118,6 +122,7 @@ class Document
             series: $this->series,
             number: $this->number,
             number_serie: $this->number_serie,
+            external_reference: $data->external_reference ?? $this->external_reference,
             currency_id: $data->currency_id ?? $this->currency_id,
             exchange_rate: $data->exchange_rate ?? $this->exchange_rate,
             subtotal: $this->subtotal,
@@ -142,6 +147,7 @@ class Document
             rawLines: $data->lines,
             status_key: $data->status_key,
             parent_document_id: $this->parent_document_id,
+            parent_document: $this->parent_document,
         );
     }
 
@@ -165,6 +171,7 @@ class Document
             series: $data['series'] ?? null,
             number: $data['number'] ?? null,
             number_serie: $data['number_serie'] ?? null,
+            external_reference: $data['external_reference'] ?? null,
             currency_id: $data['currency_id'],
             exchange_rate: (float) ($data['exchange_rate'] ?? 1),
             subtotal: (float) $data['subtotal'],
@@ -188,6 +195,7 @@ class Document
             taxSummaries: $taxSummaries ?? new Collection(),
             rawLines: null,
             parent_document_id: $data['parent_document_id'] ?? null,
+            parent_document: $data['parent_document'] ?? null,
         );
     }
 
@@ -206,6 +214,7 @@ class Document
             'series' => $this->series,
             'number' => $this->number,
             'number_serie' => $this->number_serie,
+            'external_reference' => $this->external_reference,
             'currency_id' => $this->currency_id,
             'exchange_rate' => $this->exchange_rate,
             'subtotal' => $this->subtotal,
@@ -282,6 +291,10 @@ class Document
     public function getNumberSerie(): ?string
     {
         return $this->number_serie;
+    }
+    public function getExternalReference(): ?string
+    {
+        return $this->external_reference;
     }
     public function getCurrencyId(): int
     {
@@ -377,6 +390,11 @@ class Document
         return $this->parent_document_id;
     }
 
+    public function getParentDocument(): ?array
+    {
+        return $this->parent_document;
+    }
+
     public function toArray(): array
     {
         return array_merge($this->toPrimitives(), [
@@ -384,6 +402,7 @@ class Document
             'document_type_name' => $this->document_type_name,
             'status' => $this->status, // Resolved metadata
             'parent_document_id' => $this->parent_document_id,
+            'parent_document' => $this->parent_document,
             'lines' => $this->lines->map(fn($line) => $line->toArray())->toArray(),
             'tax_summaries' => $this->taxSummaries->map(fn($s) => $s->toArray())->toArray(),
         ]);

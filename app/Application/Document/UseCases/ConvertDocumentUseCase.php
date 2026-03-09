@@ -6,6 +6,7 @@ use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -44,7 +45,7 @@ class ConvertDocumentUseCase
      *
      * @throws InvalidArgumentException  Si el documento origen no es válido para conversión.
      */
-    public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'draft'): Document
+    public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'issued'): Document
     {
         $source = $this->repository->show($sourceId);
 
@@ -83,10 +84,22 @@ class ConvertDocumentUseCase
                     ->toArray(),
             ])->toArray();
 
+            // Resolve number series if missing
+            $targetTypeCode = self::TARGET_TYPE[$sourceCode];
+            if ($numberSeriesId === null && $statusKey !== 'draft') {
+                $documentType = DocumentType::where('code', $targetTypeCode)->first();
+                if ($documentType) {
+                    $defaultSeries = $documentType->numberSeries()
+                        ->where('company_id', $source->getCompanyId())
+                        ->first();
+                    $numberSeriesId = $defaultSeries?->id;
+                }
+            }
+
             // 2. Crear la factura a partir de los datos del albarán
             $invoiceData = new CreateDocumentData(
                 company_id: $source->getCompanyId(),
-                document_type_code: self::TARGET_TYPE[$sourceCode],
+                document_type_code: $targetTypeCode,
                 partner_id: $source->getPartnerId(),
                 issue_date: now()->toDateString(),
                 lines: $lines,

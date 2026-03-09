@@ -14,7 +14,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
     use ResolvesDocumentData;
 
-    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status'];
+    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'parentDocument.documentType'];
 
     public function __construct(
         private readonly DocumentLineProcessor $lineProcessor
@@ -126,8 +126,14 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 // Defer numbering logic: if moving to a non-draft status and doesn't have a number, assign it now
                 if ($primitives['status_key'] !== 'draft' && is_null($eloquentDocument->number)) {
                     $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
-                    // User may have selected a different series during document validation, or we use the existing one
                     $seriesIdToUse = $primitives['number_series_id'] ?? $eloquentDocument->number_series_id;
+
+                    if (!$seriesIdToUse) {
+                        $defaultSeries = $documentType->numberSeries()
+                            ->where('company_id', $eloquentDocument->company_id)
+                            ->first();
+                        $seriesIdToUse = $defaultSeries?->id;
+                    }
 
                     if ($seriesIdToUse) {
                         [$series, $number, $numberSerie] = $this->resolveNumbering($seriesIdToUse, $operation, $primitives['status_key']);

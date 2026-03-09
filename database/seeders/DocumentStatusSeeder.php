@@ -27,7 +27,6 @@ class DocumentStatusSeeder extends Seeder
 
             // Logística: Albaranes (DLV / PDLV)
             ['key' => 'validated', 'name' => 'Validado', 'color' => 'info', 'icon' => 'clipboard-check', 'is_final' => false, 'sort_order' => 15],
-            ['key' => 'ready', 'name' => 'Listo para Preparar', 'color' => 'info', 'icon' => 'box', 'is_final' => false, 'sort_order' => 20],
             ['key' => 'shipped', 'name' => 'En Tránsito', 'color' => 'primary', 'icon' => 'truck', 'is_final' => false, 'sort_order' => 30],
             ['key' => 'delivered', 'name' => 'Entregado', 'color' => 'success', 'icon' => 'check-square', 'is_final' => true, 'sort_order' => 40],
             ['key' => 'received', 'name' => 'Recibido', 'color' => 'success', 'icon' => 'package-check', 'is_final' => true, 'sort_order' => 40],
@@ -73,7 +72,6 @@ class DocumentStatusSeeder extends Seeder
             'DLV' => array_values(array_filter([
                 $statusIds['draft'] ?? null,
                 $statusIds['validated'] ?? null,
-                $statusIds['ready'] ?? null,
                 $statusIds['shipped'] ?? null,
                 $statusIds['delivered'] ?? null,
                 $statusIds['invoiced'] ?? null,

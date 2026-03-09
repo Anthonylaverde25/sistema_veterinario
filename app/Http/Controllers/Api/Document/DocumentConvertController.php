@@ -26,7 +26,7 @@ class DocumentConvertController extends Controller
     {
         try {
             $numberSeriesId = $request->input('number_series_id');
-            $statusKey = $request->input('status_key', 'draft');
+            $statusKey = $request->input('status_key', 'issued');
 
             $invoice = $this->convertUseCase->execute($id, Auth::id(), $numberSeriesId, $statusKey);
             return (new DocumentResource($invoice))
