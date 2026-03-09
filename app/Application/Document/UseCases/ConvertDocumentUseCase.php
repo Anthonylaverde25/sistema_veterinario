@@ -12,19 +12,23 @@ use InvalidArgumentException;
 
 class ConvertDocumentUseCase
 {
-    /** Códigos de tipo que representan albaranes de venta/compra. */
-    private const ALLOWED_SOURCES = ['DLV', 'PDLV'];
+    /** Códigos de tipo que representan documentos origen permitidos para conversión (albaranes y presupuestos). */
+    private const ALLOWED_SOURCES = ['DLV', 'PDLV', 'QUO', 'PQUO'];
 
-    /** Mapa: código de albarán → código de factura destino. */
+    /** Mapa: código origen → código destino. */
     private const TARGET_TYPE = [
         'DLV' => 'INV',
         'PDLV' => 'PINV',
+        'QUO' => 'DLV',
+        'PQUO' => 'PDLV',
     ];
 
-    /** Estado requerido en el albarán para poder convertirlo. */
+    /** Estado requerido en el origen para poder convertirlo. */
     private const REQUIRED_STATUS = [
         'DLV' => 'delivered',
         'PDLV' => 'received',
+        'QUO' => 'approved',
+        'PQUO' => 'approved',
     ];
 
     public function __construct(
@@ -55,14 +59,14 @@ class ConvertDocumentUseCase
         // ── Validaciones de negocio ───────────────────────────────────────
         if (!in_array($sourceCode, self::ALLOWED_SOURCES)) {
             throw new InvalidArgumentException(
-                "Solo se pueden convertir albaranes (DLV/PDLV). Tipo recibido: {$sourceCode}"
+                "Solo se pueden convertir albaranes o presupuestos aprobados. Tipo recibido: {$sourceCode}"
             );
         }
 
         $requiredStatus = self::REQUIRED_STATUS[$sourceCode];
         if ($sourceStatus !== $requiredStatus) {
             throw new InvalidArgumentException(
-                "El albarán debe estar en estado '{$requiredStatus}' para convertirse en factura. Estado actual: '{$sourceStatus}'"
+                "El documento debe estar en estado '{$requiredStatus}' para poder ser convertido. Estado actual: '{$sourceStatus}'"
             );
         }
 
@@ -117,13 +121,15 @@ class ConvertDocumentUseCase
 
             $invoice = $this->createUseCase->execute($invoiceData);
 
-            // 3. Marcar el albarán como facturado
-            $statusUpdate = new UpdateDocumentData(
-                status_key: 'invoiced',
-                updated_by: $createdBy,
-            );
+            // 3. Marcar el origen como procesado (solo para albaranes -> facturas)
+            if (in_array($sourceCode, ['DLV', 'PDLV'])) {
+                $statusUpdate = new UpdateDocumentData(
+                    status_key: 'invoiced',
+                    updated_by: $createdBy,
+                );
 
-            $this->updateUseCase->execute($sourceId, $statusUpdate);
+                $this->updateUseCase->execute($sourceId, $statusUpdate);
+            }
 
             return $invoice;
         });

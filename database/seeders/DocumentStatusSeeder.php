@@ -31,6 +31,9 @@ class DocumentStatusSeeder extends Seeder
             ['key' => 'delivered', 'name' => 'Entregado', 'color' => 'success', 'icon' => 'check-square', 'is_final' => true, 'sort_order' => 40],
             ['key' => 'received', 'name' => 'Recibido', 'color' => 'success', 'icon' => 'package-check', 'is_final' => true, 'sort_order' => 40],
 
+            // Presupuestos (QUO / PQUO)
+            ['key' => 'rejected', 'name' => 'Rechazado', 'color' => 'error', 'icon' => 'x-circle', 'is_final' => true, 'sort_order' => 80],
+
             // Compartidos
             ['key' => 'invoiced', 'name' => 'Facturado', 'color' => 'secondary', 'icon' => 'file-text', 'is_final' => true, 'sort_order' => 50],
             ['key' => 'cancelled', 'name' => 'Anulada / Cancelada', 'color' => 'error', 'icon' => 'x-circle', 'is_final' => true, 'sort_order' => 90],
@@ -87,8 +90,20 @@ class DocumentStatusSeeder extends Seeder
                 $statusIds['cancelled'] ?? null,
             ])),
 
-            'QUO' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['issued'] ?? null, $statusIds['cancelled'] ?? null])),
-            'PQUO' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['validated'] ?? null, $statusIds['cancelled'] ?? null])),
+            'QUO' => array_values(array_filter([
+                $statusIds['draft'] ?? null,
+                $statusIds['validated'] ?? null,
+                $statusIds['approved'] ?? null,
+                $statusIds['rejected'] ?? null,
+                $statusIds['cancelled'] ?? null,
+            ])),
+            'PQUO' => array_values(array_filter([
+                $statusIds['draft'] ?? null,
+                $statusIds['validated'] ?? null,
+                $statusIds['approved'] ?? null,
+                $statusIds['rejected'] ?? null,
+                $statusIds['cancelled'] ?? null,
+            ])),
             'SDLV' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['delivered'] ?? null, $statusIds['invoiced'] ?? null, $statusIds['cancelled'] ?? null])),
             'PRDLV' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['delivered'] ?? null, $statusIds['invoiced'] ?? null, $statusIds['cancelled'] ?? null])),
         ];

@@ -170,10 +170,23 @@ class DocumentTypeSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 4,
             ],
+            [
+                'name' => 'Presupuesto de Compra',
+                'code' => 'PQUO',
+                'description' => 'Documento que detalla el precio estimado de productos o servicios de un proveedor',
+                'module' => 'PURCHASES',
+                'settings' => [
+                    'affects_stock' => false,
+                    'is_financial' => false,
+                    'requires_partner' => true,
+                ],
+                'is_active' => true,
+                'sort_order' => 5,
+            ],
         ];
 
         foreach ($documentTypes as $documentType) {
-            DocumentType::create($documentType);
+            DocumentType::updateOrCreate(['code' => $documentType['code']], $documentType);
         }
     }
 }

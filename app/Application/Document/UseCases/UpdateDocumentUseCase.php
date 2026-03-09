@@ -21,6 +21,8 @@ class UpdateDocumentUseCase
         'partially_collected',
         'partially_paid',
         'invoiced',
+        'rejected',
+        'approved',
     ];
 
     /**

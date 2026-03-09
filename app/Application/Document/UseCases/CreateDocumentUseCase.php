@@ -31,10 +31,6 @@ class CreateDocumentUseCase
                 // Definir el estado que debe tomar el padre dependiendo del tipo del documento hijo creado
                 if (in_array($newDocTypeCode, ['INV', 'PINV'])) {
                     $parentStatusKey = 'invoiced';
-                } elseif ($newDocTypeCode === 'DLV') {
-                    $parentStatusKey = 'delivered';
-                } elseif ($newDocTypeCode === 'PDLV') {
-                    $parentStatusKey = 'received';
                 }
 
                 if ($parentStatusKey) {
