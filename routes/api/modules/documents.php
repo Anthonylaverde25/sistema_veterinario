@@ -7,4 +7,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::apiResource('documents', DocumentCrudController::class);
 Route::post('documents/{id}/convert', DocumentConvertController::class)->name('documents.convert');
+Route::post('documents/{id}/convert-to-purchase', \App\Http\Controllers\Api\Document\DocumentConvertToPurchaseController::class)->name('documents.convert-to-purchase');
 Route::post('documents/{id}/payments', [DocumentPaymentController::class, 'store'])->name('documents.payments.store');

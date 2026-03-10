@@ -7,6 +7,7 @@ class CreateDocumentData
     public function __construct(
         public readonly int $company_id,
         public readonly string $document_type_code,
+        public readonly string $item_type,
         public readonly ?int $partner_id,
         public readonly string $issue_date,
         public readonly array $lines,
@@ -29,6 +30,7 @@ class CreateDocumentData
         return new self(
             company_id: $companyId,
             document_type_code: $data['document_type_code'],
+            item_type: $data['item_type'] ?? 'product',
             partner_id: $data['partner_id'] ?? null,
             issue_date: $data['issue_date'],
             lines: $data['lines'] ?? [],

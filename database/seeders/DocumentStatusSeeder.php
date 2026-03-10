@@ -30,6 +30,7 @@ class DocumentStatusSeeder extends Seeder
             ['key' => 'shipped', 'name' => 'En Tránsito', 'color' => 'primary', 'icon' => 'truck', 'is_final' => false, 'sort_order' => 30],
             ['key' => 'delivered', 'name' => 'Entregado', 'color' => 'success', 'icon' => 'check-square', 'is_final' => true, 'sort_order' => 40],
             ['key' => 'received', 'name' => 'Recibido', 'color' => 'success', 'icon' => 'package-check', 'is_final' => true, 'sort_order' => 40],
+            ['key' => 'ordered', 'name' => 'Pedido', 'color' => 'primary', 'icon' => 'shopping-cart', 'is_final' => true, 'sort_order' => 50],
 
             // Presupuestos (QUO / PQUO)
             ['key' => 'rejected', 'name' => 'Rechazado', 'color' => 'error', 'icon' => 'x-circle', 'is_final' => true, 'sort_order' => 80],
@@ -106,6 +107,12 @@ class DocumentStatusSeeder extends Seeder
             ])),
             'SDLV' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['delivered'] ?? null, $statusIds['invoiced'] ?? null, $statusIds['cancelled'] ?? null])),
             'PRDLV' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['delivered'] ?? null, $statusIds['invoiced'] ?? null, $statusIds['cancelled'] ?? null])),
+            'PORD' => array_values(array_filter([
+                $statusIds['draft'] ?? null,
+                $statusIds['validated'] ?? null,
+                $statusIds['ordered'] ?? null,
+                $statusIds['cancelled'] ?? null,
+            ])),
         ];
 
         $documentTypes = DocumentType::all();

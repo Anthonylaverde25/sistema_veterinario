@@ -22,7 +22,7 @@ class DocumentCrudController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['operation', 'status', 'document_type_code']);
+        $filters = $request->only(['operation', 'status', 'document_type_code', 'item_type']);
         $result = $this->documentService->index($filters);
 
         return (new DocumentCollection(collect($result['data'])))

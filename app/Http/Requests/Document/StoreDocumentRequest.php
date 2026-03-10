@@ -15,6 +15,7 @@ class StoreDocumentRequest extends FormRequest
     {
         return [
             'document_type_code' => 'required|string|exists:document_types,code',
+            'item_type' => 'nullable|string|in:product,service',
             'partner_id' => 'required|exists:partners,id',
             'number_series_id' => 'nullable|exists:number_series,id',
             'issue_date' => 'required|date',

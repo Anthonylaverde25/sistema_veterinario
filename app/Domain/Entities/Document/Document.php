@@ -14,6 +14,7 @@ class Document
         private readonly ?int $document_type_id,
         private readonly ?int $number_series_id,
         private readonly ?string $operation,
+        private readonly ?string $item_type,
         private readonly ?int $partner_id,
         private readonly ?int $document_status_id,
         private readonly ?string $issue_date,
@@ -44,7 +45,7 @@ class Document
         private readonly ?float $total_paid = 0,
         private readonly ?\App\Domain\Entities\Partner\Partner $partner = null,
         private readonly Collection $lines = new Collection(),
-        private readonly Collection $taxSummaries,
+        private readonly Collection $taxSummaries = new Collection(),
         // Raw data for the repository to process
         private readonly ?array $rawLines = null,
         // Transient: used by the repository to resolve document_status_id
@@ -67,6 +68,7 @@ class Document
             document_type_id: null, // Resolved by repository from document_type_code
             number_series_id: $data->number_series_id,
             operation: null, // Resolved by repository from DocumentType module
+            item_type: $data->item_type,
             partner_id: $data->partner_id,
             document_status_id: $data->document_status_id,
             issue_date: $data->issue_date,
@@ -115,6 +117,7 @@ class Document
             document_type_id: $this->document_type_id,
             number_series_id: $data->number_series_id ?? $this->number_series_id,
             operation: $this->operation,
+            item_type: $data->item_type ?? $this->item_type,
             partner_id: $data->partner_id ?? $this->partner_id,
             document_status_id: $data->document_status_id ?? $this->document_status_id,
             issue_date: $data->issue_date ?? $this->issue_date,
@@ -165,6 +168,7 @@ class Document
             document_type_id: $data['document_type_id'],
             number_series_id: $data['number_series_id'] ?? null,
             operation: $data['operation'],
+            item_type: $data['item_type'] ?? 'product',
             partner_id: $data['partner_id'] ?? null,
             document_status_id: $data['document_status_id'] ?? null,
             issue_date: $data['issue_date'] ?? null,
@@ -209,6 +213,7 @@ class Document
             'document_type_id' => $this->document_type_id,
             'number_series_id' => $this->number_series_id,
             'operation' => $this->operation,
+            'item_type' => $this->item_type,
             'partner_id' => $this->partner_id,
             'document_status_id' => $this->document_status_id,
             'issue_date' => $this->issue_date,
@@ -263,6 +268,10 @@ class Document
     public function getOperation(): ?string
     {
         return $this->operation;
+    }
+    public function getItemType(): ?string
+    {
+        return $this->item_type;
     }
     public function getPartnerId(): ?int
     {

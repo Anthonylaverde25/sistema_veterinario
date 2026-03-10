@@ -14,6 +14,7 @@ class UpdateDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'item_type' => 'nullable|string|in:product,service',
             'partner_id' => 'nullable|exists:partners,id',
             'issue_date' => 'nullable|date',
             'due_date' => 'nullable|date|after_or_equal:issue_date',

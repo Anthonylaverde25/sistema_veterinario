@@ -29,6 +29,7 @@ class Document extends Model
         'document_type_id',
         'number_series_id',
         'operation',
+        'item_type',
         'partner_id',
         'document_status_id',
         'issue_date',

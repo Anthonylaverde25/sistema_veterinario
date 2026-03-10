@@ -42,20 +42,7 @@ class DocumentTypeSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 2,
             ],
-            [
-                'name' => 'Remito',
-                'code' => 'REM',
-                'description' => 'Documento que certifica la entrega de mercancía',
-                'module' => 'SALES',
-                'settings' => [
-                    'affects_stock' => true,
-                    'stock_direction' => 'decrement',
-                    'is_financial' => false,
-                    'requires_partner' => true,
-                ],
-                'is_active' => true,
-                'sort_order' => 3,
-            ],
+
             [
                 'name' => 'Presupuesto',
                 'code' => 'QUO',

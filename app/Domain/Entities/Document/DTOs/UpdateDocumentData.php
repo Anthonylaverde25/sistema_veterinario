@@ -6,6 +6,7 @@ class UpdateDocumentData
 {
     public function __construct(
         public readonly ?int $partner_id = null,
+        public readonly ?string $item_type = null,
         public readonly ?string $issue_date = null,
         public readonly ?string $due_date = null,
         public readonly ?int $document_status_id = null,
@@ -26,6 +27,7 @@ class UpdateDocumentData
     {
         return new self(
             partner_id: $data['partner_id'] ?? null,
+            item_type: $data['item_type'] ?? null,
             issue_date: $data['issue_date'] ?? null,
             due_date: $data['due_date'] ?? null,
             document_status_id: $data['document_status_id'] ?? null,
