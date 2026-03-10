@@ -41,8 +41,9 @@ class Document
         private readonly ?string $document_type_name,
         private readonly ?string $document_type_code,
         private readonly ?array $status, // {id, key, name, color, icon}
-        private readonly ?\App\Domain\Entities\Partner\Partner $partner,
-        private readonly Collection $lines,
+        private readonly ?float $total_paid = 0,
+        private readonly ?\App\Domain\Entities\Partner\Partner $partner = null,
+        private readonly Collection $lines = new Collection(),
         private readonly Collection $taxSummaries,
         // Raw data for the repository to process
         private readonly ?array $rawLines = null,
@@ -146,6 +147,7 @@ class Document
             taxSummaries: $this->taxSummaries,
             rawLines: $data->lines,
             status_key: $data->status_key,
+            total_paid: $this->total_paid,
             parent_document_id: $this->parent_document_id,
             parent_document: $this->parent_document,
         );
@@ -194,6 +196,7 @@ class Document
             lines: $lines ?? new Collection(),
             taxSummaries: $taxSummaries ?? new Collection(),
             rawLines: null,
+            total_paid: (float) ($data['total_paid'] ?? 0),
             parent_document_id: $data['parent_document_id'] ?? null,
             parent_document: $data['parent_document'] ?? null,
         );
@@ -230,6 +233,7 @@ class Document
             'partner_snapshot' => $this->partner_snapshot,
             'billing_snapshot' => $this->billing_snapshot,
             'notes' => $this->notes,
+            'total_paid' => $this->total_paid,
             'status_key' => $this->status_key,
             'parent_document_id' => $this->parent_document_id,
         ];
@@ -320,6 +324,14 @@ class Document
     {
         return $this->total;
     }
+    public function getTotalPaid(): float
+    {
+        return $this->total_paid ?? 0.0;
+    }
+    public function getBalance(): float
+    {
+        return round($this->total - ($this->total_paid ?? 0), 2);
+    }
     public function getCreatedBy(): int
     {
         return $this->created_by;
@@ -401,6 +413,7 @@ class Document
             'id' => $this->id,
             'document_type_name' => $this->document_type_name,
             'status' => $this->status, // Resolved metadata
+            'total_paid' => $this->total_paid,
             'parent_document_id' => $this->parent_document_id,
             'parent_document' => $this->parent_document,
             'lines' => $this->lines->map(fn($line) => $line->toArray())->toArray(),

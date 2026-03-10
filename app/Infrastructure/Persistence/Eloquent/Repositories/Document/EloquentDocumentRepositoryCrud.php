@@ -23,7 +23,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function index(array $filters = []): array
     {
-        $query = EloquentDocument::forActiveCompany();
+        $query = EloquentDocument::forActiveCompany()->withSum('payments', 'amount');
 
         if (isset($filters['operation'])) {
             $query->where('operation', $filters['operation']);
@@ -61,7 +61,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function show(int $id): Document
     {
-        $document = EloquentDocument::with(self::RELATIONS)->findOrFail($id);
+        $document = EloquentDocument::with(self::RELATIONS)->withSum('payments', 'amount')->findOrFail($id);
         return DocumentMapper::toDomain($document);
     }
 
@@ -163,5 +163,10 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function delete(int $id): bool
     {
         return EloquentDocument::findOrFail($id)->delete();
+    }
+
+    public function hasChildren(int $id): bool
+    {
+        return EloquentDocument::where('parent_document_id', $id)->exists();
     }
 }

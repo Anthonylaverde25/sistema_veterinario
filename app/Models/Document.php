@@ -144,4 +144,9 @@ class Document extends Model
     {
         return $this->belongsTo(Currency::class);
     }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(DocumentPayment::class, 'document_id');
+    }
 }

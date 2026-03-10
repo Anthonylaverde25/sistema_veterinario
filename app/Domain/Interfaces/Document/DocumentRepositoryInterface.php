@@ -11,4 +11,5 @@ interface DocumentRepositoryInterface
     public function create(Document $document): Document;
     public function update(Document $document): Document;
     public function delete(int $id): bool;
+    public function hasChildren(int $id): bool;
 }

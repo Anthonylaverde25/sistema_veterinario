@@ -168,6 +168,18 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentStockMovementRepository::class
         );
+
+        // Document
+        $this->app->bind(
+            \App\Domain\Interfaces\Document\DocumentRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Document\EloquentDocumentRepositoryCrud::class
+        );
+
+        // Payment
+        $this->app->bind(
+            \App\Domain\Interfaces\Document\PaymentRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Document\EloquentPaymentRepository::class
+        );
     }
 
     /**

@@ -35,6 +35,8 @@ class DocumentMapper
             $data['document_type_code'] = $model->documentType->code;
         }
 
+        $data['total_paid'] = (float) ($model->payments_sum_amount ?? 0);
+
         if ($model->relationLoaded('status') && $model->status) {
             $data['status'] = [
                 'id' => $model->status->id,

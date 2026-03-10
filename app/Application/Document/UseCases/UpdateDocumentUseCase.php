@@ -22,7 +22,7 @@ class UpdateDocumentUseCase
         'partially_paid',
         'invoiced',
         'rejected',
-        'approved',
+        'cancelled',
     ];
 
     /**
@@ -75,7 +75,16 @@ class UpdateDocumentUseCase
             }
         }
 
-        // 3. Draft: allow everything
+        // 3. Draft rollback protection: prevent reverting if children exist
+        if ($data->status_key === 'draft' && $currentStatusKey !== 'draft') {
+            if ($this->repository->hasChildren($id)) {
+                throw new \RuntimeException(
+                    "No se puede revertir a borrador porque el documento ya tiene documentos hijos asociados (ej. albaranes o facturas)."
+                );
+            }
+        }
+
+        // 4. Draft: allow everything
         $updated = $existing->updateFrom($data);
         return $this->repository->update($updated);
     }
