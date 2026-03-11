@@ -52,6 +52,7 @@ class Document
         private readonly ?string $status_key = null,
         private readonly ?int $parent_document_id = null,
         private readonly ?array $parent_document = null,
+        private readonly array $child_documents = [],
     ) {
         $this->validate();
     }
@@ -103,6 +104,7 @@ class Document
             status_key: $data->status_key,
             parent_document_id: $data->parent_document_id ?? null,
             parent_document: null,
+            child_documents: [],
         );
     }
 
@@ -153,6 +155,7 @@ class Document
             total_paid: $this->total_paid,
             parent_document_id: $this->parent_document_id,
             parent_document: $this->parent_document,
+            child_documents: $this->child_documents,
         );
     }
 
@@ -203,6 +206,7 @@ class Document
             total_paid: (float) ($data['total_paid'] ?? 0),
             parent_document_id: $data['parent_document_id'] ?? null,
             parent_document: $data['parent_document'] ?? null,
+            child_documents: $data['child_documents'] ?? [],
         );
     }
 
@@ -416,6 +420,11 @@ class Document
         return $this->parent_document;
     }
 
+    public function getChildDocuments(): array
+    {
+        return $this->child_documents;
+    }
+
     public function toArray(): array
     {
         return array_merge($this->toPrimitives(), [
@@ -425,6 +434,7 @@ class Document
             'total_paid' => $this->total_paid,
             'parent_document_id' => $this->parent_document_id,
             'parent_document' => $this->parent_document,
+            'child_documents' => $this->child_documents,
             'lines' => $this->lines->map(fn($line) => $line->toArray())->toArray(),
             'tax_summaries' => $this->taxSummaries->map(fn($s) => $s->toArray())->toArray(),
         ]);

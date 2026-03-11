@@ -53,12 +53,36 @@ class DocumentMapper
             $data['parent_document'] = [
                 'id' => $model->parentDocument->id,
                 'number_serie' => $model->parentDocument->number_serie,
+                'issue_date' => $model->parentDocument->issue_date?->format('Y-m-d'),
                 'document_type_name' => $model->parentDocument->relationLoaded('documentType')
                     ? $model->parentDocument->documentType->name
-                    : null
+                    : null,
+                'status' => $model->parentDocument->relationLoaded('status') && $model->parentDocument->status
+                    ? [
+                        'name' => $model->parentDocument->status->name,
+                        'color' => $model->parentDocument->status->color,
+                    ] : null
             ];
         } else {
             $data['parent_document'] = null;
+        }
+
+        if ($model->relationLoaded('childDocuments') && $model->childDocuments->isNotEmpty()) {
+            $data['child_documents'] = $model->childDocuments->map(function ($child) {
+                return [
+                    'id' => $child->id,
+                    'number_serie' => $child->number_serie,
+                    'issue_date' => $child->issue_date?->format('Y-m-d'),
+                    'document_type_name' => $child->relationLoaded('documentType') ? $child->documentType->name : null,
+                    'status' => $child->relationLoaded('status') && $child->status
+                        ? [
+                            'name' => $child->status->name,
+                            'color' => $child->status->color,
+                        ] : null
+                ];
+            })->toArray();
+        } else {
+            $data['child_documents'] = [];
         }
 
         return Document::fromPrimitives($data, $lines, $summaries, $partner);

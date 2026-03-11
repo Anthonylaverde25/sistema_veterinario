@@ -14,7 +14,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
     use ResolvesDocumentData;
 
-    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'parentDocument.documentType'];
+    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'parentDocument.documentType', 'parentDocument.status', 'childDocuments.documentType', 'childDocuments.status'];
 
     public function __construct(
         private readonly DocumentLineProcessor $lineProcessor

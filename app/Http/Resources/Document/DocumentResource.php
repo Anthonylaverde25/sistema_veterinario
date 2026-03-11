@@ -48,6 +48,7 @@ class DocumentResource extends JsonResource
                 ? new \App\Http\Resources\Partner\PartnerResource($document->getPartner())
                 : null,
             'parent_document' => $document->getParentDocument(),
+            'child_documents' => $document->getChildDocuments(),
         ];
     }
 }

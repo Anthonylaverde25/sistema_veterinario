@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Application\Document\UseCases\RecordPaymentUseCase;
 use App\Http\Requests\Document\RecordPaymentRequest;
 use App\Domain\Entities\Document\DTOs\RecordPaymentData;
+use App\Models\DocumentPayment;
 use Illuminate\Http\JsonResponse;
 
 class DocumentPaymentController extends Controller
@@ -13,6 +14,33 @@ class DocumentPaymentController extends Controller
     public function __construct(
         private readonly RecordPaymentUseCase $recordPaymentUseCase
     ) {
+    }
+
+    public function index(int $id): JsonResponse
+    {
+        $payments = DocumentPayment::where('document_id', $id)
+            ->with(['paymentMethod', 'createdBy'])
+            ->orderBy('payment_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(function ($payment) {
+                return [
+                    'id' => $payment->id,
+                    'amount' => (float) $payment->amount,
+                    'payment_date' => $payment->payment_date->format('Y-m-d'),
+                    'reference' => $payment->reference,
+                    'notes' => $payment->notes,
+                    'payment_method_id' => $payment->payment_method_id,
+                    'payment_method_name' => $payment->paymentMethod ? $payment->paymentMethod->name : null,
+                    'created_by' => $payment->createdBy ? $payment->createdBy->name : null,
+                    'created_at' => $payment->created_at->format('Y-m-d H:i:s'),
+                ];
+            });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $payments
+        ]);
     }
 
     public function store(RecordPaymentRequest $request, int $id): JsonResponse

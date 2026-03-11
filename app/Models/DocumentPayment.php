@@ -41,4 +41,9 @@ class DocumentPayment extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
 }
