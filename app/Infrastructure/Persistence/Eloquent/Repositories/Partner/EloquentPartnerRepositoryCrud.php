@@ -24,7 +24,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         'purchaseTaxes'
     ];
 
-    public function index(?string $type = null): Collection
+    public function index(?string $type = null, ?string $search = null): Collection
     {
         $query = EloquentPartner::forActiveCompany();
 
@@ -32,10 +32,20 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             $roles = match ($type) {
                 'customer' => ['client', 'customer'],
                 'vendor' => ['provider', 'supplier', 'vendor'],
+                'prospect' => ['prospect'],
                 default => [$type]
             };
 
             $query->whereHas('roles', fn($q) => $q->whereIn('role', $roles)->where('status', 'active'));
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('comercial_name', 'like', "%{$search}%")
+                  ->orWhere('vat_number', 'like', "%{$search}%")
+                  ->orWhere('cif', 'like', "%{$search}%");
+            });
         }
 
         $partners = $query->with(self::RELATIONS)->get();

@@ -34,9 +34,9 @@ class PartnerService
         return $this->updatePartnerUseCase->execute($id, $data);
     }
 
-    public function index(?string $type = null): Collection
+    public function index(?string $type = null, ?string $search = null): Collection
     {
-        return $this->getPartnersUseCase->execute($type);
+        return $this->getPartnersUseCase->execute($type, $search);
     }
 
     public function show(int $id): ?Partner
