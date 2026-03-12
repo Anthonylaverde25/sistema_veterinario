@@ -104,6 +104,7 @@ class ConvertDocumentUseCase
             $invoiceData = new CreateDocumentData(
                 company_id: $source->getCompanyId(),
                 document_type_code: $targetTypeCode,
+                item_type: $source->getItemType(),
                 partner_id: $source->getPartnerId(),
                 issue_date: now()->toDateString(),
                 lines: $lines,
@@ -116,22 +117,10 @@ class ConvertDocumentUseCase
                 notes: $source->getNotes(),
                 currency_id: $source->getCurrencyId(),
                 exchange_rate: $source->getExchangeRate(),
-                parent_document_id: $sourceId,
+                parent_ids: [$sourceId],
             );
 
-            $invoice = $this->createUseCase->execute($invoiceData);
-
-            // 3. Marcar el origen como procesado (solo para albaranes -> facturas)
-            if (in_array($sourceCode, ['DLV', 'PDLV'])) {
-                $statusUpdate = new UpdateDocumentData(
-                    status_key: 'invoiced',
-                    updated_by: $createdBy,
-                );
-
-                $this->updateUseCase->execute($sourceId, $statusUpdate);
-            }
-
-            return $invoice;
+            return $this->createUseCase->execute($invoiceData);
         });
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Application\Document\UseCases;
 
-use App\Domain\Entities\Document\DTOs\RecordPaymentData;
-use App\Domain\Entities\Document\Payment;
+use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
+use App\Domain\Entities\Payment\Payment;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +17,7 @@ class RecordPaymentUseCase
     ) {
     }
 
-    public function execute(int $documentId, RecordPaymentData $data): Payment
+    public function execute(int $documentId, CreatePaymentData $data): Payment
     {
         return DB::transaction(function () use ($documentId, $data) {
             $document = $this->documentRepository->show($documentId);
@@ -27,19 +27,15 @@ class RecordPaymentUseCase
             $payment = Payment::create(
                 $documentId,
                 $companyId,
-                $data->amount,
-                $data->payment_date,
                 Auth::id(),
-                $data->payment_method_id,
-                $data->reference,
-                $data->notes
+                $data
             );
 
             $savedPayment = $this->paymentRepository->create($payment);
 
             // 2. Recalculate balances and update status
             $totalPaid = $this->paymentRepository->getTotalPaidByDocumentId($documentId);
-            $documentTotal = $document->toPrimitives()['total'];
+            $documentTotal = $document->toArray()['total'];
 
             $newStatusKey = $this->determineNewStatus($document->toPrimitives()['operation'], $totalPaid, $documentTotal);
 

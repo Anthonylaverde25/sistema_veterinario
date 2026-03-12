@@ -15,6 +15,7 @@ use App\Models\Partner;
 use App\Models\TaxRate;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DocumentSeeder extends Seeder
 {
@@ -89,6 +90,7 @@ class DocumentSeeder extends Seeder
                     'document_type_id' => $docType->id,
                     'number_series_id' => $seriesId,
                     'operation' => $operation,
+                    'item_type' => rand(0, 10) > 3 ? 'product' : 'service',
                     'partner_id' => $partner?->id,
                     'document_status_id' => $documentStatus?->id,
                     'issue_date' => now()->subDays(rand(0, 30)),
@@ -167,6 +169,28 @@ class DocumentSeeder extends Seeder
 
                 foreach ($docSummaries as $summaryData) {
                     $document->taxSummaries()->create($summaryData);
+                }
+            }
+
+            // --- Create random document relations (Trazabilidad) ---
+            $docs = Document::where('company_id', $company->id)->get();
+            if ($docs->count() >= 2) {
+                // Link Albaranes to Invoices (Batch Conversion Example)
+                $albaranes = $docs->filter(fn($d) => in_array($d->documentType->code, ['DLV', 'PDLV']));
+                $invoices = $docs->filter(fn($d) => in_array($d->documentType->code, ['INV', 'PINV']));
+
+                if ($albaranes->isNotEmpty() && $invoices->isNotEmpty()) {
+                    $invoice = $invoices->first();
+                    $selectedAlbaranes = $albaranes->take(2);
+                    foreach ($selectedAlbaranes as $alb) {
+                        DB::table('document_links')->insert([
+                            'parent_document_id' => $alb->id,
+                            'child_document_id' => $invoice->id,
+                            'relation_type' => 'conversion',
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
                 }
             }
         }

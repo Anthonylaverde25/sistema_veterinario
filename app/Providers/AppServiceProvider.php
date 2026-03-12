@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
-use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentRoleRepository;
-use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentUserRepository;
+use App\Infrastructure\Persistence\Eloquent\Repositories\Role\EloquentRoleRepository;
+use App\Infrastructure\Persistence\Eloquent\Repositories\User\EloquentUserRepository;
 use App\Models\Admin\Tenant;
 use App\Services\Admin\TenantResolverService;
 use Illuminate\Http\Request;
@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(
             \App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface::class,
-            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentBankAccountRepository::class
+            \App\Infrastructure\Persistence\Eloquent\Repositories\BankAccount\EloquentBankAccountRepository::class
         );
 
         $this->app->bind(
@@ -51,12 +51,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(
             \App\Domain\Interfaces\Addresses\AddressRepositoryInterface::class,
-            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentAddressRepository::class
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Address\EloquentAddressRepository::class
         );
 
         $this->app->bind(
             \App\Domain\Interfaces\Contacts\ContactRepositoryInterface::class,
-            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentContactRepository::class
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Contact\EloquentContactRepository::class
         );
 
         $this->app->bind(
@@ -166,7 +166,7 @@ class AppServiceProvider extends ServiceProvider
         // StockMovement
         $this->app->bind(
             \App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface::class,
-            \App\Infrastructure\Persistence\Eloquent\Repositories\EloquentStockMovementRepository::class
+            \App\Infrastructure\Persistence\Eloquent\Repositories\StockMovement\EloquentStockMovementRepository::class
         );
 
         // Document

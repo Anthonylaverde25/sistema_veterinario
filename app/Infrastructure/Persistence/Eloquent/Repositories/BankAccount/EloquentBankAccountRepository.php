@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\BankAccount;
 
 use App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface;
 use App\Domain\Entities\BankAccounts\BankAccount;

@@ -50,9 +50,9 @@ class Document
         private readonly ?array $rawLines = null,
         // Transient: used by the repository to resolve document_status_id
         private readonly ?string $status_key = null,
-        private readonly ?int $parent_document_id = null,
-        private readonly ?array $parent_document = null,
-        private readonly array $child_documents = [],
+        private readonly array $parent_ids = [],
+        private readonly array $predecessors = [],
+        private readonly array $successors = [],
     ) {
         $this->validate();
     }
@@ -102,9 +102,9 @@ class Document
             taxSummaries: new Collection(),
             rawLines: $data->lines,
             status_key: $data->status_key,
-            parent_document_id: $data->parent_document_id ?? null,
-            parent_document: null,
-            child_documents: [],
+            parent_ids: $data->parent_ids,
+            predecessors: [],
+            successors: [],
         );
     }
 
@@ -153,9 +153,9 @@ class Document
             rawLines: $data->lines,
             status_key: $data->status_key,
             total_paid: $this->total_paid,
-            parent_document_id: $this->parent_document_id,
-            parent_document: $this->parent_document,
-            child_documents: $this->child_documents,
+            parent_ids: $this->parent_ids,
+            predecessors: $this->predecessors,
+            successors: $this->successors,
         );
     }
 
@@ -204,9 +204,9 @@ class Document
             taxSummaries: $taxSummaries ?? new Collection(),
             rawLines: null,
             total_paid: (float) ($data['total_paid'] ?? 0),
-            parent_document_id: $data['parent_document_id'] ?? null,
-            parent_document: $data['parent_document'] ?? null,
-            child_documents: $data['child_documents'] ?? [],
+            parent_ids: $data['parent_ids'] ?? [],
+            predecessors: $data['predecessors'] ?? [],
+            successors: $data['successors'] ?? [],
         );
     }
 
@@ -244,11 +244,8 @@ class Document
             'notes' => $this->notes,
             'total_paid' => $this->total_paid,
             'status_key' => $this->status_key,
-            'parent_document_id' => $this->parent_document_id,
+            'parent_ids' => $this->parent_ids,
         ];
-
-        // Remove null values that shouldn't be sent in INSERT/UPDATE queries
-        return array_filter($primitives, fn($value) => !is_null($value));
     }
 
     // --- Getters ---
@@ -410,19 +407,19 @@ class Document
         return $this->rawLines;
     }
 
-    public function getParentDocumentId(): ?int
+    public function getParentIds(): array
     {
-        return $this->parent_document_id;
+        return $this->parent_ids;
     }
 
-    public function getParentDocument(): ?array
+    public function getPredecessors(): array
     {
-        return $this->parent_document;
+        return $this->predecessors;
     }
 
-    public function getChildDocuments(): array
+    public function getSuccessors(): array
     {
-        return $this->child_documents;
+        return $this->successors;
     }
 
     public function toArray(): array
@@ -432,9 +429,9 @@ class Document
             'document_type_name' => $this->document_type_name,
             'status' => $this->status, // Resolved metadata
             'total_paid' => $this->total_paid,
-            'parent_document_id' => $this->parent_document_id,
-            'parent_document' => $this->parent_document,
-            'child_documents' => $this->child_documents,
+            'parent_ids' => $this->parent_ids,
+            'predecessors' => $this->predecessors,
+            'successors' => $this->successors,
             'lines' => $this->lines->map(fn($line) => $line->toArray())->toArray(),
             'tax_summaries' => $this->taxSummaries->map(fn($s) => $s->toArray())->toArray(),
         ]);

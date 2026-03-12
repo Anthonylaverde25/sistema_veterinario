@@ -2,7 +2,7 @@
 
 namespace App\Domain\Interfaces\Document;
 
-use App\Domain\Entities\Document\Payment;
+use App\Domain\Entities\Payment\Payment;
 use Illuminate\Support\Collection;
 
 interface PaymentRepositoryInterface

@@ -6,7 +6,6 @@ use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\BankAccounts\BankAccount;
 use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface;
-use App\Infrastructure\Persistence\Eloquent\Repositories\EloquentBankAccountRepository;
 use App\Models\Address as EloquentAddress;
 use App\Models\Contact as EloquentContact;
 use App\Models\Company as EloquentCompany;

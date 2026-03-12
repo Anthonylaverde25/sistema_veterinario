@@ -5,7 +5,7 @@ namespace App\Http\Controllers\API\Document;
 use App\Http\Controllers\Controller;
 use App\Application\Document\UseCases\RecordPaymentUseCase;
 use App\Http\Requests\Document\RecordPaymentRequest;
-use App\Domain\Entities\Document\DTOs\RecordPaymentData;
+use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
 use App\Models\DocumentPayment;
 use Illuminate\Http\JsonResponse;
 
@@ -45,7 +45,7 @@ class DocumentPaymentController extends Controller
 
     public function store(RecordPaymentRequest $request, int $id): JsonResponse
     {
-        $data = new RecordPaymentData(
+        $data = new CreatePaymentData(
             amount: (float) $request->amount,
             payment_date: $request->payment_date,
             payment_method_id: $request->payment_method_id,

@@ -55,7 +55,14 @@ class Document extends Model
         'cancelled_by',
         'issued_at',
         'cancelled_at',
-        'parent_document_id',
+        'notes',
+        'meta',
+        'created_by',
+        'issued_by',
+        'updated_by',
+        'cancelled_by',
+        'issued_at',
+        'cancelled_at',
     ];
 
     protected $casts = [
@@ -73,16 +80,20 @@ class Document extends Model
         'cancelled_at' => 'datetime',
     ];
 
-    /** Relación con el documento padre (en caso de devoluciones) */
-    public function parentDocument(): BelongsTo
+    /** Documentos de los que procede este documento (Albaranes -> Factura) */
+    public function predecessors(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->belongsTo(self::class, 'parent_document_id');
+        return $this->belongsToMany(self::class, 'document_links', 'child_document_id', 'parent_document_id')
+            ->withPivot('relation_type', 'meta')
+            ->withTimestamps();
     }
 
-    /** Documentos hijos (devoluciones generadas a partir de este documento) */
-    public function childDocuments(): HasMany
+    /** Documentos generados a partir de este documento (Presupuesto -> Albaranes) */
+    public function successors(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->hasMany(self::class, 'parent_document_id');
+        return $this->belongsToMany(self::class, 'document_links', 'parent_document_id', 'child_document_id')
+            ->withPivot('relation_type', 'meta')
+            ->withTimestamps();
     }
 
     /** Relaciones de Auditoría */

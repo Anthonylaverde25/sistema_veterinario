@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\Address;
 
 use App\Domain\Interfaces\Addresses\AddressRepositoryInterface;
 use App\Domain\Entities\Addresses\Address;

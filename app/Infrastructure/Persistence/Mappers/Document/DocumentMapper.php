@@ -49,26 +49,26 @@ class DocumentMapper
             $data['status'] = null;
         }
 
-        if ($model->relationLoaded('parentDocument') && $model->parentDocument) {
-            $data['parent_document'] = [
-                'id' => $model->parentDocument->id,
-                'number_serie' => $model->parentDocument->number_serie,
-                'issue_date' => $model->parentDocument->issue_date?->format('Y-m-d'),
-                'document_type_name' => $model->parentDocument->relationLoaded('documentType')
-                    ? $model->parentDocument->documentType->name
-                    : null,
-                'status' => $model->parentDocument->relationLoaded('status') && $model->parentDocument->status
-                    ? [
-                        'name' => $model->parentDocument->status->name,
-                        'color' => $model->parentDocument->status->color,
-                    ] : null
-            ];
+        if ($model->relationLoaded('predecessors') && $model->predecessors->isNotEmpty()) {
+            $data['predecessors'] = $model->predecessors->map(function ($parent) {
+                return [
+                    'id' => $parent->id,
+                    'number_serie' => $parent->number_serie,
+                    'issue_date' => $parent->issue_date?->format('Y-m-d'),
+                    'document_type_name' => $parent->relationLoaded('documentType') ? $parent->documentType->name : null,
+                    'status' => $parent->relationLoaded('status') && $parent->status
+                        ? [
+                            'name' => $parent->status->name,
+                            'color' => $parent->status->color,
+                        ] : null
+                ];
+            })->toArray();
         } else {
-            $data['parent_document'] = null;
+            $data['predecessors'] = [];
         }
 
-        if ($model->relationLoaded('childDocuments') && $model->childDocuments->isNotEmpty()) {
-            $data['child_documents'] = $model->childDocuments->map(function ($child) {
+        if ($model->relationLoaded('successors') && $model->successors->isNotEmpty()) {
+            $data['successors'] = $model->successors->map(function ($child) {
                 return [
                     'id' => $child->id,
                     'number_serie' => $child->number_serie,
@@ -82,7 +82,7 @@ class DocumentMapper
                 ];
             })->toArray();
         } else {
-            $data['child_documents'] = [];
+            $data['successors'] = [];
         }
 
         return Document::fromPrimitives($data, $lines, $summaries, $partner);

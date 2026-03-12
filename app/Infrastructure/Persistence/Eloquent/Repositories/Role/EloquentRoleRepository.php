@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\Role;
 
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Domain\Entities\Roles\Role;

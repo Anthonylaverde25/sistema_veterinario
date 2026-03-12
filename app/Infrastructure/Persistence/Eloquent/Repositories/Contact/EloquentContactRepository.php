@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\Contact;
 
 use App\Domain\Interfaces\Contacts\ContactRepositoryInterface;
 use App\Domain\Entities\Contacts\Contact;

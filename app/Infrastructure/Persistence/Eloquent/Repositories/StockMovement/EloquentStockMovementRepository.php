@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\StockMovement;
 
 use App\Domain\Entities\StockMovement\StockMovement as DomainStockMovement;
 use App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface;

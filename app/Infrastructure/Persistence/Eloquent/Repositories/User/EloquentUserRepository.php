@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Infrastructure\Persistence\Eloquent\Repositories;
+namespace App\Infrastructure\Persistence\Eloquent\Repositories\User;
 
 use App\Models\User as UserModel;
 use App\Domain\Entities\Users\User;

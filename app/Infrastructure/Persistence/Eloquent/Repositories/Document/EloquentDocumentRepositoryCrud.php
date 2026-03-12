@@ -14,7 +14,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
     use ResolvesDocumentData;
 
-    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'parentDocument.documentType', 'parentDocument.status', 'childDocuments.documentType', 'childDocuments.status'];
+    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'predecessors.documentType', 'predecessors.status', 'successors.documentType', 'successors.status'];
 
     public function __construct(
         private readonly DocumentLineProcessor $lineProcessor
@@ -49,6 +49,14 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
         if (isset($filters['item_type'])) {
             $query->where('item_type', $filters['item_type']);
+        }
+
+        if (isset($filters['only_billable']) && $filters['only_billable']) {
+            $query->whereHas('documentType', function ($q) {
+                $q->whereIn('code', ['DLV', 'PDLV']);
+            })->whereHas('status', function ($q) {
+                $q->whereIn('key', ['delivered', 'received']);
+            })->doesntHave('successors');
         }
 
         $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
@@ -98,6 +106,9 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $primitives['number'] = $number;
             $primitives['number_serie'] = $numberSerie;
 
+            // Remove internal entity fields not present in DB
+            unset($primitives['status_key'], $primitives['parent_ids']);
+
             $eloquentDocument = EloquentDocument::create($primitives);
 
             // Process lines, taxes, and totals
@@ -117,7 +128,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
             // Update header fields
             $primitives = array_filter($entity->toPrimitives(), fn($value) => !is_null($value));
-            unset($primitives['document_type_id'], $primitives['operation'], $primitives['company_id']);
+            unset($primitives['document_type_id'], $primitives['operation'], $primitives['company_id'], $primitives['parent_ids']);
 
             if (isset($primitives['status_key'])) {
                 $documentType = $eloquentDocument->documentType;
@@ -171,6 +182,16 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function hasChildren(int $id): bool
     {
-        return EloquentDocument::where('parent_document_id', $id)->exists();
+        $document = EloquentDocument::findOrFail($id);
+        return $document->successors()->exists();
+    }
+
+    public function addLink(int $parentId, int $childId, string $relationType = 'conversion', ?array $meta = null): void
+    {
+        $parent = EloquentDocument::findOrFail($parentId);
+        $parent->successors()->attach($childId, [
+            'relation_type' => $relationType,
+            'meta' => $meta ? json_encode($meta) : null,
+        ]);
     }
 }

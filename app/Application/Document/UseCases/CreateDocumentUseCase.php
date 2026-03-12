@@ -23,8 +23,8 @@ class CreateDocumentUseCase
             $entity = Document::create($data);
             $createdDocument = $this->repository->create($entity);
 
-            // 2. Si se está creando a partir de otro documento, actualizar el estado del padre
-            if ($data->parent_document_id) {
+            // 2. Si se está creando a partir de otros documentos, registrar vínculos y actualizar estados
+            if (!empty($data->parent_ids)) {
                 $newDocTypeCode = $data->document_type_code;
                 $parentStatusKey = null;
 
@@ -33,12 +33,17 @@ class CreateDocumentUseCase
                     $parentStatusKey = 'invoiced';
                 }
 
-                if ($parentStatusKey) {
-                    $statusUpdate = new UpdateDocumentData(
-                        status_key: $parentStatusKey,
-                        updated_by: $data->created_by,
-                    );
-                    $this->updateUseCase->execute($data->parent_document_id, $statusUpdate);
+                foreach ($data->parent_ids as $parentId) {
+                    // Registrar el vínculo en el repositorio (el repositorio Eloquent manejará la tabla document_links)
+                    $this->repository->addLink($parentId, $createdDocument->getId(), 'conversion');
+
+                    if ($parentStatusKey) {
+                        $statusUpdate = new UpdateDocumentData(
+                            status_key: $parentStatusKey,
+                            updated_by: $data->created_by,
+                        );
+                        $this->updateUseCase->execute($parentId, $statusUpdate);
+                    }
                 }
             }
 

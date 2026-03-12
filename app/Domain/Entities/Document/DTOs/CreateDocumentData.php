@@ -20,7 +20,7 @@ class CreateDocumentData
         public readonly ?string $notes = null,
         public readonly ?int $currency_id = null,
         public readonly float $exchange_rate = 1.0,
-        public readonly ?int $parent_document_id = null,
+        public readonly array $parent_ids = [],
         public readonly ?string $external_reference = null,
     ) {
     }
@@ -43,6 +43,7 @@ class CreateDocumentData
             notes: $data['notes'] ?? null,
             currency_id: $data['currency_id'] ?? null,
             exchange_rate: (float) ($data['exchange_rate'] ?? 1.0),
+            parent_ids: $data['parent_ids'] ?? [],
             external_reference: $data['external_reference'] ?? null,
         );
     }

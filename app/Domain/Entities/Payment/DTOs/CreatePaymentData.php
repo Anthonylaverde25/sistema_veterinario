@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Entities\Document\DTOs;
+namespace App\Domain\Entities\Payment\DTOs;
 
-class RecordPaymentData
+class CreatePaymentData
 {
     public function __construct(
         public readonly float $amount,
