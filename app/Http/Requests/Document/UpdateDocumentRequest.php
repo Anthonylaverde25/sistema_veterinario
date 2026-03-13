@@ -19,6 +19,7 @@ class UpdateDocumentRequest extends FormRequest
             'issue_date' => 'nullable|date',
             'due_date' => 'nullable|date|after_or_equal:issue_date',
             'status_key' => 'nullable|string',
+            'external_reference' => 'nullable|string',
             'notes' => 'nullable|string',
             'currency_id' => 'nullable|exists:currencies,id',
             'exchange_rate' => 'nullable|numeric|min:0',

@@ -101,6 +101,7 @@ class DocumentLineProcessor
             'line_subtotal' => $taxableBase,
             'tax_amount' => 0,
             'line_total' => $taxableBase,
+            'source_document_id' => $lineData['source_document_id'] ?? null,
         ]);
 
         return [

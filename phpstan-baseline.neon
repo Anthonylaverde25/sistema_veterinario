@@ -1,0 +1,991 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Auth/UseCases/LoginUseCase.php
+
+		-
+			message: '#^Result of method App\\Application\\Companies\\UseCases\\actions\\ChangeActiveCompanyUseCase\:\:execute\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: app/Application/Companies/Services/CompanyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Domain\\Interfaces\\Companies\\CompanyRepositoryActionInterface\:\:changeDefaultContact\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Application/Companies/UseCases/actions/ChangeDefaultContactUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Document/UseCases/BatchConvertDocumentsUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Document/UseCases/ConvertDocumentUseCase.php
+
+		-
+			message: '#^Property App\\Application\\Document\\UseCases\\ConvertDocumentUseCase\:\:\$updateUseCase is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Application/Document/UseCases/ConvertDocumentUseCase.php
+
+		-
+			message: '#^Missing parameter \$item_type \(string\) in call to App\\Domain\\Entities\\Document\\DTOs\\CreateDocumentData constructor\.$#'
+			identifier: argument.missing
+			count: 1
+			path: app/Application/Document/UseCases/ConvertQuoteToPurchaseOrderUseCase.php
+
+		-
+			message: '#^Unknown parameter \$parent_document_id in call to App\\Domain\\Entities\\Document\\DTOs\\CreateDocumentData constructor\.$#'
+			identifier: argument.unknown
+			count: 1
+			path: app/Application/Document/UseCases/ConvertQuoteToPurchaseOrderUseCase.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Application/PaymentMethods/UseCases/TogglePaymentMethodStatusUseCase.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Application/Stores/UseCases/ToggleStoreStatusUseCase.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Application/TaxType/UseCases/ToggleTaxTypeStatusUseCase.php
+
+		-
+			message: '#^Result of method App\\Application\\Users\\UseCases\\CRUD\\DeleteUserUseCase\:\:execute\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: app/Application/Users/UseCases/service/UserCrudService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$children\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Category/Category.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$parent\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Category/Category.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Entities\\Companies\\DTOs\\CreateCompanyData\:\:\$favicon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Entities\\Companies\\DTOs\\CreateCompanyData\:\:\$logo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$addresses\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$contacts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$favicon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Company\:\:\$logo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Parameter \#1 \$setting of static method App\\Domain\\Entities\\Companies\\CompanySettings\:\:fromPrimitives\(\) expects App\\Models\\CompanySetting, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/Companies/Company.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$id\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: app/Domain/Entities/Department/Department.php
+
+		-
+			message: '#^Deprecated in PHP 8\.1\: Required parameter \$companyId follows optional parameter \$id\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: app/Domain/Entities/Department/Department.php
+
+		-
+			message: '#^Access to property \$code on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Access to property \$is_active on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Access to property \$module on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Access to property \$name on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Access to property \$settings on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Parameter \$model of method App\\Domain\\Entities\\DocumentCategories\\DocumentCategory\:\:fromPrimitives\(\) has invalid type App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Domain/Entities/DocumentCategories/DocumentCategory.php
+
+		-
+			message: '#^Parameter \#1 \$taxRate of static method App\\Domain\\Entities\\TaxRate\\TaxRate\:\:fromPrimitives\(\) expects App\\Models\\TaxRate, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/Family/Family.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$id\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: app/Domain/Entities/FileType/FileType.php
+
+		-
+			message: '#^Deprecated in PHP 8\.1\: Required parameter \$companyId follows optional parameter \$id\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: app/Domain/Entities/FileType/FileType.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InventoryStock\:\:\$item\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/InventoryStock/InventoryStock.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InventoryStock\:\:\$store\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/InventoryStock/InventoryStock.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$family\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$inventory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$partners\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$physicalProfile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$serviceProfile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$taxes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\NumberSeries\:\:fromPrimitives\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Entities/NumberSeries/NumberSeries.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\PaymentMethod\:\:fromPrimitives\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Domain/Entities/PaymentMethods/PaymentMethod.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Store\:\:\$addresses\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Stores/Store.php
+
+		-
+			message: '#^Parameter \#1 \$taxType of static method App\\Domain\\Entities\\TaxType\\TaxType\:\:fromPrimitives\(\) expects App\\Models\\TaxType, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/TaxRate/TaxRate.php
+
+		-
+			message: '#^Parameter \$operation of class App\\Domain\\Entities\\TaxType\\TaxType constructor expects App\\Enums\\TaxOperation, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/TaxType/TaxType.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Unit\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Unit/Unit.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Entities\\Users\\DTOs\\CreateUserData\:\:\$activeCompanyId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Entities\\Users\\DTOs\\UpdateUserData\:\:\$activeCompanyId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toEntity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Instanceof between string and App\\Domain\\Enums\\UserStatus will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Parameter \#1 \$company of static method App\\Domain\\Entities\\Companies\\Company\:\:fromPrimitives\(\) expects App\\Models\\Company, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Parameter \$emailVerifiedAt of class App\\Domain\\Entities\\Users\\User constructor expects string\|null, DateTime\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Domain/Entities/Users/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/Document/DocumentPaymentController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\DocumentPayment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/Document/DocumentPaymentController.php
+
+		-
+			message: '#^Call to an undefined method App\\Application\\DocumentTypes\\Services\\DocumentTypeService\:\:indexByCategory\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/DocumentTypes/DocumentTypeActionsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$taxes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Relation ''taxes'' is not found in App\\Models\\Item model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Http/Middleware/IdentifyTenant.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:currentPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:firstItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:lastItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:lastPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:perPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\BankAccounts\\BankAccountCollection\:\:total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/BankAccounts/BankAccountCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:currentPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:firstItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:lastItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:lastPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:perPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Companies\\CompanyCollection\:\:total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Companies/CompanyCollection.php
+
+		-
+			message: '#^Access to an undefined property App\\Domain\\Entities\\Department\\Department\:\:\$resource\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/DepartmentResource.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Domain\\Entities\\Department\\Department is not subtype of native type \$this\(App\\Http\\Resources\\DepartmentResource\)\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: app/Http/Resources/DepartmentResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:currentPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:firstItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:lastItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:lastPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:perPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Roles\\RoleCollection\:\:total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Roles/RoleCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getAddresses\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getCode\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getCompanyId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getIsActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Store\\StoreResource\:\:getName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Store/StoreResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:currentPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:firstItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:lastItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:lastPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:perPage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\Users\\UserCollection\:\:total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/Users/UserCollection.php
+
+		-
+			message: '#^Instanceof between Carbon\\Carbon and DateTime will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Mappers/ExchangeRateMapper.php
+
+		-
+			message: '#^Property App\\Models\\ExchangeRate\:\:\$date \(Carbon\\Carbon\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Mappers/ExchangeRateMapper.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\UnitType\:\:\$units\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Mappers/UnitTypeMapper.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Category/EloquentCategoryRepositoryCrud.php
+
+		-
+			message: '#^Relation ''parent'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Category/EloquentCategoryRepositoryCrud.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Company/EloquentCompanyActions.php
+
+		-
+			message: '#^Relation ''addresses'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Company/EloquentCompanyRepository.php
+
+		-
+			message: '#^Relation ''contacts'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Company/EloquentCompanyRepository.php
+
+		-
+			message: '#^Relation ''favicon'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Company/EloquentCompanyRepository.php
+
+		-
+			message: '#^Relation ''logo'' is not found in App\\Models\\Company model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Company/EloquentCompanyRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toEntity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Department/DepartmentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$model of static method App\\Infrastructure\\Persistence\\Eloquent\\Repositories\\Department\\DepartmentMapper\:\:toDomain\(\) expects App\\Models\\Department, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Department/DepartmentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$user of static method App\\Domain\\Entities\\Users\\User\:\:fromPrimitives\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Department/DepartmentMapper.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Department/DepartmentMapper.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Partner\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$module\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$postal_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:numberSeries\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:statuses\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:files\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/File/EloquentFileRepository.php
+
+		-
+			message: '#^Relation ''store'' is not found in App\\Models\\InventoryStock model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/InventoryStock/EloquentInventoryStockRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$model of static method App\\Infrastructure\\Persistence\\Mappers\\NumberSeries\\NumberSeriesMapper\:\:toDomain\(\) expects App\\Models\\NumberSeries, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/NumberSeries/EloquentNumberSeriesRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$eloquentPaymentMethod of static method App\\Infrastructure\\Persistence\\Mappers\\PaymentMethod\\PaymentMethodMapper\:\:toDomain\(\) expects App\\Models\\PaymentMethod, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/PaymentMethod/EloquentPaymentMethodRepositoryActions.php
+
+		-
+			message: '#^Parameter \#1 \$eloquentPaymentMethod of static method App\\Infrastructure\\Persistence\\Mappers\\PaymentMethod\\PaymentMethodMapper\:\:toDomain\(\) expects App\\Models\\PaymentMethod, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/PaymentMethod/EloquentPaymentMethodRepositoryCrud.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addresses\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Store/EloquentStoreRepositoryCrud.php
+
+		-
+			message: '#^Call to function is_array\(\) with App\\Domain\\Entities\\Addresses\\Address will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Store/EloquentStoreRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domain\\Entities\\Stores\\Store, Closure\(App\\Models\\Store\)\: App\\Domain\\Entities\\Stores\\Store given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Store/EloquentStoreRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$store of static method App\\Infrastructure\\Persistence\\Mappers\\Store\\StoreMapper\:\:toDomain\(\) expects App\\Models\\Store, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Store/EloquentStoreRepositoryCrud.php
+
+		-
+			message: '#^Relation ''addresses'' is not found in App\\Models\\Store model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Store/EloquentStoreRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$model of static method App\\Infrastructure\\Persistence\\Mappers\\TaxRate\\TaxRateMapper\:\:toDomain\(\) expects App\\Models\\TaxRate, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/TaxRate/EloquentTaxRateRepositoryCrud.php
+
+		-
+			message: '#^Parameter \#1 \$model of static method App\\Infrastructure\\Persistence\\Mappers\\TaxType\\TaxTypeMapper\:\:toDomain\(\) expects App\\Models\\TaxType, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/TaxType/EloquentTaxTypeRepositoryCrud.php
+
+		-
+			message: '#^Relation ''type'' is not found in App\\Models\\Unit model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/Unit/EloquentUnitRepositoryCrud.php
+
+		-
+			message: '#^Relation ''units'' is not found in App\\Models\\UnitType model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Infrastructure/Persistence/Eloquent/Repositories/UnitType/EloquentUnitTypeRepositoryCrud.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$color\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$documentType\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$icon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$issue_date\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number_serie\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domain\\Entities\\Document\\DocumentLine, Closure\(App\\Models\\DocumentLine\)\: App\\Domain\\Entities\\Document\\DocumentLine given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domain\\Entities\\Document\\DocumentLineTax, Closure\(App\\Models\\DocumentLineTax\)\: App\\Domain\\Entities\\Document\\DocumentLineTax given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: App\\Domain\\Entities\\Document\\DocumentTaxSummary, Closure\(App\\Models\\DocumentTaxSummary\)\: App\\Domain\\Entities\\Document\\DocumentTaxSummary given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Parameter \#1 \$partner of static method App\\Infrastructure\\Persistence\\Eloquent\\Mappers\\PartnerMapper\:\:toDomain\(\) expects App\\Models\\Partner, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+
+		-
+			message: '#^Call to static method findOrFail\(\) on an unknown class App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/DocumentCategory/DocumentCategoryMapper.php
+
+		-
+			message: '#^Instantiated class App\\Models\\DocumentCategory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/DocumentCategory/DocumentCategoryMapper.php
+
+		-
+			message: '#^Method App\\Infrastructure\\Persistence\\Mappers\\DocumentCategory\\DocumentCategoryMapper\:\:toEloquent\(\) has invalid return type App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/DocumentCategory/DocumentCategoryMapper.php
+
+		-
+			message: '#^Parameter \$model of method App\\Infrastructure\\Persistence\\Mappers\\DocumentCategory\\DocumentCategoryMapper\:\:toDomain\(\) has invalid type App\\Models\\DocumentCategory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/DocumentCategory/DocumentCategoryMapper.php
+
+		-
+			message: '#^Parameter \#1 \$documentType of static method App\\Domain\\Entities\\DocumentTypes\\DocumentType\:\:fromPrimitives\(\) expects App\\Models\\DocumentType, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/NumberSeries/NumberSeriesMapper.php
+
+		-
+			message: '#^Instanceof between Carbon\\Carbon and DateTimeInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Infrastructure/Persistence/Mappers/Payment/PaymentMapper.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:taxes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Infrastructure/Persistence/Services/DocumentLineProcessor.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$inventory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$physicalProfile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Item.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Item\:\:\$serviceProfile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Item.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toEntity\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Models/User.php

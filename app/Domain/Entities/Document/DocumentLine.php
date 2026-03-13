@@ -18,7 +18,9 @@ class DocumentLine
         private readonly float $line_subtotal,
         private readonly float $tax_amount,
         private readonly float $line_total,
-        private readonly Collection $taxes
+        private readonly Collection $taxes,
+        private readonly ?int $source_document_id = null,
+        private readonly ?string $source_document_number = null
     ) {
     }
 
@@ -36,7 +38,9 @@ class DocumentLine
             line_subtotal: (float) $data['line_subtotal'],
             tax_amount: (float) $data['tax_amount'],
             line_total: (float) $data['line_total'],
-            taxes: $taxes ?? new Collection()
+            taxes: $taxes ?? new Collection(),
+            source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
+            source_document_number: $data['source_document_number'] ?? null
         );
     }
 
@@ -54,6 +58,8 @@ class DocumentLine
             'line_subtotal' => $this->line_subtotal,
             'tax_amount' => $this->tax_amount,
             'line_total' => $this->line_total,
+            'source_document_id' => $this->source_document_id,
+            'source_document_number' => $this->source_document_number,
         ];
     }
 
@@ -100,6 +106,14 @@ class DocumentLine
     public function getLineTotal(): float
     {
         return $this->line_total;
+    }
+    public function getSourceDocumentId(): ?int
+    {
+        return $this->source_document_id;
+    }
+    public function getSourceDocumentNumber(): ?string
+    {
+        return $this->source_document_number;
     }
     public function getTaxes(): Collection
     {

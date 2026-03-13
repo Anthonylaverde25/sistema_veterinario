@@ -94,7 +94,12 @@ class DocumentMapper
             ? $model->taxes->map(fn(EloquentDocumentLineTax $tax) => self::lineTaxToDomain($tax))
             : new Collection();
 
-        return DocumentLine::fromPrimitives($model->toArray(), $taxes);
+        $data = $model->toArray();
+        if ($model->relationLoaded('sourceDocument') && $model->sourceDocument) {
+            $data['source_document_number'] = $model->sourceDocument->number_serie;
+        }
+
+        return DocumentLine::fromPrimitives($data, $taxes);
     }
 
     private static function lineTaxToDomain(EloquentDocumentLineTax $model): DocumentLineTax

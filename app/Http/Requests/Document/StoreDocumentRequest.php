@@ -21,6 +21,7 @@ class StoreDocumentRequest extends FormRequest
             'issue_date' => 'required|date',
             'due_date' => 'nullable|date|after_or_equal:issue_date',
             'number' => 'nullable|string',
+            'external_reference' => 'nullable|string',
             'status_key' => 'nullable|string', // Validated in business logic / repository depending on document_type
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
@@ -34,5 +35,4 @@ class StoreDocumentRequest extends FormRequest
             'lines.*.tax_rates.*' => 'exists:tax_rates,id',
         ];
     }
-
 }

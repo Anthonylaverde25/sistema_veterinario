@@ -72,6 +72,7 @@ class BatchConvertDocumentsUseCase
                             ->filter()
                             ->values()
                             ->toArray(),
+                        'source_document_id' => $source->getId(),
                     ];
                 }
             }

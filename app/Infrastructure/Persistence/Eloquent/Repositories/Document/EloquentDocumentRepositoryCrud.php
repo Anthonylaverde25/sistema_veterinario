@@ -14,12 +14,11 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
     use ResolvesDocumentData;
 
-    private const RELATIONS = ['lines.taxes', 'taxSummaries', 'partner', 'documentType', 'status', 'predecessors.documentType', 'predecessors.status', 'successors.documentType', 'successors.status'];
+    private const RELATIONS = ['lines.taxes', 'lines.sourceDocument', 'taxSummaries', 'partner', 'documentType', 'status', 'predecessors.documentType', 'predecessors.status', 'successors.documentType', 'successors.status'];
 
     public function __construct(
         private readonly DocumentLineProcessor $lineProcessor
-    ) {
-    }
+    ) {}
 
     public function index(array $filters = []): array
     {
@@ -52,28 +51,31 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
         }
 
         if (isset($filters['only_billable']) && $filters['only_billable']) {
+            // Un documento es facturable si es un albarán (DLV/PDLV) en estado entregado/recibido
+            // y que aún NO ha sido facturado (no tiene sucesores).
             $query->whereHas('documentType', function ($q) {
                 $q->whereIn('code', ['DLV', 'PDLV']);
             })->whereHas('status', function ($q) {
-                $q->whereIn('key', ['delivered', 'received']);
+                $q->whereIn('key', ['delivered', 'received', 'delivered_partial']);
             })->doesntHave('successors');
         }
 
         $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
 
         return [
-            'data' => $documents->map(fn(EloquentDocument $doc) => DocumentMapper::toDomain($doc))->toArray(),
+            'data' => $documents->map(fn (EloquentDocument $doc) => DocumentMapper::toDomain($doc))->toArray(),
             'meta' => [
                 'current_page' => $documents->currentPage(),
                 'last_page' => $documents->lastPage(),
                 'total' => $documents->total(),
-            ]
+            ],
         ];
     }
 
     public function show(int $id): Document
     {
         $document = EloquentDocument::with(self::RELATIONS)->withSum('payments', 'amount')->findOrFail($id);
+
         return DocumentMapper::toDomain($document);
     }
 
@@ -86,7 +88,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             // Resolve Status ID from payload status_key (or default to 'draft' if missing inside entity payload) -> check via relations
             $statusKey = $entity->toPrimitives()['status_key'] ?? 'draft';
             $documentStatus = $documentType->statuses()->where('key', $statusKey)->first();
-            if (!$documentStatus) {
+            if (! $documentStatus) {
                 throw new \InvalidArgumentException("Status '{$statusKey}' is not valid for document type '{$documentType->name}'");
             }
 
@@ -102,6 +104,12 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
             // Numbering (Deferred if draft)
             [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getNumberSeriesId(), $operation, $statusKey);
+
+            // Architectural improvement: Sync external_reference to number_serie for purchases
+            if ($operation === 'purchase' && ! empty($primitives['external_reference'])) {
+                $numberSerie = $primitives['external_reference'];
+            }
+
             $primitives['series'] = $series;
             $primitives['number'] = $number;
             $primitives['number_serie'] = $numberSerie;
@@ -113,7 +121,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
             // Process lines, taxes, and totals
             $rawLines = $entity->getRawLines() ?? [];
-            if (!empty($rawLines)) {
+            if (! empty($rawLines)) {
                 $this->lineProcessor->processLines($eloquentDocument, $rawLines);
             }
 
@@ -127,13 +135,13 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $eloquentDocument = EloquentDocument::findOrFail($entity->getId());
 
             // Update header fields
-            $primitives = array_filter($entity->toPrimitives(), fn($value) => !is_null($value));
+            $primitives = array_filter($entity->toPrimitives(), fn ($value) => ! is_null($value));
             unset($primitives['document_type_id'], $primitives['operation'], $primitives['company_id'], $primitives['parent_ids']);
 
             if (isset($primitives['status_key'])) {
                 $documentType = $eloquentDocument->documentType;
                 $documentStatus = $documentType->statuses()->where('key', $primitives['status_key'])->first();
-                if (!$documentStatus) {
+                if (! $documentStatus) {
                     throw new \InvalidArgumentException("Status '{$primitives['status_key']}' is not valid for document type '{$documentType->name}'");
                 }
                 $primitives['document_status_id'] = $documentStatus->id;
@@ -143,7 +151,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                     $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
                     $seriesIdToUse = $primitives['number_series_id'] ?? $eloquentDocument->number_series_id;
 
-                    if (!$seriesIdToUse) {
+                    if (! $seriesIdToUse) {
                         $defaultSeries = $documentType->numberSeries()
                             ->where('company_id', $eloquentDocument->company_id)
                             ->first();
@@ -162,11 +170,18 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 unset($primitives['status_key']);
             }
 
+            // Architectural improvement: Sync external_reference to number_serie for purchases on update
+            $finalOperation = $primitives['operation'] ?? $eloquentDocument->operation;
+            $finalExternalRef = $primitives['external_reference'] ?? $eloquentDocument->external_reference;
+            if ($finalOperation === 'purchase' && ! empty($finalExternalRef)) {
+                $primitives['number_serie'] = $finalExternalRef;
+            }
+
             $eloquentDocument->update($primitives);
 
             // Re-sync lines if provided
             $rawLines = $entity->getRawLines();
-            if (!is_null($rawLines)) {
+            if (! is_null($rawLines)) {
                 $this->lineProcessor->clearExistingLines($eloquentDocument);
                 $this->lineProcessor->processLines($eloquentDocument, $rawLines);
             }
@@ -183,6 +198,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function hasChildren(int $id): bool
     {
         $document = EloquentDocument::findOrFail($id);
+
         return $document->successors()->exists();
     }
 

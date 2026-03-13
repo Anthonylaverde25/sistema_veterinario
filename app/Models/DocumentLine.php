@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DocumentLine extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'document_id',
         'item_id',
@@ -22,6 +24,7 @@ class DocumentLine extends Model
         'tax_amount',
         'line_total',
         'meta',
+        'source_document_id',
     ];
 
     protected function casts(): array
@@ -51,5 +54,10 @@ class DocumentLine extends Model
     public function taxes(): HasMany
     {
         return $this->hasMany(DocumentLineTax::class);
+    }
+
+    public function sourceDocument(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'source_document_id');
     }
 }
