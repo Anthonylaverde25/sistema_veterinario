@@ -78,7 +78,9 @@ class ConvertDocumentUseCase
                 $this->promotePartnerUseCase->execute(
                     $source->getPartnerId(),
                     $partnerData['vat_number'] ?? null,
-                    $partnerData['cif'] ?? null
+                    $partnerData['cif'] ?? null,
+                    $partnerData['type'] ?? null,
+                    $partnerData['address'] ?? null
                 );
             }
 

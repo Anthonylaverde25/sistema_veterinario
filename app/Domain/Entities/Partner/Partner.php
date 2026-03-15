@@ -90,8 +90,8 @@ class Partner
             bankAccounts: $this->bankAccounts,
             saleTaxes: $this->saleTaxes,
             purchaseTaxes: $this->purchaseTaxes,
-            rawRoles: $data->roles ?? null, // Roles Sync is placeholder in Repo anyway
-            rawAddresses: null, // Address updating isn't supported via single Partner update currently in Repo (it creates morphologicals on create). Update only hits bankAccounts.
+            rawRoles: $data->roles ?? null,
+            rawAddresses: $data->addresses ?? null,
             rawContacts: null,
             rawBankAccounts: $data->bankAccounts ?? null,
             rawSaleTaxIds: $data->sale_tax_ids ?? null,

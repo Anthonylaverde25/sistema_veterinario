@@ -121,6 +121,10 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             }
 
             // Sync Relationships
+            if (! is_null($entity->getRawAddresses())) {
+                $this->syncOneToMany($partner, 'addresses', $entity->getRawAddresses());
+            }
+
             if (! is_null($entity->getRawBankAccounts())) {
                 $this->syncOneToMany($partner, 'bankAccounts', $entity->getRawBankAccounts());
             }
