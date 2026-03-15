@@ -34,20 +34,22 @@ class ConvertDocumentUseCase
         private readonly DocumentRepositoryInterface $repository,
         private readonly CreateDocumentUseCase $createUseCase,
         private readonly UpdateDocumentUseCase $updateUseCase,
+        private readonly \App\Application\Partner\UseCases\PromotePartnerToClientUseCase $promotePartnerUseCase,
     ) {}
 
     /**
-     * Convierte un albarán entregado/recibido en su correspondiente factura.
+     * Convierte un albarán entregado/recibido o presupuesto en su correspondiente factura o albarán.
      *
-     * @param  int  $sourceId  ID del albarán origen.
+     * @param  int  $sourceId  ID del albarán/presupuesto origen.
      * @param  int  $createdBy  ID del usuario que realiza la conversión.
      * @param  int|null  $numberSeriesId  Serie de numeración para el nuevo documento.
      * @param  string  $statusKey  Estado inicial del nuevo documento (por defecto draft).
-     * @return Document El documento de factura recién creado.
+     * @param  array|null  $partnerData  Datos adicionales del partner para promoción (VAT, CIF).
+     * @return Document El documento recién creado.
      *
      * @throws InvalidArgumentException Si el documento origen no es válido para conversión.
      */
-    public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'issued'): Document
+    public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'issued', ?array $partnerData = null): Document
     {
         $source = $this->repository->show($sourceId);
 
@@ -68,8 +70,17 @@ class ConvertDocumentUseCase
             );
         }
 
-        // ── Transacción atómica: crear factura + actualizar albarán ────────
-        return DB::transaction(function () use ($source, $sourceCode, $sourceId, $createdBy, $numberSeriesId, $statusKey) {
+        // ── Transacción atómica: actualizar partner (si procede) + crear documento + actualizar origen ────────
+        return DB::transaction(function () use ($source, $sourceCode, $sourceId, $createdBy, $numberSeriesId, $statusKey, $partnerData) {
+
+            // 0. PROMOCIÓN DE PARTNER SI ES NECESARIO (QUO -> DLV)
+            if ($partnerData && ($sourceCode === 'QUO' || $sourceCode === 'PQUO')) {
+                $this->promotePartnerUseCase->execute(
+                    $source->getPartnerId(),
+                    $partnerData['vat_number'] ?? null,
+                    $partnerData['cif'] ?? null
+                );
+            }
 
             // 1. Construir líneas para el nuevo documento
             $lines = $source->getLines()->map(fn ($line) => [

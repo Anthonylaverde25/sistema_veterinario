@@ -109,9 +109,15 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             $partner = EloquentPartner::findOrFail($entity->getId());
             $partner->update(array_filter($entity->toPrimitives(), fn ($value) => ! is_null($value)));
 
-            // Roles Sync (Placeholder for future logic implementation)
+            // Roles Sync
             if (! is_null($entity->getRawRoles())) {
-                // Implementation pending based on requirements
+                $partner->roles()->delete();
+                foreach ($entity->getRawRoles() as $roleData) {
+                    $partner->roles()->create([
+                        'role' => is_array($roleData) ? ($roleData['role'] ?? 'client') : $roleData,
+                        'status' => is_array($roleData) ? ($roleData['status'] ?? 'active') : 'active',
+                    ]);
+                }
             }
 
             // Sync Relationships
