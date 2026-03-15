@@ -25,6 +25,8 @@ class DocumentLine extends Model
         'tax_amount',
         'line_total',
         'meta',
+        'processed_quantity',
+        'source_line_id',
         'source_document_id',
     ];
 
@@ -32,6 +34,7 @@ class DocumentLine extends Model
     {
         return [
             'quantity' => 'decimal:4',
+            'processed_quantity' => 'decimal:4',
             'unit_price' => 'decimal:4',
             'discount_percent' => 'decimal:4',
             'discount_amount' => 'decimal:4',

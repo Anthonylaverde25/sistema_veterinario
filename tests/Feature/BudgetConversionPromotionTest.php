@@ -106,6 +106,10 @@ class BudgetConversionPromotionTest extends TestCase
         }
         $response->assertStatus(201);
         
+        // Verificar que el presupuesto origen ahora es 'converted'
+        $budget->refresh();
+        $this->assertEquals('converted', $budget->status->key);
+
         // Verificar promoción del Partner
         $partner->refresh();
         $this->assertEquals('ESB12345678', $partner->vat_number);
@@ -124,6 +128,73 @@ class BudgetConversionPromotionTest extends TestCase
             'city' => 'Madrid',
             'postal_code' => '28013',
             'default' => true,
+        ]);
+    }
+
+    public function test_can_convert_budget_to_delivery_for_existing_client_without_extra_data()
+    {
+        // 1. Crear un Partner que ya es Cliente con datos fiscales
+        $partner = Partner::factory()->create([
+            'company_id' => $this->company->id,
+            'vat_number' => 'ESB87654321',
+            'cif' => 'B87654321',
+        ]);
+        
+        PartnerRole::create([
+            'partner_id' => $partner->id,
+            'role' => 'client',
+            'status' => 'active',
+        ]);
+
+        // 2. Crear un Presupuesto (QUO) aprobado
+        $quoType = DocumentType::where('code', 'QUO')->first();
+        $approvedStatus = DocumentStatus::where('key', 'approved')->first();
+
+        $budget = Document::factory()->create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $quoType->id,
+            'document_status_id' => $approvedStatus->id,
+            'partner_id' => $partner->id,
+            'operation' => 'sale',
+        ]);
+
+        $budget->lines()->create([
+            'name' => 'Existing Client Product',
+            'quantity' => 2,
+            'unit_price' => 50,
+            'line_subtotal' => 100,
+            'line_total' => 100,
+        ]);
+
+        // 3. Preparar Serie de Numeración
+        $dlvType = DocumentType::where('code', 'DLV')->first();
+        $numberSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $dlvType->id,
+            'serie' => 'ALB-EXIST',
+            'year' => (int)date('Y'),
+            'current_number' => 0,
+        ]);
+
+        // 4. Ejecutar la Conversión SIN partner_data (ya es cliente)
+        $payload = [
+            'number_series_id' => $numberSeries->id,
+            'status_key' => 'draft',
+        ];
+
+        $response = $this->postJson("/api/documents/{$budget->id}/convert", $payload);
+
+        // 5. Aserciones
+        $response->assertStatus(201);
+        
+        // El partner debe mantener sus datos originales
+        $partner->refresh();
+        $this->assertEquals('ESB87654321', $partner->vat_number);
+        
+        // Debe seguir siendo cliente
+        $this->assertDatabaseHas('partner_roles', [
+            'partner_id' => $partner->id,
+            'role' => 'client',
         ]);
     }
 }

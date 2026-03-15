@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API\Document;
 
+use App\Application\Document\DTOs\PartialConversionData;
 use App\Application\Document\UseCases\ConvertDocumentUseCase;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Document\DocumentResource;
@@ -11,7 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
 /**
- * Controlador invocable que convierte un albarán entregado en una factura.
+ * Controlador invocable que convierte un documento origen (albarán/presupuesto) en su sucesor.
+ * Soporta conversiones totales o parciales.
  *
  * POST /api/documents/{id}/convert
  */
@@ -24,13 +26,10 @@ class DocumentConvertController extends Controller
     public function __invoke(Request $request, int $id): JsonResponse|DocumentResource
     {
         try {
-            $numberSeriesId = $request->input('number_series_id');
-            $statusKey = $request->input('status_key', 'issued');
-            $partnerData = $request->input('partner_data');
+            $data = PartialConversionData::fromRequest($request->all(), $id, Auth::id());
+            $newDocument = $this->convertUseCase->execute($data);
 
-            $invoice = $this->convertUseCase->execute($id, Auth::id(), $numberSeriesId, $statusKey, $partnerData);
-
-            return (new DocumentResource($invoice))
+            return (new DocumentResource($newDocument))
                 ->response()
                 ->setStatusCode(201);
         } catch (InvalidArgumentException $e) {

@@ -19,6 +19,8 @@ class DocumentLine
         private readonly float $tax_amount,
         private readonly float $line_total,
         private readonly Collection $taxes,
+        private readonly float $processed_quantity = 0,
+        private readonly ?int $source_line_id = null,
         private readonly ?int $source_document_id = null,
         private readonly ?string $source_document_number = null
     ) {}
@@ -38,6 +40,8 @@ class DocumentLine
             tax_amount: (float) $data['tax_amount'],
             line_total: (float) $data['line_total'],
             taxes: $taxes ?? new Collection,
+            processed_quantity: (float) ($data['processed_quantity'] ?? 0),
+            source_line_id: isset($data['source_line_id']) ? (int) $data['source_line_id'] : null,
             source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
             source_document_number: $data['source_document_number'] ?? null
         );
@@ -51,15 +55,32 @@ class DocumentLine
             'item_id' => $this->item_id,
             'name' => $this->name,
             'quantity' => $this->quantity,
+            'processed_quantity' => $this->processed_quantity,
             'unit_price' => $this->unit_price,
             'discount_percentage' => $this->discount_percentage,
             'discount_amount' => $this->discount_amount,
             'line_subtotal' => $this->line_subtotal,
             'tax_amount' => $this->tax_amount,
             'line_total' => $this->line_total,
+            'source_line_id' => $this->source_line_id,
             'source_document_id' => $this->source_document_id,
             'source_document_number' => $this->source_document_number,
         ];
+    }
+
+    public function getProcessedQuantity(): float
+    {
+        return $this->processed_quantity;
+    }
+
+    public function getPendingQuantity(): float
+    {
+        return max(0, $this->quantity - $this->processed_quantity);
+    }
+
+    public function getSourceLineId(): ?int
+    {
+        return $this->source_line_id;
     }
 
     public function getId(): ?int

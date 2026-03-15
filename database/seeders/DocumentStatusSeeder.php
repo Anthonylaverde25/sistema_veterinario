@@ -37,6 +37,8 @@ class DocumentStatusSeeder extends Seeder
 
             // Compartidos
             ['key' => 'invoiced', 'name' => 'Facturado', 'color' => 'secondary', 'icon' => 'file-text', 'is_final' => true, 'sort_order' => 50],
+            ['key' => 'converted', 'name' => 'Convertido', 'color' => 'info', 'icon' => 'refresh-cw', 'is_final' => true, 'sort_order' => 60],
+            ['key' => 'partially_converted', 'name' => 'Parcialmente Convertido', 'color' => 'warning', 'icon' => 'refresh-cw', 'is_final' => false, 'sort_order' => 55],
             ['key' => 'cancelled', 'name' => 'Anulada / Cancelada', 'color' => 'error', 'icon' => 'x-circle', 'is_final' => true, 'sort_order' => 90],
         ];
 
@@ -96,6 +98,8 @@ class DocumentStatusSeeder extends Seeder
                 $statusIds['validated'] ?? null,
                 $statusIds['approved'] ?? null,
                 $statusIds['rejected'] ?? null,
+                $statusIds['partially_converted'] ?? null,
+                $statusIds['converted'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
             'PQUO' => array_values(array_filter([
@@ -103,6 +107,8 @@ class DocumentStatusSeeder extends Seeder
                 $statusIds['validated'] ?? null,
                 $statusIds['approved'] ?? null,
                 $statusIds['rejected'] ?? null,
+                $statusIds['partially_converted'] ?? null,
+                $statusIds['converted'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
             'SDLV' => array_values(array_filter([$statusIds['draft'] ?? null, $statusIds['delivered'] ?? null, $statusIds['invoiced'] ?? null, $statusIds['cancelled'] ?? null])),
@@ -111,6 +117,8 @@ class DocumentStatusSeeder extends Seeder
                 $statusIds['draft'] ?? null,
                 $statusIds['validated'] ?? null,
                 $statusIds['ordered'] ?? null,
+                $statusIds['partially_converted'] ?? null,
+                $statusIds['converted'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
         ];
