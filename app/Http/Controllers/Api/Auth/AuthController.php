@@ -13,14 +13,10 @@ class AuthController extends Controller
 {
     public function __construct(
         private readonly AuthService $authService
-    ) {
-    }
+    ) {}
 
     /**
      * Handle user login
-     * 
-     * @param LoginRequest $request
-     * @return AuthResource
      */
     public function login(LoginRequest $request): AuthResource
     {
@@ -31,16 +27,13 @@ class AuthController extends Controller
 
     /**
      * Handle user logout
-     * 
-     * @param Request $request
-     * @return JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
         $this->authService->logout($request);
 
         return response()->json([
-            'message' => 'Successfully logged out'
+            'message' => 'Successfully logged out',
         ], 200);
     }
 }

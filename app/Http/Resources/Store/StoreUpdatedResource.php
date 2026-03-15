@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources\Store;
 
+use App\Domain\Entities\Stores\Store;
 use App\Http\Resources\Addresses\AddressResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Domain\Entities\Stores\Store;
 
 class StoreUpdatedResource extends JsonResource
 {
@@ -22,7 +22,7 @@ class StoreUpdatedResource extends JsonResource
             'name' => $resource->getName(),
             'code' => $resource->getCode(),
             'is_active' => $resource->getIsActive(),
-            'address' => !empty($resource->getAddresses()) ? (new AddressResource($resource->getAddresses()[0]))->resolve() : null,
+            'address' => ! empty($resource->getAddresses()) ? (new AddressResource($resource->getAddresses()[0]))->resolve() : null,
         ];
     }
 

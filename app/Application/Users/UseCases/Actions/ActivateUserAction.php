@@ -17,7 +17,7 @@ class ActivateUserAction
         $user = $this->repository->show($userId);
 
         $activatedUser = $user->activate();
-        
+
         $updatedUser = $this->repository->update($activatedUser);
 
         event(new UserUpdated($updatedUser, $user));

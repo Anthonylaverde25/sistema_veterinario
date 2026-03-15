@@ -2,8 +2,8 @@
 
 namespace App\Application\Users\UseCases\CRUD;
 
-use App\Domain\Entities\Users\User;
 use App\Domain\Entities\Users\DTOs\UpdateUserData;
+use App\Domain\Entities\Users\User;
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Infrastructure\Events\Users\UserUpdated;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +19,7 @@ class UpdateUserUseCase
         $existingUser = $this->repository->show($id);
 
         $userData = UpdateUserData::fromArray($id, $data);
-        
+
         $updatedUser = $this->updateEntity($existingUser, $userData);
 
         $savedUser = $this->repository->update($updatedUser);
@@ -65,5 +65,5 @@ class UpdateUserUseCase
         );
 
         return User::update($existingUser->getId(), $mergedData);
-    } 
+    }
 }

@@ -11,7 +11,7 @@ class DepartmentMapper
     {
         $children = [];
         if ($model->relationLoaded('children') && $model->children) {
-            $children = $model->children->map(fn($child) => self::toDomain($child))->all();
+            $children = $model->children->map(fn ($child) => self::toDomain($child))->all();
         }
 
         $department = new Department(
@@ -26,7 +26,7 @@ class DepartmentMapper
             manager: $model->relationLoaded('manager') && $model->manager ? clone $model->manager->toEntity() : null,
             parent: $model->relationLoaded('parent') && $model->parent ? clone self::toDomain($model->parent) : null,
             userIds: $model->relationLoaded('users') ? $model->users->pluck('id')->toArray() : null,
-            users: $model->relationLoaded('users') ? $model->users->map(fn($user) => \App\Domain\Entities\Users\User::fromPrimitives($user))->all() : null
+            users: $model->relationLoaded('users') ? $model->users->map(fn ($user) => \App\Domain\Entities\Users\User::fromPrimitives($user))->all() : null
         );
 
         $department->setChildren($children);

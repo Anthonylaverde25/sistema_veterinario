@@ -13,9 +13,7 @@ use App\Http\Resources\Category\CategoryResource;
 
 class CategoryCrudController extends Controller
 {
-    public function __construct(private CategoryService $service)
-    {
-    }
+    public function __construct(private CategoryService $service) {}
 
     public function index()
     {
@@ -26,26 +24,31 @@ class CategoryCrudController extends Controller
     {
         $data = CreateCategoryData::fromArray($request->validated());
         $category = $this->service->create($data);
+
         return (new CategoryResource($category))->response()->setStatusCode(201);
     }
 
     public function show(int $id)
     {
         $category = $this->service->show($id);
-        if (!$category)
+        if (! $category) {
             return response()->json(['message' => 'Category not found'], 404);
+        }
+
         return new CategoryResource($category);
     }
 
     public function update(UpdateCategoryRequest $request, int $id)
     {
         $data = UpdateCategoryData::fromArray($request->validated());
+
         return new CategoryResource($this->service->update($id, $data));
     }
 
     public function destroy(int $id)
     {
         $this->service->delete($id);
+
         return response()->json(['message' => 'Category deleted successfully']);
     }
 }

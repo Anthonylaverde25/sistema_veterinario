@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\DocumentType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
-use App\Models\User;
-use App\Models\DocumentType;
 
 class DocumentTypeFilterTest extends TestCase
 {
@@ -21,7 +21,7 @@ class DocumentTypeFilterTest extends TestCase
             'module' => 'SALES',
             'settings' => ['affects_stock' => true],
             'is_active' => true,
-            'sort_order' => 1
+            'sort_order' => 1,
         ]);
 
         DocumentType::create([
@@ -30,7 +30,7 @@ class DocumentTypeFilterTest extends TestCase
             'module' => 'PURCHASES',
             'settings' => ['affects_stock' => true],
             'is_active' => true,
-            'sort_order' => 2
+            'sort_order' => 2,
         ]);
 
         $response = $this->actingAs($user)->getJson('/api/document-types?module=SALES');

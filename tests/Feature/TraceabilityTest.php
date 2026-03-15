@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
 use App\Models\Document;
 use App\Models\Partner;
 use App\Models\User;
-use App\Models\Company;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
@@ -15,6 +15,7 @@ class TraceabilityTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -22,7 +23,7 @@ class TraceabilityTest extends TestCase
         parent::setUp();
         $this->company = Company::factory()->create();
         $this->user = User::factory()->create([
-            'active_company_id' => $this->company->id
+            'active_company_id' => $this->company->id,
         ]);
         $this->actingAs($this->user);
     }
@@ -32,13 +33,13 @@ class TraceabilityTest extends TestCase
     {
         $document = Document::factory()->create([
             'company_id' => $this->company->id,
-            'created_by' => null // Debería ser sobreescrito por el Observer
+            'created_by' => null, // Debería ser sobreescrito por el Observer
         ]);
 
         $this->assertEquals($this->user->id, $document->created_by);
         $this->assertDatabaseHas('documents', [
             'id' => $document->id,
-            'created_by' => $this->user->id
+            'created_by' => $this->user->id,
         ]);
     }
 
@@ -57,7 +58,7 @@ class TraceabilityTest extends TestCase
                 'color' => 'success',
                 'icon' => 'check-circle',
                 'is_final' => true,
-                'sort_order' => 20
+                'sort_order' => 20,
             ]
         );
         $document->update(['document_status_id' => $issuedStatus->id]);
@@ -65,7 +66,7 @@ class TraceabilityTest extends TestCase
         $this->assertEquals($otherUser->id, $document->updated_by);
         $this->assertDatabaseHas('documents', [
             'id' => $document->id,
-            'updated_by' => $otherUser->id
+            'updated_by' => $otherUser->id,
         ]);
     }
 
@@ -87,7 +88,7 @@ class TraceabilityTest extends TestCase
     {
         $document = Document::factory()->create([
             'company_id' => $this->company->id,
-            'total' => 100
+            'total' => 100,
         ]);
 
         $document->update(['total' => 200]);
@@ -107,7 +108,7 @@ class TraceabilityTest extends TestCase
     {
         $partner = Partner::factory()->create([
             'company_id' => $this->company->id,
-            'name' => 'Original Name'
+            'name' => 'Original Name',
         ]);
 
         $partner->update(['name' => 'Updated Name']);
@@ -130,7 +131,7 @@ class TraceabilityTest extends TestCase
             'issued_by' => $this->user->id,
             'updated_by' => $updater->id,
             'cancelled_by' => $canceller->id,
-            'cancelled_at' => now()
+            'cancelled_at' => now(),
         ]);
 
         $this->assertTrue($document->creator->is($this->user));

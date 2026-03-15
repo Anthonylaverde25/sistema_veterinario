@@ -2,9 +2,9 @@
 
 namespace App\Application\Document\UseCases;
 
+use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
-use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -13,8 +13,7 @@ class CreateDocumentUseCase
     public function __construct(
         private readonly DocumentRepositoryInterface $repository,
         private readonly UpdateDocumentUseCase $updateUseCase
-    ) {
-    }
+    ) {}
 
     public function execute(CreateDocumentData $data): Document
     {
@@ -24,7 +23,7 @@ class CreateDocumentUseCase
             $createdDocument = $this->repository->create($entity);
 
             // 2. Si se está creando a partir de otros documentos, registrar vínculos y actualizar estados
-            if (!empty($data->parent_ids)) {
+            if (! empty($data->parent_ids)) {
                 $newDocTypeCode = $data->document_type_code;
                 $parentStatusKey = null;
 

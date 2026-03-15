@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Application\Roles\UseCases\service;
 
 use App\Application\Roles\UseCases\CRUD\CreateRoleUseCase;
@@ -19,9 +21,7 @@ final class RoleService
         private readonly DeleteRoleUseCase $deleteRoleUseCase,
         private readonly ListRolesUseCase $listRolesUseCase,
 
-    ) {
-    }
-
+    ) {}
 
     public function index(int $perPage = 15)
     {

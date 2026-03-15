@@ -10,6 +10,5 @@ class CreatePaymentData
         public readonly ?int $payment_method_id = null,
         public readonly ?string $reference = null,
         public readonly ?string $notes = null
-    ) {
-    }
+    ) {}
 }

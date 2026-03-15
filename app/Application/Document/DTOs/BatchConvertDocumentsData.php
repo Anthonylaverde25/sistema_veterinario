@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\Document\DTOs;
@@ -10,8 +11,7 @@ class BatchConvertDocumentsData
         public readonly int $created_by,
         public readonly ?int $number_series_id = null,
         public readonly string $status_key = 'issued',
-    ) {
-    }
+    ) {}
 
     public static function fromRequest(array $data, int $userId): self
     {

@@ -7,7 +7,6 @@ use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DepartmentTest extends TestCase
@@ -15,6 +14,7 @@ class DepartmentTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void

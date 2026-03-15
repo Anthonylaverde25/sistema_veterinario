@@ -9,8 +9,7 @@ class GetPartnerByIdUseCase
 {
     public function __construct(
         private readonly PartnerRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): ?Partner
     {

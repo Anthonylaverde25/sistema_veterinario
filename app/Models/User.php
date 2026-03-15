@@ -3,23 +3,23 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Entities\Users\User as EntityUser;
+use App\Domain\Enums\UserStatus;
 use App\Traits\Shareable;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Domain\Entities\Users\User as EntityUser;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
-use App\Domain\Enums\UserStatus;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasApiTokens, Shareable;
+    use HasApiTokens, HasFactory, Notifiable, Shareable, SoftDeletes;
 
     /** Scope por empresa activa: usuarios que pertenecen a la empresa (pivot company_user). */
     protected static function getShareableCompaniesRelation(): ?string
@@ -115,11 +115,10 @@ class User extends Authenticatable
             activeCompanyId: $this->active_company_id,
             activeCompany: $this->relationLoaded('activeCompany') && $this->activeCompany ? $this->activeCompany->toEntity() : null,
             companies: $this->relationLoaded('companies')
-            ? $this->companies->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->toArray()
-            : $this->companies()->get(['companies.id', 'companies.name'])->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->toArray(),
+            ? $this->companies->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->toArray()
+            : $this->companies()->get(['companies.id', 'companies.name'])->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->toArray(),
         );
     }
-
 
     public function companies(): BelongsToMany
     {
@@ -130,6 +129,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Department::class);
     }
+
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

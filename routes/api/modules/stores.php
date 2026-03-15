@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Store\StoreActionController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Store\StoreCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('stores')->group(function () {
     // Read operations

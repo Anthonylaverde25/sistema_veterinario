@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\TaxRate;
 
-use App\Domain\Entities\TaxRate\DTOs\{CreateTaxRateData, UpdateTaxRateData};
-use App\Models\TaxRate as EloquentTaxRate;
+use App\Domain\Entities\TaxRate\DTOs\CreateTaxRateData;
+use App\Domain\Entities\TaxRate\DTOs\UpdateTaxRateData;
 use App\Domain\Entities\TaxType\TaxType;
+use App\Models\TaxRate as EloquentTaxRate;
 
 final class TaxRate
 {

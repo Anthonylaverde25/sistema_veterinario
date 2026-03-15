@@ -33,7 +33,7 @@ class NumberSeriesSeeder extends Seeder
                     'serie' => 'A',
                     'year' => $currentYear,
                     'current_number' => 0,
-                    'terms' => 'Serie principal para ' . $docType->name,
+                    'terms' => 'Serie principal para '.$docType->name,
                 ]);
 
                 // Serie B - Secundaria (solo para algunos tipos)
@@ -44,7 +44,7 @@ class NumberSeriesSeeder extends Seeder
                         'serie' => 'B',
                         'year' => $currentYear,
                         'current_number' => 0,
-                        'terms' => 'Serie secundaria para ' . $docType->name,
+                        'terms' => 'Serie secundaria para '.$docType->name,
                     ]);
                 }
 
@@ -56,7 +56,7 @@ class NumberSeriesSeeder extends Seeder
                         'serie' => 'C',
                         'year' => $currentYear,
                         'current_number' => 0,
-                        'terms' => 'Serie de exportación para ' . $docType->name,
+                        'terms' => 'Serie de exportación para '.$docType->name,
                     ]);
                 }
             }

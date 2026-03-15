@@ -3,12 +3,12 @@
 namespace Tests\Feature\Item;
 
 use App\Models\Company;
-use App\Models\Role;
-use App\Models\User;
-use App\Models\Store;
 use App\Models\Item;
+use App\Models\Role;
+use App\Models\Store;
 use App\Models\Unit;
 use App\Models\UnitType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,8 +17,11 @@ class InventoryStockTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Store $store;
+
     private Item $item;
 
     protected function setUp(): void

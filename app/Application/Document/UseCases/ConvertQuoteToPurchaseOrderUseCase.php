@@ -2,8 +2,8 @@
 
 namespace App\Application\Document\UseCases;
 
-use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\Document;
+use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -13,14 +13,13 @@ class ConvertQuoteToPurchaseOrderUseCase
     public function __construct(
         private readonly DocumentRepositoryInterface $repository,
         private readonly CreateDocumentUseCase $createUseCase,
-    ) {
-    }
+    ) {}
 
     /**
      * Convierte un presupuesto de venta en una orden de compra en borrador.
-     * 
-     * @param int $sourceId ID del presupuesto origen (QUO).
-     * @param int $createdBy ID del usuario que realiza la conversión.
+     *
+     * @param  int  $sourceId  ID del presupuesto origen (QUO).
+     * @param  int  $createdBy  ID del usuario que realiza la conversión.
      * @return Document La orden de compra recién creada.
      */
     public function execute(int $sourceId, int $createdBy): Document
@@ -28,12 +27,12 @@ class ConvertQuoteToPurchaseOrderUseCase
         $source = $this->repository->show($sourceId);
 
         if ($source->getDocumentTypeCode() !== 'QUO') {
-            throw new InvalidArgumentException("Solo se pueden convertir presupuestos de venta (QUO).");
+            throw new InvalidArgumentException('Solo se pueden convertir presupuestos de venta (QUO).');
         }
 
         return DB::transaction(function () use ($source, $sourceId, $createdBy) {
             // 1. Transformar líneas: Mantener cantidad pero resetear precio e impuestos
-            $lines = $source->getLines()->map(fn($line) => [
+            $lines = $source->getLines()->map(fn ($line) => [
                 'item_id' => $line->getItemId(),
                 'name' => $line->getName(),
                 'quantity' => $line->getQuantity(),
@@ -54,7 +53,7 @@ class ConvertQuoteToPurchaseOrderUseCase
                 currency_id: $source->getCurrencyId(),
                 exchange_rate: $source->getExchangeRate(),
                 parent_document_id: $sourceId,
-                notes: "Generado a partir del Presupuesto: " . ($source->getNumberSerie() ?? $sourceId),
+                notes: 'Generado a partir del Presupuesto: '.($source->getNumberSerie() ?? $sourceId),
             );
 
             return $this->createUseCase->execute($purchaseOrderData);

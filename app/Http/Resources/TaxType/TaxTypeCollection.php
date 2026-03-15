@@ -7,7 +7,6 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class TaxTypeCollection extends ResourceCollection
 {
-
     public static $wrap = 'tax_types';
 
     public function toArray(Request $request): array

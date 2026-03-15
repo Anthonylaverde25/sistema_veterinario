@@ -60,7 +60,7 @@ final class Category
             isActive: (bool) $model->is_active,
             parentName: $model->relationLoaded('parent') && $model->parent ? $model->parent->name : null,
             children: $model->relationLoaded('children')
-            ? $model->children->map(fn($child) => self::fromPrimitives($child))->toArray()
+            ? $model->children->map(fn ($child) => self::fromPrimitives($child))->toArray()
             : [],
         );
     }
@@ -80,30 +80,37 @@ final class Category
     {
         return $this->id;
     }
+
     public function getCompanyId(): int
     {
         return $this->companyId;
     }
+
     public function getParentId(): ?int
     {
         return $this->parentId;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getDescription(): ?string
     {
         return $this->description;
     }
+
     public function isActive(): bool
     {
         return $this->isActive;
     }
+
     public function getParentName(): ?string
     {
         return $this->parentName;
     }
+
     public function getChildren(): array
     {
         return $this->children;

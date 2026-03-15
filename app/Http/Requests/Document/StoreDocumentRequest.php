@@ -33,6 +33,9 @@ class StoreDocumentRequest extends FormRequest
             'lines.*.discount_percentage' => 'nullable|numeric|min:0|max:100',
             'lines.*.tax_rates' => 'nullable|array',
             'lines.*.tax_rates.*' => 'exists:tax_rates,id',
+            'lines.*.source_document_id' => 'nullable|exists:documents,id',
+            'parent_ids' => 'nullable|array',
+            'parent_ids.*' => 'exists:documents,id',
         ];
     }
 }

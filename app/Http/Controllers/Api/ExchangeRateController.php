@@ -11,8 +11,7 @@ class ExchangeRateController extends Controller
 {
     public function __construct(
         private readonly ExchangeRateService $exchangeRateService
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {
@@ -25,7 +24,7 @@ class ExchangeRateController extends Controller
         }
 
         return response()->json([
-            'data' => $exchangeRates->map(fn($rate) => $rate->toPrimitives())
+            'data' => $exchangeRates->map(fn ($rate) => $rate->toPrimitives()),
         ]);
     }
 }

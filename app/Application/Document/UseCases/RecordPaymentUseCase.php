@@ -14,8 +14,7 @@ class RecordPaymentUseCase
     public function __construct(
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository
-    ) {
-    }
+    ) {}
 
     public function execute(int $documentId, CreatePaymentData $data): Payment
     {

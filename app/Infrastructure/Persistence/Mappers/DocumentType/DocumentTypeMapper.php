@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Mappers\DocumentType;
@@ -21,6 +22,7 @@ class DocumentTypeMapper
         if ($id) {
             $model = EloquentDocumentType::findOrFail($id);
             $model->fill($data);
+
             return $model;
         }
 

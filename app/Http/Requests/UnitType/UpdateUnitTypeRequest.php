@@ -14,7 +14,7 @@ class UpdateUnitTypeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'string', 'max:255', 'unique:unit_types,name,' . $this->route('id')],
+            'name' => ['sometimes', 'string', 'max:255', 'unique:unit_types,name,'.$this->route('id')],
             'applicability' => ['sometimes', 'in:physical,service,both'],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],

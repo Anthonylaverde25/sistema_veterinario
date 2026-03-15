@@ -1,26 +1,28 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Application\Companies\Services;
 
-use App\Application\Companies\UseCases\actions\ChangeActiveCompanyUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyAddressUseCase;
+use App\Application\Companies\UseCases\actions\AddCompanyBankAccountUseCase;
 use App\Application\Companies\UseCases\actions\AddCompanyContactUseCase;
+use App\Application\Companies\UseCases\actions\ChangeActiveCompanyUseCase;
 use App\Application\Companies\UseCases\actions\ChangeDefaultAddressUseCase;
 use App\Application\Companies\UseCases\actions\ChangeDefaultContactUseCase;
-use App\Application\Companies\UseCases\actions\AddCompanyBankAccountUseCase;
 use App\Application\Companies\UseCases\CRUD\CreateCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\DeleteCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\ListCompaniesUseCase;
 use App\Application\Companies\UseCases\CRUD\ShowCompanyUseCase;
 use App\Application\Companies\UseCases\CRUD\UpdateCompanyUseCase;
-use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
-use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Domain\Entities\Addresses\Address;
 use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
-use App\Domain\Entities\Contacts\Contact;
-use App\Domain\Entities\Contacts\DTOs\CreateContactData;
 use App\Domain\Entities\BankAccounts\BankAccount;
 use App\Domain\Entities\BankAccounts\DTOs\CreateBankAccountData;
+use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
+use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
+use App\Domain\Entities\Contacts\Contact;
+use App\Domain\Entities\Contacts\DTOs\CreateContactData;
 
 final class CompanyService
 {
@@ -36,8 +38,7 @@ final class CompanyService
         private readonly ChangeDefaultAddressUseCase $changeDefaultAddressUseCase,
         private readonly ChangeDefaultContactUseCase $changeDefaultContactUseCase,
         private readonly AddCompanyBankAccountUseCase $addCompanyBankAccountUseCase,
-    ) {
-    }
+    ) {}
 
     public function index(int $perPage = 15)
     {

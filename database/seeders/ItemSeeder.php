@@ -2,21 +2,21 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Item;
-use App\Models\Company;
-use App\Models\Unit;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\Family;
+use App\Models\Item;
 use App\Models\ItemPhysicalProfile;
 use App\Models\ItemServiceProfile;
+use App\Models\Unit;
+use Illuminate\Database\Seeder;
 
 class ItemSeeder extends Seeder
 {
     public function run(): void
     {
         $company = Company::first();
-        if (!$company) {
+        if (! $company) {
             return;
         }
 
@@ -55,8 +55,8 @@ class ItemSeeder extends Seeder
                     'dimension_height' => 1.7,
                     'dimension_unit' => 'cm',
                     'is_inventoriable' => true,
-                    'stock_min' => 10
-                ]
+                    'stock_min' => 10,
+                ],
             ],
             [
                 'name' => 'Dell XPS 15',
@@ -75,8 +75,8 @@ class ItemSeeder extends Seeder
                     'dimension_height' => 1.8,
                     'dimension_unit' => 'cm',
                     'is_inventoriable' => true,
-                    'stock_min' => 5
-                ]
+                    'stock_min' => 5,
+                ],
             ],
 
             // Tecnología - Periféricos
@@ -88,7 +88,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitFisico?->id,
                 'sale_price' => 650.00,
                 'purchase_price' => 450.00,
-                'attributes' => ['resolution' => '4K', 'panel' => 'IPS Black']
+                'attributes' => ['resolution' => '4K', 'panel' => 'IPS Black'],
             ],
             [
                 'name' => 'Teclado Mecánico Keychron Q1',
@@ -98,7 +98,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitFisico?->id,
                 'sale_price' => 180.00,
                 'purchase_price' => 120.00,
-                'attributes' => ['switch' => 'Gateron Brown', 'layout' => 'ANSI']
+                'attributes' => ['switch' => 'Gateron Brown', 'layout' => 'ANSI'],
             ],
             [
                 'name' => 'Mouse Logitech MX Master 3S',
@@ -108,7 +108,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitFisico?->id,
                 'sale_price' => 100.00,
                 'purchase_price' => 70.00,
-                'attributes' => ['color' => 'Graphite', 'dpi' => '8000']
+                'attributes' => ['color' => 'Graphite', 'dpi' => '8000'],
             ],
 
             // Mobiliario
@@ -120,7 +120,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitFisico?->id,
                 'sale_price' => 1400.00,
                 'purchase_price' => 950.00,
-                'attributes' => ['size' => 'B', 'color' => 'Carbon']
+                'attributes' => ['size' => 'B', 'color' => 'Carbon'],
             ],
             [
                 'name' => 'Escritorio Elevable Standing Desk',
@@ -130,7 +130,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitFisico?->id,
                 'sale_price' => 450.00,
                 'purchase_price' => 250.00,
-                'attributes' => ['width' => '140cm', 'motor' => 'Dual']
+                'attributes' => ['width' => '140cm', 'motor' => 'Dual'],
             ],
 
             // Servicios
@@ -142,7 +142,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitServicio?->id,
                 'sale_price' => 150.00,
                 'purchase_price' => 0.00,
-                'attributes' => ['seniority' => 'Senior Consultant']
+                'attributes' => ['seniority' => 'Senior Consultant'],
             ],
             [
                 'name' => 'Desarrollo de Feature Personalizada',
@@ -152,7 +152,7 @@ class ItemSeeder extends Seeder
                 'unit_id' => $unitServicio?->id,
                 'sale_price' => 500.00,
                 'purchase_price' => 0.00,
-                'attributes' => ['stack' => 'Laravel + React']
+                'attributes' => ['stack' => 'Laravel + React'],
             ],
             [
                 'name' => 'Mantenimiento Preventivo Servidores',
@@ -165,8 +165,8 @@ class ItemSeeder extends Seeder
                 'attributes' => ['scope' => 'On-site'],
                 'service_profile' => [
                     'estimated_time' => 240,
-                    'req_scheduling' => true
-                ]
+                    'req_scheduling' => true,
+                ],
             ],
 
             // Oficina
@@ -183,9 +183,9 @@ class ItemSeeder extends Seeder
                     'barcode' => '7891234567890',
                     'weight' => 2.50,
                     'is_inventoriable' => true,
-                    'stock_min' => 50
-                ]
-            ]
+                    'stock_min' => 50,
+                ],
+            ],
         ];
 
         foreach ($items as $data) {
@@ -206,7 +206,7 @@ class ItemSeeder extends Seeder
                         ['item_id' => $item->id],
                         $profileData
                     );
-                } else if ($item->type === 'service') {
+                } elseif ($item->type === 'service') {
                     ItemServiceProfile::updateOrCreate(
                         ['item_id' => $item->id],
                         $profileData

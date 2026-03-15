@@ -8,8 +8,7 @@ class IndexDocumentsUseCase
 {
     public function __construct(
         private readonly DocumentRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(array $filters = []): array
     {

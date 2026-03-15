@@ -8,8 +8,8 @@ use App\Domain\Entities\Roles\DTOs\UpdateRoleData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Roles\StoreRoleRequest;
 use App\Http\Requests\Roles\UpdateRoleRequest;
-use App\Http\Resources\Roles\RoleResource;
 use App\Http\Resources\Roles\RoleCollection;
+use App\Http\Resources\Roles\RoleResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,8 +17,7 @@ class RoleCrudController extends Controller
 {
     public function __construct(
         private readonly RoleService $service
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): RoleCollection
     {
@@ -49,16 +48,16 @@ class RoleCrudController extends Controller
     {
         $data = UpdateRoleData::fromArray($request->validated());
         $role = $this->service->update($id, $data);
+
         return new RoleResource($role);
     }
-
 
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);
 
         return response()->json([
-            'message' => 'Role deleted successfully'
+            'message' => 'Role deleted successfully',
         ], 200);
     }
 }

@@ -1,6 +1,6 @@
 <?php
-namespace App\Enums;
 
+namespace App\Enums;
 
 enum TaxOperation: string
 {
@@ -14,5 +14,4 @@ enum TaxOperation: string
             self::SUBTRACT => 'Restar al total',
         };
     }
-
 }

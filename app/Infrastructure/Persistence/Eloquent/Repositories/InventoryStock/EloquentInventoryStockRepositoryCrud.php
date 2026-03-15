@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\InventoryStock;
+
 use App\Domain\Entities\InventoryStock\InventoryStock;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Mappers\InventoryStockMapper;
@@ -12,20 +14,23 @@ class EloquentInventoryStockRepositoryCrud implements InventoryStockRepositoryIn
     public function index(): array
     {
         $stocks = EloquentInventoryStock::with($this->relations)
-            ->whereHas('store', fn($q) => $q->where('company_id', auth()->user()->active_company_id))
+            ->whereHas('store', fn ($q) => $q->where('company_id', auth()->user()->active_company_id))
             ->get();
-        return $stocks->map(fn(EloquentInventoryStock $m) => InventoryStockMapper::toDomain($m))->toArray();
+
+        return $stocks->map(fn (EloquentInventoryStock $m) => InventoryStockMapper::toDomain($m))->toArray();
     }
 
     public function show(int $id): ?InventoryStock
     {
         $model = EloquentInventoryStock::with($this->relations)->find($id);
+
         return $model ? InventoryStockMapper::toDomain($model) : null;
     }
 
     public function create(InventoryStock $entity): InventoryStock
     {
         $model = EloquentInventoryStock::create($entity->toPrimitives());
+
         return InventoryStockMapper::toDomain($model->load($this->relations));
     }
 
@@ -33,6 +38,7 @@ class EloquentInventoryStockRepositoryCrud implements InventoryStockRepositoryIn
     {
         $model = EloquentInventoryStock::findOrFail($entity->getId());
         $model->update($entity->toPrimitives());
+
         return InventoryStockMapper::toDomain($model->fresh()->load($this->relations));
     }
 

@@ -32,12 +32,14 @@ class CreateAdminDatabaseCommand extends Command
 
         if ($name === '') {
             $this->error('El nombre de la base de datos no puede estar vacío.');
+
             return self::FAILURE;
         }
 
         $driver = config('database.connections.admin.driver', 'mysql');
         if ($driver !== 'mysql' && $driver !== 'mariadb') {
-            $this->error('Este comando solo soporta MySQL/MariaDB. Conexión actual: ' . $driver);
+            $this->error('Este comando solo soporta MySQL/MariaDB. Conexión actual: '.$driver);
+
             return self::FAILURE;
         }
 
@@ -49,16 +51,18 @@ class CreateAdminDatabaseCommand extends Command
         try {
             DB::connection('temp_admin_creator')->getPdo();
         } catch (\Throwable $e) {
-            $this->error('No se pudo conectar al servidor de base de datos: ' . $e->getMessage());
+            $this->error('No se pudo conectar al servidor de base de datos: '.$e->getMessage());
+
             return self::FAILURE;
         }
 
         $this->info("Creando base de datos: <comment>{$name}</comment>");
 
         try {
-            DB::connection('temp_admin_creator')->statement("CREATE DATABASE IF NOT EXISTS `" . str_replace('`', '``', $name) . "`");
+            DB::connection('temp_admin_creator')->statement('CREATE DATABASE IF NOT EXISTS `'.str_replace('`', '``', $name).'`');
         } catch (\Throwable $e) {
-            $this->error('Error al crear la base de datos: ' . $e->getMessage());
+            $this->error('Error al crear la base de datos: '.$e->getMessage());
+
             return self::FAILURE;
         }
 
@@ -79,13 +83,14 @@ class CreateAdminDatabaseCommand extends Command
 
         if ($exit !== 0) {
             $this->error('Error al ejecutar migraciones del panel admin.');
+
             return self::FAILURE;
         }
         $this->line(Artisan::output());
 
         $this->newLine();
-        $this->info("<fg=green>Base de datos admin listada.</>");
-        $this->info("Configura en tu <comment>.env</comment>:");
+        $this->info('<fg=green>Base de datos admin listada.</>');
+        $this->info('Configura en tu <comment>.env</comment>:');
         $this->line("  DB_ADMIN_DATABASE={$name}");
         $this->newLine();
 

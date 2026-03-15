@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\Users\{UserCrudController, UserActionsController};
+use App\Http\Controllers\Api\Users\UserActionsController;
+use App\Http\Controllers\Api\Users\UserCrudController;
 use Illuminate\Support\Facades\Route;
 
 // CRUD Routes

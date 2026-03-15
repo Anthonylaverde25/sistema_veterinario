@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class NumberSeriesUpdatedResource extends JsonResource
 {
     public static $wrap = 'serie';
+
     public function toArray(Request $request): array
     {
         /** @var NumberSeries $serie */

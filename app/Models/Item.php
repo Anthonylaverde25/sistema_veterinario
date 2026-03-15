@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Item extends Model
 {
     use Shareable;
+
     protected $fillable = [
         'company_id',
         'sku',
@@ -20,7 +21,7 @@ class Item extends Model
         'sale_price',
         'purchase_price',
         'is_active',
-        'attributes'
+        'attributes',
     ];
 
     protected $casts = [

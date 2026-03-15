@@ -41,11 +41,13 @@ class TenantDatabaseCommand extends Command
             $this->line('    php artisan tenant:db --tenant=https://cliente.test --migrate --seed');
             $this->line('    php artisan tenant:db --all --migrate');
             $this->line('    php artisan tenant:db --tenant=cliente.test --fresh --seed --force');
+
             return self::FAILURE;
         }
 
         if ($tenantOption !== null && $all) {
             $this->error('Usa solo --tenant= o --all, no ambos.');
+
             return self::FAILURE;
         }
 
@@ -58,6 +60,7 @@ class TenantDatabaseCommand extends Command
 
         if (! $create && ! $migrate && ! $fresh) {
             $this->error('Indica al menos una acción: --create, --migrate o --fresh.');
+
             return self::FAILURE;
         }
 
@@ -68,10 +71,11 @@ class TenantDatabaseCommand extends Command
         $tenants = $this->resolveTenants($tenantOption, $all);
         if ($tenants->isEmpty()) {
             $this->error('No se encontraron tenants.');
+
             return self::FAILURE;
         }
 
-        $this->info('Tenants a procesar: ' . $tenants->count());
+        $this->info('Tenants a procesar: '.$tenants->count());
         $failed = 0;
 
         foreach ($tenants as $tenant) {
@@ -83,7 +87,7 @@ class TenantDatabaseCommand extends Command
                 $this->runForTenant($tenant, $create, $migrate, $fresh, $seed, $seeder);
                 $this->info("OK: {$label}");
             } catch (\Throwable $e) {
-                $this->error("Error: " . $e->getMessage());
+                $this->error('Error: '.$e->getMessage());
                 if ($this->output->isVerbose()) {
                     $this->line($e->getTraceAsString());
                 }
@@ -94,9 +98,11 @@ class TenantDatabaseCommand extends Command
         $this->newLine();
         if ($failed > 0) {
             $this->warn("Completado con {$failed} error(es).");
+
             return self::FAILURE;
         }
         $this->info('Todos los tenants procesados correctamente.');
+
         return self::SUCCESS;
     }
 
@@ -110,6 +116,7 @@ class TenantDatabaseCommand extends Command
         }
 
         $tenant = $this->resolver->getTenantByIdentifier(trim($tenantOption));
+
         return collect([$tenant]);
     }
 
@@ -167,7 +174,7 @@ class TenantDatabaseCommand extends Command
             '--force' => true,
         ]);
         if ($exit !== 0) {
-            throw new \RuntimeException('Error en migrate: ' . Artisan::output());
+            throw new \RuntimeException('Error en migrate: '.Artisan::output());
         }
         $this->line(trim(Artisan::output()));
     }
@@ -181,7 +188,7 @@ class TenantDatabaseCommand extends Command
             '--force' => true,
         ]);
         if ($exit !== 0) {
-            throw new \RuntimeException('Error en migrate:fresh: ' . Artisan::output());
+            throw new \RuntimeException('Error en migrate:fresh: '.Artisan::output());
         }
         $this->line(trim(Artisan::output()));
     }
@@ -198,7 +205,7 @@ class TenantDatabaseCommand extends Command
         }
         $exit = Artisan::call('db:seed', $params);
         if ($exit !== 0) {
-            throw new \RuntimeException('Error en db:seed: ' . Artisan::output());
+            throw new \RuntimeException('Error en db:seed: '.Artisan::output());
         }
         $this->line(trim(Artisan::output()));
     }

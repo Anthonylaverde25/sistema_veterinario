@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\TaxRate\DTOs;
 
 final readonly class UpdateTaxRateData
@@ -8,8 +10,7 @@ final readonly class UpdateTaxRateData
         public ?int $taxTypeId = null,
         public ?string $name = null,
         public ?float $percentage = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

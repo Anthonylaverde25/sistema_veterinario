@@ -2,16 +2,15 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\User;
 
-use App\Models\User as UserModel;
 use App\Domain\Entities\Users\User;
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
+use App\Models\User as UserModel;
 
 class EloquentUserRepository implements UserRepositoryInterface
 {
     public function show(int $id): User
     {
         $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->findOrFail($id);
-
 
         return $model->toEntity();
     }
@@ -21,7 +20,7 @@ class EloquentUserRepository implements UserRepositoryInterface
         return UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])
             ->ForActiveCompany()
             ->get()
-            ->map(fn($model) => $model->toEntity())
+            ->map(fn ($model) => $model->toEntity())
             ->toArray();
     }
 

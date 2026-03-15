@@ -10,12 +10,12 @@ class UpdateRoleUseCase
 {
     public function __construct(
         private readonly RoleRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id, UpdateRoleData $data): Role
     {
         $updatedRole = Role::update($id, $data);
+
         return $this->repository->update($updatedRole);
     }
 }

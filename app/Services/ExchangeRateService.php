@@ -9,8 +9,7 @@ class ExchangeRateService
 {
     public function __construct(
         private readonly ExchangeRateRepositoryInterface $exchangeRateRepository
-    ) {
-    }
+    ) {}
 
     public function index(): Collection
     {

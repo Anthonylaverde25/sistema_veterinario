@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\PaymentMethod;
 
-use App\Models\PaymentMethod as EloquentPaymentMethod;
 use App\Domain\Entities\PaymentMethods\PaymentMethod;
+use App\Models\PaymentMethod as EloquentPaymentMethod;
 
 class PaymentMethodMapper
 {

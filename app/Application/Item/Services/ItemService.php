@@ -19,25 +19,28 @@ class ItemService
         private DeleteItemUseCase $deleteUseCase,
         private GetItemByIdUseCase $getByIdUseCase,
         private GetAllItemsUseCase $getAllUseCase,
-    ) {
-    }
+    ) {}
 
     public function create(CreateItemData $data): Item
     {
         return $this->createUseCase->execute($data);
     }
+
     public function update(int $id, UpdateItemData $data): Item
     {
         return $this->updateUseCase->execute($id, $data);
     }
+
     public function delete(int $id): bool
     {
         return $this->deleteUseCase->execute($id);
     }
+
     public function show(int $id): ?Item
     {
         return $this->getByIdUseCase->execute($id);
     }
+
     public function index(): array
     {
         return $this->getAllUseCase->execute();

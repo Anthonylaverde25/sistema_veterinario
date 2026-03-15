@@ -1,30 +1,30 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Roles;
 
-
-use App\Domain\Entities\Roles\DTOs\{CreateRoleData, UpdateRoleData};
+use App\Domain\Entities\Roles\DTOs\CreateRoleData;
+use App\Domain\Entities\Roles\DTOs\UpdateRoleData;
 use App\Models\Role as EloquentRole;
 
 final class Role
 {
     private function __construct(
-        private int|null $id,
+        private ?int $id,
         private string $name,
         private string $code,
         private string $description,
         private bool $active,
 
-    ) {
-    }
-
+    ) {}
 
     /**
      * Summary of create
-     * @param CreateRoleData $data
+     *
      * @return Role
-     * El propio objeto se encarga de validar los datos al momento de crearlo, momento previo a la persistencia de los datos
-     * de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
+     *              El propio objeto se encarga de validar los datos al momento de crearlo, momento previo a la persistencia de los datos
+     *              de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
      */
     public static function create(CreateRoleData $data): self
     {
@@ -39,12 +39,11 @@ final class Role
 
     /**
      * Summary of update
-     * @param UpdateRoleData $data
+     *
      * @return Role
-     * El propio objeto se encarga de validar los datos al momento de actualizarlos, momento previo a la persistencia de los datos
-     * de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
+     *              El propio objeto se encarga de validar los datos al momento de actualizarlos, momento previo a la persistencia de los datos
+     *              de esta manera nos aseguramos que nuestra entidad este mapeada correctamente
      */
-
     public static function update(int $id, UpdateRoleData $data): self
     {
         return new self(
@@ -56,10 +55,8 @@ final class Role
         );
     }
 
-
     /**
      * La idea de este metodo es convertir un array en un objeto de entidad
-     * @return Role
      */
     public static function fromPrimitives(EloquentRole $role): self
     {
@@ -71,7 +68,6 @@ final class Role
             active: (bool) $role->is_active
         );
     }
-
 
     public function getId(): int
     {
@@ -119,4 +115,3 @@ final class Role
         $this->active = $active;
     }
 }
-

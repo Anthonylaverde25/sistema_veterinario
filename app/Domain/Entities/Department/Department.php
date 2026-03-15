@@ -10,7 +10,7 @@ class Department
     private array $children = [];
 
     public function __construct(
-        private readonly ?int $id = null,
+        private readonly ?int $id,
         private readonly int $companyId,
         private readonly string $name,
         private readonly ?string $code = null,
@@ -22,8 +22,7 @@ class Department
         private readonly ?Department $parent = null,
         private readonly ?array $userIds = null,
         private readonly ?array $users = null,
-    ) {
-    }
+    ) {}
 
     public function getId(): ?int
     {
@@ -94,7 +93,7 @@ class Department
     }
 
     /**
-     * @param self[] $children
+     * @param  self[]  $children
      */
     public function setChildren(array $children): void
     {

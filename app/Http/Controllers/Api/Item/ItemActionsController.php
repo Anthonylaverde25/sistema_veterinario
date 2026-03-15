@@ -10,15 +10,13 @@ use App\Models\ItemPhysicalProfile;
 
 class ItemActionsController extends Controller
 {
-    public function __construct(private ItemService $service)
-    {
-    }
+    public function __construct(private ItemService $service) {}
 
     public function updateStockAlert(UpdateStockAlertRequest $request, int $id)
     {
         $profile = ItemPhysicalProfile::where('item_id', $id)->first();
 
-        if (!$profile) {
+        if (! $profile) {
             return response()->json(['message' => 'Este artículo no tiene perfil físico'], 404);
         }
 

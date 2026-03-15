@@ -2,9 +2,8 @@
 
 namespace App\Application\Document\UseCases;
 
-use App\Domain\Entities\Document\DTOs\CreateDocumentData;
-use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
+use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
@@ -35,19 +34,18 @@ class ConvertDocumentUseCase
         private readonly DocumentRepositoryInterface $repository,
         private readonly CreateDocumentUseCase $createUseCase,
         private readonly UpdateDocumentUseCase $updateUseCase,
-    ) {
-    }
+    ) {}
 
     /**
      * Convierte un albarán entregado/recibido en su correspondiente factura.
      *
-     * @param  int  $sourceId   ID del albarán origen.
+     * @param  int  $sourceId  ID del albarán origen.
      * @param  int  $createdBy  ID del usuario que realiza la conversión.
-     * @param  int|null $numberSeriesId Serie de numeración para el nuevo documento.
-     * @param  string $statusKey  Estado inicial del nuevo documento (por defecto draft).
-     * @return Document         El documento de factura recién creado.
+     * @param  int|null  $numberSeriesId  Serie de numeración para el nuevo documento.
+     * @param  string  $statusKey  Estado inicial del nuevo documento (por defecto draft).
+     * @return Document El documento de factura recién creado.
      *
-     * @throws InvalidArgumentException  Si el documento origen no es válido para conversión.
+     * @throws InvalidArgumentException Si el documento origen no es válido para conversión.
      */
     public function execute(int $sourceId, int $createdBy, ?int $numberSeriesId = null, string $statusKey = 'issued'): Document
     {
@@ -57,7 +55,7 @@ class ConvertDocumentUseCase
         $sourceStatus = $source->getStatus()['key'] ?? '';
 
         // ── Validaciones de negocio ───────────────────────────────────────
-        if (!in_array($sourceCode, self::ALLOWED_SOURCES)) {
+        if (! in_array($sourceCode, self::ALLOWED_SOURCES)) {
             throw new InvalidArgumentException(
                 "Solo se pueden convertir albaranes o presupuestos aprobados. Tipo recibido: {$sourceCode}"
             );
@@ -74,7 +72,7 @@ class ConvertDocumentUseCase
         return DB::transaction(function () use ($source, $sourceCode, $sourceId, $createdBy, $numberSeriesId, $statusKey) {
 
             // 1. Construir líneas para el nuevo documento
-            $lines = $source->getLines()->map(fn($line) => [
+            $lines = $source->getLines()->map(fn ($line) => [
                 'item_id' => $line->getItemId(),
                 'name' => $line->getName(),
                 'quantity' => $line->getQuantity(),
@@ -82,7 +80,7 @@ class ConvertDocumentUseCase
                 'discount_percentage' => $line->getDiscountPercentage(),
                 // DocumentLineTax is a domain entity — use getTaxRateId() not array pluck
                 'tax_ids' => $line->getTaxes()
-                    ->map(fn($tax) => $tax->getTaxRateId())
+                    ->map(fn ($tax) => $tax->getTaxRateId())
                     ->filter()
                     ->values()
                     ->toArray(),

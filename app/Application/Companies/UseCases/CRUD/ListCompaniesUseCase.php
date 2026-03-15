@@ -9,8 +9,7 @@ class ListCompaniesUseCase
 {
     public function __construct(
         private readonly CompanyRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $perPage = 15): LengthAwarePaginator
     {

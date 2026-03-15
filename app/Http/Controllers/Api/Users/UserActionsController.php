@@ -15,14 +15,14 @@ class UserActionsController extends Controller
     public function activate(int $id): UserResource
     {
         $user = $this->service->activate($id);
-        
+
         return new UserResource($user);
     }
 
     public function deactivate(int $id): UserResource
     {
         $user = $this->service->deactivate($id);
-        
+
         return new UserResource($user);
     }
 }

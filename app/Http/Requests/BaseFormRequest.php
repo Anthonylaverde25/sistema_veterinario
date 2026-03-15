@@ -8,8 +8,6 @@ abstract class BaseFormRequest extends FormRequest
 {
     /**
      * Get the validated data with company_id automatically merged from authenticated user
-     *
-     * @return array
      */
     public function validatedWithCompany(): array
     {

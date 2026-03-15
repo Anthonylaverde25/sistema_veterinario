@@ -1,8 +1,11 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\TaxType;
 
-use App\Domain\Entities\TaxType\DTOs\{CreateTaxTypeData, UpdateTaxTypeData};
+use App\Domain\Entities\TaxType\DTOs\CreateTaxTypeData;
+use App\Domain\Entities\TaxType\DTOs\UpdateTaxTypeData;
 use App\Enums\TaxOperation;
 use App\Models\TaxType as EloquentTaxType;
 

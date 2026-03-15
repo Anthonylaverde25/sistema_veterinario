@@ -9,8 +9,7 @@ class UpdateUnitTypeData
         public readonly ?string $applicability = null,
         public readonly ?string $description = null,
         public readonly ?bool $isActive = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

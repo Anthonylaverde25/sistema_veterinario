@@ -1,29 +1,28 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\BankAccounts;
 
-
-use App\Domain\Entities\BankAccounts\DTOs\{CreateBankAccountData, UpdateBankAccountData};
+use App\Domain\Entities\BankAccounts\DTOs\CreateBankAccountData;
+use App\Domain\Entities\BankAccounts\DTOs\UpdateBankAccountData;
 use App\Models\BankAccount as EloquentBankAccount;
 
 final class BankAccount
 {
     private function __construct(
-        private readonly int|null $id,
+        private readonly ?int $id,
         private readonly string $name,
         private readonly string $accountHolder,
         private readonly string $accountNumber,
-        private readonly string|null $swift,
+        private readonly ?string $swift,
         private readonly bool $default,
-        private readonly int|null $bankableId,
-        private readonly string|null $bankableType,
-    ) {
-    }
+        private readonly ?int $bankableId,
+        private readonly ?string $bankableType,
+    ) {}
 
     /**
      * Create a new BankAccount entity
-     * @param CreateBankAccountData $data
-     * @return BankAccount
      */
     public static function create(CreateBankAccountData $data): self
     {
@@ -41,9 +40,6 @@ final class BankAccount
 
     /**
      * Update an existing BankAccount entity
-     * @param int $id
-     * @param UpdateBankAccountData $data
-     * @return BankAccount
      */
     public static function update(int $id, UpdateBankAccountData $data): self
     {
@@ -61,8 +57,6 @@ final class BankAccount
 
     /**
      * Convert Eloquent model to domain entity
-     * @param EloquentBankAccount $bankAccount
-     * @return BankAccount
      */
     public static function fromPrimitives(EloquentBankAccount $bankAccount): self
     {

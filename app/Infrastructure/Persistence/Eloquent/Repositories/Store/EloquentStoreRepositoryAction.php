@@ -11,6 +11,7 @@ class EloquentStoreRepositoryAction implements StoreRepositoryInterfaceAction
     {
         $store = EloquentStore::findOrFail($id);
         $store->is_active = $status;
+
         return $store->save();
     }
 }

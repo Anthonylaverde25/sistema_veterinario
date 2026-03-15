@@ -17,8 +17,7 @@ class Payment
         public readonly ?string $notes,
         public readonly int $created_by,
         public readonly ?string $created_at = null
-    ) {
-    }
+    ) {}
 
     public static function create(
         int $document_id,

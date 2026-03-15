@@ -11,14 +11,12 @@ use App\Http\Requests\Partner\UpdatePartnerRequest;
 use App\Http\Resources\Partner\PartnerCollection;
 use App\Http\Resources\Partner\PartnerResource;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class PartnerCrudController extends Controller
 {
     public function __construct(
         private readonly PartnerService $service
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -41,7 +39,7 @@ class PartnerCrudController extends Controller
     {
         $partner = $this->service->show($id);
 
-        if (!$partner) {
+        if (! $partner) {
             return response()->json(['message' => 'Partner not found'], 404);
         }
 

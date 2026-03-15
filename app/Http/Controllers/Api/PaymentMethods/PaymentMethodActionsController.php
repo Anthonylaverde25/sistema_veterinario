@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\API\PaymentMethods;
 
+use App\Application\PaymentMethods\Services\PaymentMethodService;
 use App\Domain\Entities\PaymentMethods\DTOs\CreatePaymentMethodData;
 use App\Domain\Entities\PaymentMethods\DTOs\UpdatePaymentMethodData;
 use App\Http\Controllers\Controller;
-use App\Application\PaymentMethods\Services\PaymentMethodService;
 use App\Http\Requests\PaymentMethods\StorePaymentMethodRequest;
-use App\Http\Resources\PaymentMethods\PaymentMethodResource;
 use App\Http\Resources\PaymentMethods\PaymentMethodCreatedResource;
+use App\Http\Resources\PaymentMethods\PaymentMethodResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,8 +16,7 @@ class PaymentMethodActionsController extends Controller
 {
     public function __construct(
         private readonly PaymentMethodService $paymentMethodService
-    ) {
-    }
+    ) {}
 
     public function store(StorePaymentMethodRequest $request)
     {
@@ -48,6 +47,7 @@ class PaymentMethodActionsController extends Controller
     public function destroy(int $id): JsonResponse
     {
         $this->paymentMethodService->delete($id);
+
         return response()->json(null, 204);
     }
 

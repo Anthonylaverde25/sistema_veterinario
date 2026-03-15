@@ -8,8 +8,7 @@ class DeleteDocumentUseCase
 {
     public function __construct(
         private readonly DocumentRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

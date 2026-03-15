@@ -2,8 +2,8 @@
 
 namespace App\Listeners\Users;
 
-use App\Infrastructure\Notifications\Users\UserWelcomeNotification;
 use App\Infrastructure\Events\Users\UserCreated;
+use App\Infrastructure\Notifications\Users\UserWelcomeNotification;
 
 class SendWelcomeEmailListener
 {

@@ -14,14 +14,13 @@ class FileTypeCrudController extends Controller
 {
     public function __construct(
         private readonly FileTypeService $fileTypeService
-    ) {
-    }
+    ) {}
 
     public function index(): JsonResponse
     {
         $fileTypes = $this->fileTypeService->index();
 
-        return response()->json(array_map(fn($fileType) => $fileType->toPrimitives(), $fileTypes));
+        return response()->json(array_map(fn ($fileType) => $fileType->toPrimitives(), $fileTypes));
     }
 
     public function store(StoreFileTypeRequest $request): JsonResponse
@@ -36,7 +35,7 @@ class FileTypeCrudController extends Controller
     {
         $fileType = $this->fileTypeService->show($id);
 
-        if (!$fileType) {
+        if (! $fileType) {
             return response()->json(['message' => 'Not found'], 404);
         }
 

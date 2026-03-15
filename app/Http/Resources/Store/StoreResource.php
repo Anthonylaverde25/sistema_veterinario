@@ -18,7 +18,7 @@ class StoreResource extends JsonResource
             'name' => $this->getName(),
             'code' => $this->getCode(),
             'is_active' => $this->getIsActive(),
-            'address' => !empty($this->getAddresses()) ? (new AddressResource($this->getAddresses()[0]))->resolve() : null,
+            'address' => ! empty($this->getAddresses()) ? (new AddressResource($this->getAddresses()[0]))->resolve() : null,
         ];
     }
 }

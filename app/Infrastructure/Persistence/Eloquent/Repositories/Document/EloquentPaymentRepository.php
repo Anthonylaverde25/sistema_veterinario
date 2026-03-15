@@ -21,7 +21,7 @@ class EloquentPaymentRepository implements PaymentRepositoryInterface
     {
         return DocumentPayment::where('document_id', $documentId)
             ->get()
-            ->map(fn($model) => PaymentMapper::toDomain($model));
+            ->map(fn ($model) => PaymentMapper::toDomain($model));
     }
 
     public function getTotalPaidByDocumentId(int $documentId): float

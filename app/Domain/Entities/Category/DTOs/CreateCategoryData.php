@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Domain\Entities\Category\DTOs;
+
 class CreateCategoryData
 {
     public function __construct(
@@ -8,8 +10,7 @@ class CreateCategoryData
         public readonly string $name,
         public readonly ?string $description = null,
         public readonly bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

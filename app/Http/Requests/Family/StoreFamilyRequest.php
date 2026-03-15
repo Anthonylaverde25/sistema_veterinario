@@ -33,6 +33,7 @@ class StoreFamilyRequest extends FormRequest
     {
         $validated = parent::validated($key, $default);
         $validated['company_id'] = \Illuminate\Support\Facades\Auth::user()->active_company_id;
+
         return $validated;
     }
 }

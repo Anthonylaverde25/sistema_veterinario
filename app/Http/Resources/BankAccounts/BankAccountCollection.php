@@ -7,13 +7,13 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class BankAccountCollection extends ResourceCollection
 {
-
-
     public static $wrap = 'bank_accounts';
+
     public function toArray(Request $request): array
     {
         return parent::toArray($request);
     }
+
     public function with(Request $request): array
     {
         return [
@@ -27,6 +27,4 @@ class BankAccountCollection extends ResourceCollection
             ],
         ];
     }
-
-
 }

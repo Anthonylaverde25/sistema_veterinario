@@ -4,18 +4,17 @@ namespace Database\Seeders;
 
 use App\Application\StockMovement\UseCases\RegisterStockMovementUseCase;
 use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
+use App\Domain\Enums\StockMovementType;
 use App\Models\Item;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use App\Domain\Enums\StockMovementType;
 
 class StockMovementSeeder extends Seeder
 {
     public function __construct(
         private RegisterStockMovementUseCase $registerStockMovementUseCase
-    ) {
-    }
+    ) {}
 
     /**
      * Run the database seeds.
@@ -66,7 +65,7 @@ class StockMovementSeeder extends Seeder
                 source_store_id: $storeA->id,
                 destination_store_id: null,
                 quantity: 10,
-                type: StockMovementType::EXIT ,
+                type: StockMovementType::EXIT,
                 reason: 'sale',
                 reference: 'VEN-001',
                 user_id: $user->id,

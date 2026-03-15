@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Domain\Entities\BankAccounts\DTOs;
 
 final readonly class UpdateBankAccountData
@@ -9,9 +10,7 @@ final readonly class UpdateBankAccountData
         public string $accountNumber,
         public ?string $swift,
         public bool $isDefault = false,
-    ) {
-    }
-
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -23,7 +22,6 @@ final readonly class UpdateBankAccountData
             isDefault: $data['default'] ?? false,
         );
     }
-
 
     public function toArray(): array
     {

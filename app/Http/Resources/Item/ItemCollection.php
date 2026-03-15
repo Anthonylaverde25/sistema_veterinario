@@ -23,7 +23,7 @@ class ItemCollection extends ResourceCollection
                 'unit_name' => $item->getUnitName(),
                 'partner_id' => $item->getPartnerId(),
                 'partner_name' => $item->getPartnerName(),
-                'partners' => array_map(fn($p) => [
+                'partners' => array_map(fn ($p) => [
                     'id' => $p['id'],
                     'name' => $p['name'],
                     'is_default' => $p['is_default'],

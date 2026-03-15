@@ -2,8 +2,8 @@
 
 namespace App\Application\Department\UseCases;
 
-use App\Domain\Entities\Department\UpdateDepartmentData;
 use App\Domain\Entities\Department\Department;
+use App\Domain\Entities\Department\UpdateDepartmentData;
 use App\Domain\Interfaces\Department\DepartmentRepositoryInterface;
 use Illuminate\Validation\ValidationException;
 
@@ -11,14 +11,13 @@ class UpdateDepartmentUseCase
 {
     public function __construct(
         private readonly DepartmentRepositoryInterface $departmentRepository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id, UpdateDepartmentData $data): Department
     {
         $existingDepartment = $this->departmentRepository->find($id);
 
-        if (!$existingDepartment) {
+        if (! $existingDepartment) {
             throw ValidationException::withMessages([
                 'department_id' => ['Department not found.'],
             ]);

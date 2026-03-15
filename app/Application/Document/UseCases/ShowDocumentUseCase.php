@@ -9,8 +9,7 @@ class ShowDocumentUseCase
 {
     public function __construct(
         private readonly DocumentRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(int $id): Document
     {

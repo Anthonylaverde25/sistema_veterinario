@@ -8,8 +8,7 @@ class UpdateUnitData
         public readonly ?int $unitTypeId,
         public readonly ?string $code,
         public readonly ?string $name,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -26,6 +25,6 @@ class UpdateUnitData
             'unit_type_id' => $this->unitTypeId,
             'code' => $this->code,
             'name' => $this->name,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 }

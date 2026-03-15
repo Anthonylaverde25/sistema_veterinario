@@ -23,7 +23,7 @@ class CurrencyMapper
 
     public static function toEloquent(Currency $currency): EloquentCurrency
     {
-        $eloquentCurrency = new EloquentCurrency();
+        $eloquentCurrency = new EloquentCurrency;
         if ($currency->getId()) {
             $eloquentCurrency->id = $currency->getId();
         }

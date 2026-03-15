@@ -14,6 +14,7 @@ class BankAccountResource extends JsonResource
     }
 
     public static $wrap = 'bank_account';
+
     public function toArray(Request $request): array
     {
         $bankAccount = $this->resource;
@@ -26,7 +27,4 @@ class BankAccountResource extends JsonResource
             'swift' => $bankAccount->getSwift(),
         ];
     }
-
-
-
 }

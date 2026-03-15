@@ -10,8 +10,7 @@ class CreateCompanyUseCase
 {
     public function __construct(
         private readonly CompanyRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateCompanyData $data): Company
     {

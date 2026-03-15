@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\DocumentTypes\DocumentTypeCrudController;
 use App\Http\Controllers\API\DocumentTypes\DocumentTypeActionsController;
+use App\Http\Controllers\API\DocumentTypes\DocumentTypeCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('document-types')->group(function () {
     Route::get('/', [DocumentTypeCrudController::class, 'index']);

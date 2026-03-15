@@ -8,7 +8,6 @@ use App\Infrastructure\Persistence\Eloquent\Repositories\Partner\EloquentPartner
 use App\Models\Company;
 use App\Models\Partner as EloquentPartner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class EloquentPartnerRepositoryCrudTest extends TestCase
@@ -16,12 +15,13 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
     use RefreshDatabase;
 
     private EloquentPartnerRepositoryCrud $repository;
+
     private Company $company;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->repository = new EloquentPartnerRepositoryCrud();
+        $this->repository = new EloquentPartnerRepositoryCrud;
         $this->company = Company::create(['name' => 'Test Company']);
     }
 
@@ -39,7 +39,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             contacts: [['email' => 'test@example.com', 'phone' => '123456789']],
             // Valid bank account data with all required fields
             bankAccounts: [
-                ['account_number' => 'ES123', 'name' => 'Test Bank', 'account_holder' => 'Holder Name']
+                ['account_number' => 'ES123', 'name' => 'Test Bank', 'account_holder' => 'Holder Name'],
             ]
         );
 
@@ -109,7 +109,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             payment_method_id: null,
             bankAccounts: [
                 ['id' => $oldBankId, 'account_number' => 'UPDATED123', 'name' => 'Updated Bank', 'account_holder' => 'Old Holder'], // Update
-                ['account_number' => 'NEW456', 'name' => 'New Bank', 'account_holder' => 'New Holder'] // Create
+                ['account_number' => 'NEW456', 'name' => 'New Bank', 'account_holder' => 'New Holder'], // Create
             ]
         );
 
@@ -121,12 +121,12 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
         // Check Update
         $this->assertDatabaseHas('bank_accounts', [
             'id' => $oldBankId,
-            'account_number' => 'UPDATED123'
+            'account_number' => 'UPDATED123',
         ]);
 
         // Check Creation
         $this->assertDatabaseHas('bank_accounts', [
-            'account_number' => 'NEW456'
+            'account_number' => 'NEW456',
         ]);
 
         $this->assertCount(2, $eloquentPartner->refresh()->bankAccounts);
@@ -144,7 +144,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             payment_method_id: null,
             bankAccounts: [
                 ['account_number' => 'KEEP', 'name' => 'Keep', 'account_holder' => 'Keep'],
-                ['account_number' => 'DELETE', 'name' => 'Delete', 'account_holder' => 'Delete']
+                ['account_number' => 'DELETE', 'name' => 'Delete', 'account_holder' => 'Delete'],
             ]
         );
         $partnerDomain = $this->repository->create($initialData);
@@ -161,7 +161,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             cif: null,
             payment_method_id: null,
             bankAccounts: [
-                ['id' => $keepId, 'account_number' => 'KEEP', 'name' => 'Keep', 'account_holder' => 'Keep']
+                ['id' => $keepId, 'account_number' => 'KEEP', 'name' => 'Keep', 'account_holder' => 'Keep'],
             ]
         );
 

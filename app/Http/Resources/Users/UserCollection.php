@@ -7,9 +7,8 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class UserCollection extends ResourceCollection
 {
-
-
     public static $wrap = 'users';
+
     public function toArray(Request $request): array
     {
         return parent::toArray($request);
@@ -29,4 +28,3 @@ class UserCollection extends ResourceCollection
         ];
     }
 }
-

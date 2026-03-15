@@ -20,7 +20,7 @@ class DocumentTypeRefactorTest extends TestCase
             'settings' => [
                 'affects_stock' => true,
                 'stock_direction' => 'decrement',
-                'is_financial' => true
+                'is_financial' => true,
             ],
             'is_active' => true,
         ]);

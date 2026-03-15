@@ -26,7 +26,7 @@ class StoreItemRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('items', 'sku')->where(fn($q) => $q->where('company_id', $companyId)),
+                Rule::unique('items', 'sku')->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             'name' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'max:5120'],
@@ -40,7 +40,7 @@ class StoreItemRequest extends FormRequest
             'partner_ids' => ['nullable', 'array'],
             'partner_ids.*' => [
                 'integer',
-                Rule::exists('partners', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+                Rule::exists('partners', 'id')->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],
             'sale_price' => ['numeric', 'min:0'],
@@ -51,7 +51,7 @@ class StoreItemRequest extends FormRequest
             'tax_rate_ids.*' => [
                 'integer',
                 'distinct',
-                Rule::exists('tax_rates', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+                Rule::exists('tax_rates', 'id')->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             // Physical Profile
             'physical_profile' => ['nullable', 'array', 'required_if:type,physical'],
@@ -127,7 +127,7 @@ class StoreItemRequest extends FormRequest
             if ($categoryId && $subcategoryId) {
                 $subcategory = Category::query()->find($subcategoryId);
 
-                if (!$subcategory || (int) $subcategory->parent_id !== (int) $categoryId) {
+                if (! $subcategory || (int) $subcategory->parent_id !== (int) $categoryId) {
                     $validator->errors()->add(
                         'subcategory_id',
                         'La subcategoría seleccionada no pertenece a la categoría indicada.'
@@ -135,13 +135,13 @@ class StoreItemRequest extends FormRequest
                 }
             }
 
-            if (!is_array($taxRateIds) || empty($taxRateIds)) {
+            if (! is_array($taxRateIds) || empty($taxRateIds)) {
                 // Continue to partner validation even without taxes
             } else {
                 $validatorService = app(UniqueTaxTypePerItemValidator::class);
                 $duplicatedCodes = $validatorService->getDuplicatedTaxTypeCodes($taxRateIds);
 
-                if (!empty($duplicatedCodes)) {
+                if (! empty($duplicatedCodes)) {
                     $validator->errors()->add(
                         'tax_rate_ids',
                         $validatorService->message($duplicatedCodes)
@@ -151,17 +151,17 @@ class StoreItemRequest extends FormRequest
 
             $partnerIds = $this->input('partner_ids', []);
 
-            if (is_array($partnerIds) && !empty($partnerIds)) {
+            if (is_array($partnerIds) && ! empty($partnerIds)) {
                 foreach ($partnerIds as $pId) {
                     $isValidSupplier = Partner::query()
                         ->forActiveCompany()
                         ->whereKey($pId)
-                        ->whereHas('roles', fn($q) => $q
+                        ->whereHas('roles', fn ($q) => $q
                             ->whereIn('role', ['supplier', 'provider'])
                             ->where('status', 'active'))
                         ->exists();
 
-                    if (!$isValidSupplier) {
+                    if (! $isValidSupplier) {
                         $validator->errors()->add(
                             'partner_ids',
                             "El partner (ID: {$pId}) no es un proveedor activo."
@@ -176,6 +176,7 @@ class StoreItemRequest extends FormRequest
     {
         $validated = parent::validated($key, $default);
         $validated['company_id'] = Auth::user()->active_company_id;
+
         return $validated;
     }
 }

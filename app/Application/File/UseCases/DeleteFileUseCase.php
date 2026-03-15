@@ -8,8 +8,7 @@ class DeleteFileUseCase
 {
     public function __construct(
         private readonly FileRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

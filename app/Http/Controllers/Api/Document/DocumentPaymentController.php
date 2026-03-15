@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\API\Document;
 
-use App\Http\Controllers\Controller;
 use App\Application\Document\UseCases\RecordPaymentUseCase;
-use App\Http\Requests\Document\RecordPaymentRequest;
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Document\RecordPaymentRequest;
 use App\Models\DocumentPayment;
 use Illuminate\Http\JsonResponse;
 
@@ -13,8 +13,7 @@ class DocumentPaymentController extends Controller
 {
     public function __construct(
         private readonly RecordPaymentUseCase $recordPaymentUseCase
-    ) {
-    }
+    ) {}
 
     public function index(int $id): JsonResponse
     {
@@ -39,7 +38,7 @@ class DocumentPaymentController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data' => $payments
+            'data' => $payments,
         ]);
     }
 
@@ -62,7 +61,7 @@ class DocumentPaymentController extends Controller
                 'amount' => $payment->amount,
                 'payment_date' => $payment->payment_date,
                 'reference' => $payment->reference,
-            ]
+            ],
         ], 201);
     }
 }

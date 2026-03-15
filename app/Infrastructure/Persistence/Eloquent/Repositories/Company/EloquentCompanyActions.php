@@ -7,9 +7,8 @@ use App\Domain\Entities\BankAccounts\BankAccount;
 use App\Domain\Entities\Contacts\Contact;
 use App\Domain\Interfaces\Companies\CompanyRepositoryActionInterface;
 use App\Models\Address as EloquentAddress;
-use App\Models\Contact as EloquentContact;
 use App\Models\Company as EloquentCompany;
-use App\Models\BankAccount as EloquentBankAccount;
+use App\Models\Contact as EloquentContact;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,6 +29,7 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
     {
         $EloquentCompany = EloquentCompany::findOrFail($companyId);
         $createdAddress = $EloquentCompany->addresses()->create($data->toPrimitives());
+
         return $createdAddress->toEntity();
     }
 
@@ -40,6 +40,7 @@ class EloquentCompanyActions implements CompanyRepositoryActionInterface
             'email' => $data->getEmail(),
             'phone' => $data->getPhone(),
         ]);
+
         return Contact::fromPrimitives($createdContact);
     }
 

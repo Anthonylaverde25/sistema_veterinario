@@ -10,8 +10,7 @@ class CreateBankAccountUseCase
 {
     public function __construct(
         private readonly BankAccountRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateBankAccountData $data): BankAccount
     {

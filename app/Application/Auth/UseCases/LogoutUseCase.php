@@ -8,9 +8,6 @@ class LogoutUseCase
 {
     /**
      * Execute logout use case
-     * 
-     * @param Request $request
-     * @return bool
      */
     public function execute(Request $request): bool
     {

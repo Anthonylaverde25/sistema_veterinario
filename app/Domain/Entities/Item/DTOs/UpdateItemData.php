@@ -24,8 +24,7 @@ class UpdateItemData
         public readonly ?ServiceProfile $serviceProfile = null,
         public readonly ?int $storeId = null,
         public readonly ?float $quantity = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

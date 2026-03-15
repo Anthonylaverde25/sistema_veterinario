@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\Api\InventoryStock\InventoryStockCrudController;
 use Illuminate\Support\Facades\Route;
 

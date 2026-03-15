@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\TaxType\TaxTypeCrudController;
 use App\Http\Controllers\Api\TaxType\TaxTypeActionController;
+use App\Http\Controllers\Api\TaxType\TaxTypeCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('tax-types')->group(function () {
     // Read operations

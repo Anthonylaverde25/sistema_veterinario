@@ -10,19 +10,17 @@ use App\Http\Requests\Companies\ChangeActiveCompanyRequest;
 use App\Http\Requests\Companies\StoreCompanyRequest;
 use App\Http\Requests\Companies\UpdateCompanyRequest;
 use App\Http\Resources\Companies\ChangeActiveCompanyResource;
-use App\Http\Resources\Companies\CompanyResource;
 use App\Http\Resources\Companies\CompanyCollection;
+use App\Http\Resources\Companies\CompanyResource;
 use App\Http\Resources\Companies\UpdateCompanyResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class CompanyCrudController extends Controller
 {
     public function __construct(
         private readonly CompanyService $service
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): CompanyCollection
     {
@@ -62,7 +60,7 @@ class CompanyCrudController extends Controller
         $this->service->delete($id);
 
         return response()->json([
-            'message' => 'Company deleted successfully'
+            'message' => 'Company deleted successfully',
         ], 200);
     }
 

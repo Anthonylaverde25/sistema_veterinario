@@ -10,8 +10,7 @@ class CreatePartnerUseCase
 {
     public function __construct(
         private readonly PartnerRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreatePartnerData $data): Partner
     {
@@ -19,6 +18,7 @@ class CreatePartnerUseCase
         // e.g., check if tax_id already exists (though likely handled by DB/Request validation)
 
         $entity = Partner::create($data);
+
         return $this->repository->create($entity);
     }
 }

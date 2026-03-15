@@ -15,8 +15,7 @@ final class DocumentCategory
         private readonly string $module,
         private readonly ?array $settings,
         private readonly bool $isActive
-    ) {
-    }
+    ) {}
 
     public static function fromPrimitives(EloquentDocumentCategory $model): self
     {

@@ -9,8 +9,7 @@ class GetUnitTypeByIdUseCase
 {
     public function __construct(
         private UnitTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): ?UnitType
     {

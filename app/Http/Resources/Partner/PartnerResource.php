@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class PartnerResource extends JsonResource
 {
     public static $wrap = 'partner';
+
     public function toArray(Request $request): array
     {
         $partner = $this->resource;
@@ -24,19 +25,19 @@ class PartnerResource extends JsonResource
             'type' => $partner->getType()->value,
             'credit_available' => $partner->isCreditAvailable(),
             'grouped_billing' => $partner->isGroupedBilling(),
-            'roles' => $partner->getRoles()->map(fn($role) => [
+            'roles' => $partner->getRoles()->map(fn ($role) => [
                 'role' => $role->role,
                 'status' => $role->status,
             ]),
             'address' => $partner->getAddresses(), // Can be resources too if needed
             'contact' => $partner->getContacts(),
             'bank_accounts' => $partner->getBankAccounts(),
-            'sale_taxes' => $partner->getSaleTaxes()->map(fn($tax) => [
+            'sale_taxes' => $partner->getSaleTaxes()->map(fn ($tax) => [
                 'id' => $tax->id,
                 'name' => $tax->name,
                 'percentage' => $tax->percentage,
             ]),
-            'purchase_taxes' => $partner->getPurchaseTaxes()->map(fn($tax) => [
+            'purchase_taxes' => $partner->getPurchaseTaxes()->map(fn ($tax) => [
                 'id' => $tax->id,
                 'name' => $tax->name,
                 'percentage' => $tax->percentage,
@@ -45,6 +46,4 @@ class PartnerResource extends JsonResource
             'updated_at' => $partner->getUpdatedAt(),
         ];
     }
-
-
 }

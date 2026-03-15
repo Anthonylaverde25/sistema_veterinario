@@ -147,7 +147,7 @@ final class Item
             isActive: (bool) $model->is_active,
             attributes: $model->attributes,
             taxRates: $model->relationLoaded('taxes')
-            ? $model->taxes->map(fn($tr) => TaxRate::fromPrimitives($tr))->toArray()
+            ? $model->taxes->map(fn ($tr) => TaxRate::fromPrimitives($tr))->toArray()
             : [],
             physicalProfile: $physicalProfile,
             serviceProfile: $serviceProfile,
@@ -158,11 +158,11 @@ final class Item
             ? \App\Domain\Entities\Category\Category::fromPrimitives($model->category)
             : null,
             inventory: $model->relationLoaded('inventory')
-            ? $model->inventory->map(fn($s) => \App\Domain\Entities\InventoryStock\InventoryStock::fromPrimitives($s))->toArray()
+            ? $model->inventory->map(fn ($s) => \App\Domain\Entities\InventoryStock\InventoryStock::fromPrimitives($s))->toArray()
             : [],
             totalStock: $model->total_stock !== null ? (float) $model->total_stock : null,
             partners: $model->relationLoaded('partners')
-            ? $model->partners->map(fn($p) => [
+            ? $model->partners->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
                 'is_default' => (bool) $p->pivot->is_default,
@@ -198,89 +198,110 @@ final class Item
     {
         return $this->id;
     }
+
     public function getCompanyId(): int
     {
         return $this->companyId;
     }
+
     public function getSku(): string
     {
         return $this->sku;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getImage(): ?string
     {
         return $this->image;
     }
+
     public function getType(): string
     {
         return $this->type;
     }
+
     public function getUnitId(): int
     {
         return $this->unitId;
     }
+
     public function getCategoryId(): ?int
     {
         return $this->categoryId;
     }
+
     public function getFamilyId(): ?int
     {
         return $this->familyId;
     }
+
     public function getPartnerId(): ?int
     {
         $default = collect($this->partners)->firstWhere('is_default', true);
+
         return $default ? $default['id'] : null;
     }
+
     public function getPartnerName(): ?string
     {
         $default = collect($this->partners)->firstWhere('is_default', true);
+
         return $default ? $default['name'] : null;
     }
+
     public function getSalePrice(): float
     {
         return $this->salePrice;
     }
+
     public function getPurchasePrice(): float
     {
         return $this->purchasePrice;
     }
+
     public function isActive(): bool
     {
         return $this->isActive;
     }
+
     public function getAttributes(): ?array
     {
         return $this->attributes;
     }
+
     public function getTaxRates(): array
     {
         return $this->taxRates;
     }
+
     public function getPhysicalProfile(): ?array
     {
         return $this->physicalProfile?->toArray();
     }
+
     public function getServiceProfile(): ?array
     {
         return $this->serviceProfile?->toArray();
     }
+
     public function getUnitName(): ?string
     {
         return $this->unitName;
     }
+
     public function getCategoryName(): ?string
     {
         return $this->categoryName;
     }
+
     public function getFamilyName(): ?string
     {
         return $this->familyName;
     }
-
 
     public function getPartners(): array
     {
@@ -296,14 +317,17 @@ final class Item
     {
         return $this->rawTaxRateIds;
     }
+
     public function getRawPartnerIds(): ?array
     {
         return $this->rawPartnerIds;
     }
+
     public function getRawQuantity(): ?float
     {
         return $this->rawQuantity;
     }
+
     public function getRawStoreId(): ?int
     {
         return $this->rawStoreId;
@@ -320,7 +344,7 @@ final class Item
             return $this->totalStock;
         }
 
-        return array_reduce($this->inventory, fn($carry, $stock) => $carry + $stock->getQuantityOnHand(), 0.0);
+        return array_reduce($this->inventory, fn ($carry, $stock) => $carry + $stock->getQuantityOnHand(), 0.0);
     }
 
     private function validate(): void
@@ -331,7 +355,7 @@ final class Item
         if (empty($this->name)) {
             throw new \InvalidArgumentException('Name is required');
         }
-        if (!in_array($this->type, ['physical', 'service'])) {
+        if (! in_array($this->type, ['physical', 'service'])) {
             throw new \InvalidArgumentException('Type must be physical or service');
         }
     }

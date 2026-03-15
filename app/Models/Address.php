@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Domain\Entities\Addresses\Address as AddressEntity;
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Domain\Entities\Addresses\Address as AddressEntity;
 
 class Address extends Model
 {

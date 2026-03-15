@@ -2,8 +2,8 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Address;
 
-use App\Domain\Interfaces\Addresses\AddressRepositoryInterface;
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Interfaces\Addresses\AddressRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
 use App\Models\Address as EloquentAddress;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,18 +13,20 @@ class EloquentAddressRepository implements AddressRepositoryInterface
     public function index(int $perPage = 15): LengthAwarePaginator
     {
         return EloquentAddress::ForActiveCompany()->paginate($perPage)
-            ->through(fn($address) => Address::fromPrimitives($address));
+            ->through(fn ($address) => Address::fromPrimitives($address));
     }
 
     public function show(int $id): Address
     {
         $eloquentAddress = EloquentAddress::findOrFail($id);
+
         return AddressMapper::toDomain($eloquentAddress);
     }
 
     public function create(Address $address): Address
     {
         $eloquentAddress = EloquentAddress::create(AddressMapper::toEloquent($address));
+
         return $this->toEntity($eloquentAddress);
     }
 
@@ -32,12 +34,14 @@ class EloquentAddressRepository implements AddressRepositoryInterface
     {
         $eloquentAddress = EloquentAddress::findOrFail($address->getId());
         $eloquentAddress->update(AddressMapper::toEloquent($address));
+
         return AddressMapper::toDomain($eloquentAddress);
     }
 
     public function findByIdOrFail(int $id): Address
     {
         $model = EloquentAddress::findOrFail($id);
+
         return $this->toEntity($model);
     }
 
@@ -69,6 +73,7 @@ class EloquentAddressRepository implements AddressRepositoryInterface
         if ($address->getId()) {
             $model = EloquentAddress::find($address->getId());
             $model?->fill($attributes);
+
             return $model ?? new EloquentAddress($attributes);
         }
 

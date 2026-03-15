@@ -4,7 +4,6 @@ namespace App\Infrastructure\Persistence\Eloquent\Mappers;
 
 use App\Domain\Entities\UnitType\UnitType;
 use App\Models\UnitType as EloquentUnitType;
-use App\Infrastructure\Persistence\Eloquent\Mappers\UnitMapper;
 
 class UnitTypeMapper
 {
@@ -13,7 +12,7 @@ class UnitTypeMapper
         $units = null;
         if ($model->relationLoaded('units')) {
             $units = $model->units
-                ->map(fn($unit) => UnitMapper::toDomain($unit))
+                ->map(fn ($unit) => UnitMapper::toDomain($unit))
                 ->all();
         }
 

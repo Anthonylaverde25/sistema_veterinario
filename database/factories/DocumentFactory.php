@@ -28,7 +28,7 @@ class DocumentFactory extends Factory
                         'color' => 'default',
                         'icon' => 'loader',
                         'is_final' => false,
-                        'sort_order' => 10
+                        'sort_order' => 10,
                     ]
                 )->id;
             },

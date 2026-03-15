@@ -69,7 +69,7 @@ class UpdateItemRequest extends FormRequest
                 'max:100',
                 Rule::unique('items', 'sku')
                     ->ignore($itemId)
-                    ->where(fn($q) => $q->where('company_id', $companyId)),
+                    ->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             'name' => ['sometimes', 'string', 'max:255'],
             'image' => ['sometimes', 'nullable', 'image', 'max:5120'],
@@ -81,7 +81,7 @@ class UpdateItemRequest extends FormRequest
             'partner_ids' => ['nullable', 'array'],
             'partner_ids.*' => [
                 'integer',
-                Rule::exists('partners', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+                Rule::exists('partners', 'id')->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             'family_id' => ['nullable', 'integer', 'exists:families,id'],
             'sale_price' => ['sometimes', 'numeric', 'min:0'],
@@ -92,7 +92,7 @@ class UpdateItemRequest extends FormRequest
             'tax_rate_ids.*' => [
                 'integer',
                 'distinct',
-                Rule::exists('tax_rates', 'id')->where(fn($q) => $q->where('company_id', $companyId)),
+                Rule::exists('tax_rates', 'id')->where(fn ($q) => $q->where('company_id', $companyId)),
             ],
             'physical_profile' => ['nullable', 'array'],
             'physical_profile.barcode' => ['nullable', 'string', 'max:255'],
@@ -125,7 +125,7 @@ class UpdateItemRequest extends FormRequest
             if ($categoryId && $subcategoryId) {
                 $subcategory = Category::query()->find($subcategoryId);
 
-                if (!$subcategory || (int) $subcategory->parent_id !== (int) $categoryId) {
+                if (! $subcategory || (int) $subcategory->parent_id !== (int) $categoryId) {
                     $validator->errors()->add(
                         'subcategory_id',
                         'La subcategoría seleccionada no pertenece a la categoría indicada.'
@@ -133,13 +133,13 @@ class UpdateItemRequest extends FormRequest
                 }
             }
 
-            if (!is_array($taxRateIds) || empty($taxRateIds)) {
+            if (! is_array($taxRateIds) || empty($taxRateIds)) {
                 // Continue
             } else {
                 $validatorService = app(UniqueTaxTypePerItemValidator::class);
                 $duplicatedCodes = $validatorService->getDuplicatedTaxTypeCodes($taxRateIds);
 
-                if (!empty($duplicatedCodes)) {
+                if (! empty($duplicatedCodes)) {
                     $validator->errors()->add(
                         'tax_rate_ids',
                         $validatorService->message($duplicatedCodes)
@@ -149,17 +149,17 @@ class UpdateItemRequest extends FormRequest
 
             $partnerIds = $this->input('partner_ids', []);
 
-            if (is_array($partnerIds) && !empty($partnerIds)) {
+            if (is_array($partnerIds) && ! empty($partnerIds)) {
                 foreach ($partnerIds as $pId) {
                     $isValidSupplier = Partner::query()
                         ->forActiveCompany()
                         ->whereKey($pId)
-                        ->whereHas('roles', fn($q) => $q
+                        ->whereHas('roles', fn ($q) => $q
                             ->whereIn('role', ['supplier', 'provider'])
                             ->where('status', 'active'))
                         ->exists();
 
-                    if (!$isValidSupplier) {
+                    if (! $isValidSupplier) {
                         $validator->errors()->add(
                             'partner_ids',
                             "El partner (ID: {$pId}) no es un proveedor activo."

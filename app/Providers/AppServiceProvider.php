@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
+use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Infrastructure\Persistence\Eloquent\Repositories\Role\EloquentRoleRepository;
 use App\Infrastructure\Persistence\Eloquent\Repositories\User\EloquentUserRepository;
 use App\Models\Admin\Tenant;

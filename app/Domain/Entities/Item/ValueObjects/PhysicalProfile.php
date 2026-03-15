@@ -17,8 +17,7 @@ final class PhysicalProfile
         private readonly ?float $stockMin,
         private readonly ?bool $hasStockAlert,
         private readonly array $providedFields,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

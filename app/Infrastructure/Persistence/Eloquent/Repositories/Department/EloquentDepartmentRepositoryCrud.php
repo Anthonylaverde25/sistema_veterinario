@@ -17,7 +17,7 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
             ->with($this->relations)
             ->get();
 
-        return $models->map(fn($model) => DepartmentMapper::toDomain($model))->all();
+        return $models->map(fn ($model) => DepartmentMapper::toDomain($model))->all();
     }
 
     public function allWithChildren(): array
@@ -26,11 +26,11 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
         $models = EloquentDepartment::forActiveCompany()
             ->whereNull('parent_id')
             ->with(['manager', 'children.manager', 'children.children.manager'])
-            // In a real infinite tree we would use a recursive query or nested sets, but 
+            // In a real infinite tree we would use a recursive query or nested sets, but
             // eager loading a few levels is manageable for standard organizations.
             ->get();
 
-        return $models->map(fn($model) => DepartmentMapper::toDomain($model))->all();
+        return $models->map(fn ($model) => DepartmentMapper::toDomain($model))->all();
     }
 
     public function find(int $id): ?Department
@@ -39,7 +39,7 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
             ->with(array_merge($this->relations, ['parent', 'children']))
             ->find($id);
 
-        if (!$model) {
+        if (! $model) {
             return null;
         }
 
@@ -77,6 +77,7 @@ class EloquentDepartmentRepositoryCrud implements DepartmentRepositoryInterface
     {
         return DB::transaction(function () use ($id) {
             $model = EloquentDepartment::forActiveCompany()->findOrFail($id);
+
             return $model->delete();
         });
     }

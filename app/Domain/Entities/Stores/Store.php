@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Entities\Stores;
 
-use App\Domain\Entities\Stores\DTOs\{CreateStoreData, UpdateStoreData};
-use App\Models\Store as EloquentStore;
 use App\Domain\Entities\Addresses\Address;
-use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
+use App\Domain\Entities\Stores\DTOs\CreateStoreData;
+use App\Domain\Entities\Stores\DTOs\UpdateStoreData;
 use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
+use App\Models\Store as EloquentStore;
 
 final class Store
 {
     /**
-     * @param Address[] $addresses
+     * @param  Address[]  $addresses
      */
     private function __construct(
         private readonly ?int $id,
@@ -34,7 +34,7 @@ final class Store
             name: $data->name,
             code: $data->code,
             isActive: $data->isActive,
-            addresses: !empty($data->address) ? [$data->address] : []
+            addresses: ! empty($data->address) ? [$data->address] : []
         );
     }
 
@@ -76,7 +76,7 @@ final class Store
             code: $store->code,
             isActive: $store->is_active,
             addresses: $store->relationLoaded('addresses')
-            ? $store->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray()
+            ? $store->addresses->map(fn ($addr) => AddressMapper::toDomain($addr))->toArray()
             : []
         );
     }

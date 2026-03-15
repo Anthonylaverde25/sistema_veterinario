@@ -18,8 +18,7 @@ final class UnitType
         private readonly ?string $description,
         private readonly bool $isActive,
         private readonly ?array $units = null,
-    ) {
-    }
+    ) {}
 
     public static function create(CreateUnitTypeData $data): self
     {
@@ -75,26 +74,32 @@ final class UnitType
     {
         return $this->id;
     }
+
     public function getCompanyId(): int
     {
         return $this->companyId;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getApplicability(): string
     {
         return $this->applicability;
     }
+
     public function getUnits(): ?array
     {
         return $this->units;
     }
+
     public function getDescription(): ?string
     {
         return $this->description;
     }
+
     public function isActive(): bool
     {
         return $this->isActive;

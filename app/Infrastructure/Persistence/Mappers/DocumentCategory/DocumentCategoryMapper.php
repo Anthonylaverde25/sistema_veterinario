@@ -23,6 +23,7 @@ class DocumentCategoryMapper
         if ($id) {
             $model = EloquentDocumentCategory::findOrFail($id);
             $model->fill($data);
+
             return $model;
         }
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ItemServiceProfile extends Model
 {
     protected $primaryKey = 'item_id';
+
     public $incrementing = false;
 
     protected $fillable = ['item_id', 'estimated_time', 'req_scheduling'];

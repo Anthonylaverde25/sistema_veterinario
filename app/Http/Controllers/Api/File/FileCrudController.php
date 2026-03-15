@@ -14,8 +14,7 @@ class FileCrudController extends Controller
 {
     public function __construct(
         private readonly FileService $fileService
-    ) {
-    }
+    ) {}
 
     public function index(IndexFileRequest $request): JsonResponse
     {
@@ -26,7 +25,7 @@ class FileCrudController extends Controller
             (int) $validated['fileable_id']
         );
 
-        return response()->json(array_map(fn($file) => $file->toArray(), $files));
+        return response()->json(array_map(fn ($file) => $file->toArray(), $files));
     }
 
     public function store(StoreFileRequest $request): JsonResponse
@@ -54,11 +53,11 @@ class FileCrudController extends Controller
     {
         $fileEntity = $this->fileService->download($id);
 
-        if (!$fileEntity) {
+        if (! $fileEntity) {
             abort(404, 'File record not found.');
         }
 
-        if (!Storage::disk('public')->exists($fileEntity->getFilePath())) {
+        if (! Storage::disk('public')->exists($fileEntity->getFilePath())) {
             abort(404, 'File not found physically on disk.');
         }
 
@@ -69,16 +68,16 @@ class FileCrudController extends Controller
     {
         $fileEntity = $this->fileService->download($id);
 
-        if (!$fileEntity) {
+        if (! $fileEntity) {
             abort(404, 'File record not found.');
         }
 
-        if (!Storage::disk('public')->exists($fileEntity->getFilePath())) {
+        if (! Storage::disk('public')->exists($fileEntity->getFilePath())) {
             abort(404, 'File not found physically on disk.');
         }
 
         return Storage::disk('public')->response($fileEntity->getFilePath(), $fileEntity->getFileName(), [
-            'Content-Disposition' => 'inline; filename="' . $fileEntity->getFileName() . '"'
+            'Content-Disposition' => 'inline; filename="'.$fileEntity->getFileName().'"',
         ]);
     }
 
@@ -90,7 +89,7 @@ class FileCrudController extends Controller
             return response()->json($data);
         } catch (\Exception $e) {
             $code = $e->getCode() ?: 500;
-            if (!is_int($code) || $code < 100 || $code > 599) {
+            if (! is_int($code) || $code < 100 || $code > 599) {
                 $code = 500;
             }
 

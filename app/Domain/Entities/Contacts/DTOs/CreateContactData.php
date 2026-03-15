@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Contacts\DTOs;
 
 final readonly class CreateContactData
@@ -8,8 +10,7 @@ final readonly class CreateContactData
         public string $email,
         public ?string $phone,
         public bool $isDefault = false,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

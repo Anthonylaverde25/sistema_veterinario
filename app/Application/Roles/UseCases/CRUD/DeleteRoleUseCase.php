@@ -8,8 +8,7 @@ class DeleteRoleUseCase
 {
     public function __construct(
         private readonly RoleRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

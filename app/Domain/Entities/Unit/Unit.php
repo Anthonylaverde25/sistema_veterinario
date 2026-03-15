@@ -70,22 +70,27 @@ final class Unit
     {
         return $this->id;
     }
+
     public function getCompanyId(): int
     {
         return $this->companyId;
     }
+
     public function getUnitTypeId(): int
     {
         return $this->unitTypeId;
     }
+
     public function getCode(): string
     {
         return $this->code;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getUnitTypeName(): ?string
     {
         return $this->unitTypeName;

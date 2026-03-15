@@ -7,7 +7,7 @@ enum PartnerRoleEnum: string
     case CLIENT = 'client';
     case PROVIDER = 'provider';
     case PROSPECT = 'prospect';
-    
+
     // Additional legacy roles for mapping purposes
     case CUSTOMER = 'customer';
     case SUPPLIER = 'supplier';

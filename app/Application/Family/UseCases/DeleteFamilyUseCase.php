@@ -8,8 +8,7 @@ class DeleteFamilyUseCase
 {
     public function __construct(
         private FamilyRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

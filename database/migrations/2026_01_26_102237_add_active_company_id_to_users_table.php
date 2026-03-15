@@ -13,10 +13,10 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->foreignId('active_company_id')
-              ->nullable()
-              ->constrained('companies')
-              ->nullOnDelete()
-              ->after('id');
+                ->nullable()
+                ->constrained('companies')
+                ->nullOnDelete()
+                ->after('id');
         });
     }
 
@@ -24,11 +24,11 @@ return new class extends Migration
      * Reverse the migrations.
      */
     public function down(): void
-{
-    Schema::table('users', function (Blueprint $table) {
-        // Es importante eliminar la relación antes que la columna
-        $table->dropForeign(['active_company_id']);
-        $table->dropColumn('active_company_id');
-    });
-}
+    {
+        Schema::table('users', function (Blueprint $table) {
+            // Es importante eliminar la relación antes que la columna
+            $table->dropForeign(['active_company_id']);
+            $table->dropColumn('active_company_id');
+        });
+    }
 };

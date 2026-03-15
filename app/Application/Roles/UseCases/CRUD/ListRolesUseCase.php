@@ -9,15 +9,14 @@ class ListRolesUseCase
 {
     public function __construct(
         private readonly RoleRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $perPage = 15): LengthAwarePaginator
     {
         $result = $this->repository->paginate($perPage);
 
         // Convert Eloquent models to Domain entities
-        $roles = collect($result['data'])->map(fn($model) => $this->repository->toEntity($model));
+        $roles = collect($result['data'])->map(fn ($model) => $this->repository->toEntity($model));
 
         $currentPage = $result['meta']['current_page'] ?? 1;
 

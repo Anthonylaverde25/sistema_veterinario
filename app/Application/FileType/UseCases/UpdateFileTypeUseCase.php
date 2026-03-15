@@ -2,22 +2,21 @@
 
 namespace App\Application\FileType\UseCases;
 
-use App\Domain\Entities\FileType\UpdateFileTypeData;
 use App\Domain\Entities\FileType\FileType;
+use App\Domain\Entities\FileType\UpdateFileTypeData;
 use App\Domain\Interfaces\FileType\FileTypeRepositoryInterface;
 
 class UpdateFileTypeUseCase
 {
     public function __construct(
         private readonly FileTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id, UpdateFileTypeData $data): FileType
     {
         $existing = $this->repository->find($id);
 
-        if (!$existing) {
+        if (! $existing) {
             throw new \RuntimeException('FileType not found');
         }
 

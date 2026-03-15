@@ -1,26 +1,26 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Contacts;
 
-use App\Domain\Entities\Contacts\DTOs\{CreateContactData, UpdateContactData};
+use App\Domain\Entities\Contacts\DTOs\CreateContactData;
+use App\Domain\Entities\Contacts\DTOs\UpdateContactData;
 use App\Models\Contact as EloquentContact;
 
 final class Contact
 {
     private function __construct(
-        private readonly int|null $id,
+        private readonly ?int $id,
         private readonly string $email,
-        private readonly string|null $phone,
-        private readonly int|null $contactableId,
-        private readonly string|null $contactableType,
+        private readonly ?string $phone,
+        private readonly ?int $contactableId,
+        private readonly ?string $contactableType,
         private readonly bool $default,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a new Contact entity
-     * @param CreateContactData $data
-     * @return Contact
      */
     public static function create(CreateContactData $data): self
     {
@@ -36,8 +36,6 @@ final class Contact
 
     /**
      * Update an existing Contact entity
-     * @param UpdateContactData $data
-     * @return Contact
      */
     public function updateFrom(UpdateContactData $data): self
     {
@@ -53,9 +51,6 @@ final class Contact
 
     /**
      * Update an existing Contact entity
-     * @param int $id
-     * @param UpdateContactData $data
-     * @return Contact
      */
     public static function update(int $id, UpdateContactData $data): self
     {
@@ -71,8 +66,6 @@ final class Contact
 
     /**
      * Convert Eloquent model to domain entity
-     * @param EloquentContact $contact
-     * @return Contact
      */
     public static function fromPrimitives(EloquentContact $contact): self
     {

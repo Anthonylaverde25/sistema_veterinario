@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Companies;
 
 use App\Domain\Entities\Addresses\Address;
+use App\Domain\Entities\Companies\DTOs\CreateCompanyData;
+use App\Domain\Entities\Companies\DTOs\UpdateCompanyData;
 use App\Domain\Entities\Contacts\Contact;
-use App\Domain\Entities\Companies\DTOs\{CreateCompanyData, UpdateCompanyData};
 use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
 use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Company as EloquentCompany;
@@ -13,11 +16,11 @@ use Illuminate\Support\Facades\Storage;
 final class Company
 {
     /**
-     * @param Address[] $addresses
-     * @param Contact[] $contacts
+     * @param  Address[]  $addresses
+     * @param  Contact[]  $contacts
      */
     private function __construct(
-        private readonly int|null $id,
+        private readonly ?int $id,
         private readonly string $name,
         private readonly string $cif,
         private readonly ?string $website,
@@ -29,13 +32,10 @@ final class Company
         private readonly ?CompanySettings $settings = null,
         private readonly array $addresses = [],
         private readonly array $contacts = [],
-    ) {
-    }
+    ) {}
 
     /**
      * Create a new Company entity
-     * @param CreateCompanyData $data
-     * @return Company
      */
     public static function create(CreateCompanyData $data): self
     {
@@ -55,9 +55,6 @@ final class Company
 
     /**
      * Update an existing Company entity
-     * @param int $id
-     * @param UpdateCompanyData $data
-     * @return Company
      */
     public static function update(int $id, UpdateCompanyData $data): self
     {
@@ -77,8 +74,6 @@ final class Company
 
     /**
      * Convert Eloquent model to domain entity
-     * @param EloquentCompany $company
-     * @return Company
      */
     public static function fromPrimitives(EloquentCompany $company): self
     {
@@ -91,8 +86,8 @@ final class Company
             logoUrl: ($company->relationLoaded('logo') && $company->logo) ? asset(Storage::url($company->logo->path)) : null,
             faviconUrl: ($company->relationLoaded('favicon') && $company->favicon) ? asset(Storage::url($company->favicon->path)) : null,
             settings: ($company->relationLoaded('settings') && $company->settings) ? CompanySettings::fromPrimitives($company->settings) : null,
-            addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn($addr) => AddressMapper::toDomain($addr))->toArray() : [],
-            contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn($contact) => ContactMapper::toDomain($contact))->toArray() : [],
+            addresses: $company->relationLoaded('addresses') ? $company->addresses->map(fn ($addr) => AddressMapper::toDomain($addr))->toArray() : [],
+            contacts: $company->relationLoaded('contacts') ? $company->contacts->map(fn ($contact) => ContactMapper::toDomain($contact))->toArray() : [],
         );
     }
 

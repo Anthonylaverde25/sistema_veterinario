@@ -9,8 +9,7 @@ class CurrencyService
 {
     public function __construct(
         private readonly CurrencyRepositoryInterface $currencyRepository
-    ) {
-    }
+    ) {}
 
     public function index(): Collection
     {

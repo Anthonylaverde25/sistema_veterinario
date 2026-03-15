@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\Document;
-use App\Models\DocumentLine;
 use App\Models\DocumentType;
 use App\Models\TaxRate;
 use App\Models\User;
@@ -26,7 +25,7 @@ class DocumentDatabaseTest extends TestCase
         $currency = Currency::first();
         $docType = DocumentType::first();
         $status = \App\Models\DocumentStatus::where('key', 'draft')->first();
-        $vatRate = TaxRate::whereHas('taxType', fn($q) => $q->where('code', 'vat'))->first();
+        $vatRate = TaxRate::whereHas('taxType', fn ($q) => $q->where('code', 'vat'))->first();
 
         // Create a specific document for testing
         $document = Document::create([

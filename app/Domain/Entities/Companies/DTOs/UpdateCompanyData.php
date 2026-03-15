@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Companies\DTOs;
 
 final readonly class UpdateCompanyData
@@ -11,8 +13,7 @@ final readonly class UpdateCompanyData
         public ?string $brand_color,
         public mixed $logo = null,
         public mixed $favicon = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

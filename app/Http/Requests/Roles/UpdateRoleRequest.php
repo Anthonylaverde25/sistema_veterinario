@@ -24,7 +24,7 @@ class UpdateRoleRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('roles', 'code')->ignore($roleId)
+                Rule::unique('roles', 'code')->ignore($roleId),
             ],
             'description' => ['sometimes', 'required', 'string', 'max:500'],
             'active' => ['sometimes', 'boolean'],

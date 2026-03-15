@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\DocumentTypes;
 
 use App\Models\DocumentType as EloquentDocumentType;

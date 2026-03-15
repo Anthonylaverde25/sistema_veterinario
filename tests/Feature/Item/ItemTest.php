@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Item;
 
+use App\Models\Category;
 use App\Models\Company;
 use App\Models\Role;
-use App\Models\User;
+use App\Models\TaxRate;
+use App\Models\TaxType;
 use App\Models\Unit;
 use App\Models\UnitType;
-use App\Models\Category;
-use App\Models\TaxType;
-use App\Models\TaxRate;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,8 +18,11 @@ class ItemTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Unit $unit;
+
     private Category $category;
 
     protected function setUp(): void
@@ -104,7 +107,7 @@ class ItemTest extends TestCase
             'service_profile' => [
                 'estimated_time' => 60,
                 'req_scheduling' => true,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->user)->postJson('/api/items', $data);
@@ -164,7 +167,7 @@ class ItemTest extends TestCase
             'name' => 'Original Name',
             'type' => 'physical',
             'unit_id' => $this->unit->id,
-            'sale_price' => 10.00
+            'sale_price' => 10.00,
         ]);
 
         $item->physicalProfile()->create(['barcode' => 'OLD', 'is_inventoriable' => true]);
@@ -181,8 +184,8 @@ class ItemTest extends TestCase
             'tax_rate_ids' => [$tax2->id], // Switch tax
             'physical_profile' => [
                 'barcode' => 'NEW-BARCODE',
-                'stock_min' => 20
-            ]
+                'stock_min' => 20,
+            ],
         ];
 
         $response = $this->actingAs($this->user)->putJson("/api/items/{$item->id}", $updateData);
@@ -195,7 +198,7 @@ class ItemTest extends TestCase
         $this->assertDatabaseHas('items', ['name' => 'Updated Name']);
         $this->assertDatabaseHas('item_physical_profiles', [
             'barcode' => 'NEW-BARCODE',
-            'stock_min' => 20.0
+            'stock_min' => 20.0,
         ]);
 
         $this->assertDatabaseHas('item_tax_rates', ['item_id' => $item->id, 'tax_rate_id' => $tax2->id]);

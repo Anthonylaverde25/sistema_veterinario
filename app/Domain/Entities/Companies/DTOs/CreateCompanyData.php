@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Companies\DTOs;
 
 final readonly class CreateCompanyData
@@ -11,8 +13,7 @@ final readonly class CreateCompanyData
         public ?string $brand_color,
         public array $addresses = [],
         public array $contacts = [],
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

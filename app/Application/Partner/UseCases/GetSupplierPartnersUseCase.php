@@ -9,12 +9,10 @@ class GetSupplierPartnersUseCase
 {
     public function __construct(
         private readonly PartnerRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(): Collection
     {
         return $this->repository->suppliers();
     }
 }
-

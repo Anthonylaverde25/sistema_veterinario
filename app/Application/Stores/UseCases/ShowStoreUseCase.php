@@ -9,8 +9,7 @@ class ShowStoreUseCase
 {
     public function __construct(
         private StoreRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(int $id): Store
     {

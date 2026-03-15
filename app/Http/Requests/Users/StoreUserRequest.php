@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Users;
 
+use App\Domain\Enums\UserStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Domain\Enums\UserStatus;
 
 class StoreUserRequest extends FormRequest
 {

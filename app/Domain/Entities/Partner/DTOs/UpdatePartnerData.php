@@ -18,8 +18,7 @@ class UpdatePartnerData
         public readonly ?bool $grouped_billing = null,
         public readonly ?array $sale_tax_ids = null,
         public readonly ?array $purchase_tax_ids = null,
-    ) {
-    }
+    ) {}
 
     public static function fromRequest(array $data): self
     {

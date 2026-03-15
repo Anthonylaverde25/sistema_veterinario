@@ -2,14 +2,13 @@
 
 namespace Tests\Feature\Api\Document;
 
+use App\Models\Company;
+use App\Models\Currency;
 use App\Models\Document;
 use App\Models\DocumentLine;
 use App\Models\DocumentStatus;
 use App\Models\DocumentType;
 use App\Models\User;
-use App\Models\Company;
-use App\Models\Currency;
-use App\Models\NumberSeries;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,17 +17,23 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
     use RefreshDatabase;
 
     private Company $company;
+
     private User $user;
+
     private DocumentType $dlvType;
+
     private DocumentType $invType;
+
     private DocumentStatus $statusDelivered;
+
     private DocumentStatus $statusIssued;
+
     private Currency $currency;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->company = Company::factory()->create();
         $this->user = User::factory()->create(['active_company_id' => $this->company->id]);
         $this->actingAs($this->user, 'sanctum');
@@ -37,29 +42,29 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
         $this->dlvType = DocumentType::factory()->create([
             'module' => 'Sales',
             'code' => 'DLV',
-            'name' => 'Albarán de Venta'
+            'name' => 'Albarán de Venta',
         ]);
 
         // Invoice Type
         $this->invType = DocumentType::factory()->create([
             'module' => 'Sales',
             'code' => 'INV',
-            'name' => 'Factura de Venta'
+            'name' => 'Factura de Venta',
         ]);
 
         $this->statusDelivered = DocumentStatus::factory()->create([
             'key' => 'delivered',
-            'name' => 'Entregado'
+            'name' => 'Entregado',
         ]);
 
         $statusInvoiced = DocumentStatus::factory()->create([
             'key' => 'invoiced',
-            'name' => 'Facturado'
+            'name' => 'Facturado',
         ]);
 
         $this->statusIssued = DocumentStatus::factory()->create([
             'key' => 'issued',
-            'name' => 'Emitida'
+            'name' => 'Emitida',
         ]);
 
         $this->dlvType->statuses()->attach([$this->statusDelivered->id, $statusInvoiced->id]);
@@ -76,7 +81,7 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
             'document_type_id' => $this->dlvType->id,
             'document_status_id' => $this->statusDelivered->id,
             'currency_id' => $this->currency->id,
-            'number_serie' => 'ALB-001'
+            'number_serie' => 'ALB-001',
         ]);
 
         $dlv2 = Document::factory()->create([
@@ -84,7 +89,7 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
             'document_type_id' => $this->dlvType->id,
             'document_status_id' => $this->statusDelivered->id,
             'currency_id' => $this->currency->id,
-            'number_serie' => 'ALB-002'
+            'number_serie' => 'ALB-002',
         ]);
 
         // Add lines to delivery notes
@@ -94,7 +99,7 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
             'quantity' => 2,
             'unit_price' => 10,
             'line_subtotal' => 20,
-            'line_total' => 20
+            'line_total' => 20,
         ]);
 
         DocumentLine::factory()->create([
@@ -103,13 +108,13 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
             'quantity' => 1,
             'unit_price' => 50,
             'line_subtotal' => 50,
-            'line_total' => 50
+            'line_total' => 50,
         ]);
 
         // 2. Perform batch conversion via API
         $payload = [
             'source_ids' => [$dlv1->id, $dlv2->id],
-            'status_key' => 'issued'
+            'status_key' => 'issued',
         ];
 
         $response = $this->postJson('/api/documents/batch-convert', $payload);

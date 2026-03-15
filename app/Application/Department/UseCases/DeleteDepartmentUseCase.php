@@ -8,8 +8,7 @@ class DeleteDepartmentUseCase
 {
     public function __construct(
         private readonly DepartmentRepositoryInterface $departmentRepository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

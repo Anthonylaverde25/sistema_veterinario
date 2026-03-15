@@ -21,7 +21,7 @@ trait ResolvesDocumentData
      */
     private function resolvePartnerSnapshots(?int $partnerId): array
     {
-        if (!$partnerId) {
+        if (! $partnerId) {
             return [null, null];
         }
 
@@ -50,16 +50,30 @@ trait ResolvesDocumentData
      * Resuelve la numeración automática de la serie (solo para ventas)
      * No se asigna número si el estado inicial es 'draft'
      */
-    private function resolveNumbering(?int $numberSeriesId, string $operation, string $statusKey): array
+    private function resolveNumbering(int $companyId, int $documentTypeId, ?int $numberSeriesId, string $operation, string $statusKey): array
     {
-        if (!$numberSeriesId || $operation !== 'sale' || $statusKey === 'draft') {
+        if (! $numberSeriesId || $operation !== 'sale' || $statusKey === 'draft') {
             return [null, null, null];
         }
 
         $seriesModel = NumberSeries::lockForUpdate()->findOrFail($numberSeriesId);
         $number = $seriesModel->current_number + 1;
         $series = $seriesModel->serie;
-        $numberSerie = "{$series}-" . str_pad($number, 6, '0', STR_PAD_LEFT);
+        $year = $seriesModel->year;
+
+        // Formato estándar: [SERIE]-[AÑO]-[NÚMERO] con 6 ceros
+        $numberSerie = "{$series}-{$year}-".str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+
+        // Verificación de seguridad absoluta: verificar por las 5 columnas del índice único
+        while (\App\Models\Document::where('company_id', $companyId)
+            ->where('document_type_id', $documentTypeId)
+            ->where('year', $year)
+            ->where('series', $series)
+            ->where('number', $number)
+            ->exists()) {
+            $number++;
+            $numberSerie = "{$series}-{$year}-".str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+        }
 
         $seriesModel->update(['current_number' => $number]);
 

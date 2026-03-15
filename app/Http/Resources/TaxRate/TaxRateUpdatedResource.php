@@ -3,14 +3,14 @@
 namespace App\Http\Resources\TaxRate;
 
 use App\Domain\Entities\TaxRate\TaxRate;
+use App\Http\Resources\TaxType\TaxTypeResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
-use App\Http\Resources\TaxType\TaxTypeResource;
 
 class TaxRateUpdatedResource extends JsonResource
 {
     public static $wrap = 'tax_rate';
+
     public function toArray(Request $request): array
     {
         /** @var TaxRate $taxRate */

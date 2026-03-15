@@ -2,11 +2,11 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\NumberSeries;
 
-use App\Domain\Interfaces\NumberSeries\NumberSeriesRepositoryInterface;
 use App\Domain\Entities\NumberSeries\NumberSeries;
+use App\Domain\Interfaces\NumberSeries\NumberSeriesRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\NumberSeries\NumberSeriesMapper;
-use App\Models\NumberSeries as EloquentNumberSeries;
 use App\Models\Company as EloquentCompany;
+use App\Models\NumberSeries as EloquentNumberSeries;
 
 class EloquentNumberSeriesRepositoryCrud implements NumberSeriesRepositoryInterface
 {
@@ -21,12 +21,14 @@ class EloquentNumberSeriesRepositoryCrud implements NumberSeriesRepositoryInterf
         }
 
         $series = $query->paginate(15);
-        return $series->map(fn(EloquentNumberSeries $serie) => NumberSeriesMapper::toDomain($serie))->toArray();
+
+        return $series->map(fn (EloquentNumberSeries $serie) => NumberSeriesMapper::toDomain($serie))->toArray();
     }
 
     public function show(int $id): NumberSeries
     {
         $serie = EloquentNumberSeries::with('documentType')->findOrFail($id);
+
         return NumberSeriesMapper::toDomain($serie);
     }
 
@@ -44,12 +46,14 @@ class EloquentNumberSeriesRepositoryCrud implements NumberSeriesRepositoryInterf
     {
         $eloquentModel = EloquentNumberSeries::findOrFail($numberSeries->getId());
         $eloquentModel->update($numberSeries->toPrimitives());
+
         return NumberSeriesMapper::toDomain($eloquentModel);
     }
 
     public function delete(int $id): bool
     {
         $eloquentModel = EloquentNumberSeries::findOrFail($id);
+
         return $eloquentModel->delete();
     }
 }

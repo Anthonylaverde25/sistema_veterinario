@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\Address;
 
-use App\Models\Address as EloquentAddress;
 use App\Domain\Entities\Addresses\Address;
+use App\Models\Address as EloquentAddress;
 
 class AddressMapper
 {

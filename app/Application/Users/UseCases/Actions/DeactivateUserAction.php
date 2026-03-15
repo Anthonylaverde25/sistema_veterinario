@@ -17,7 +17,7 @@ class DeactivateUserAction
         $user = $this->repository->show($userId);
 
         $deactivatedUser = $user->deactivate();
-        
+
         $updatedUser = $this->repository->update($deactivatedUser);
 
         event(new UserUpdated($updatedUser, $user));

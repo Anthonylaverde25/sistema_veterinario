@@ -12,21 +12,20 @@ use InvalidArgumentException;
 
 /**
  * Controlador que convierte un presupuesto de venta en un pedido de compra en borrador.
- * 
+ *
  * POST /api/documents/{id}/convert-to-purchase
  */
 class DocumentConvertToPurchaseController extends Controller
 {
     public function __construct(
         private readonly ConvertQuoteToPurchaseOrderUseCase $convertUseCase,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, int $id): JsonResponse|DocumentResource
     {
         try {
             $purchaseOrder = $this->convertUseCase->execute($id, Auth::id());
-            
+
             return (new DocumentResource($purchaseOrder))
                 ->response()
                 ->setStatusCode(201);

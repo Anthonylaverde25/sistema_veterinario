@@ -1,9 +1,12 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\NumberSeries;
 
-use App\Domain\Entities\NumberSeries\DTOs\{CreateNumberSeriesData, UpdateNumberSeriesData};
 use App\Domain\Entities\DocumentTypes\DocumentType;
+use App\Domain\Entities\NumberSeries\DTOs\CreateNumberSeriesData;
+use App\Domain\Entities\NumberSeries\DTOs\UpdateNumberSeriesData;
 use App\Models\NumberSeries as EloquentNumberSeries;
 
 final class NumberSeries

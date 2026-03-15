@@ -2,9 +2,9 @@
 
 namespace App\Application\DocumentTypes\Services;
 
+use App\Application\DocumentTypes\UseCases\IndexDocumentTypesByModuleUseCase;
 use App\Application\DocumentTypes\UseCases\IndexDocumentTypesUseCase;
 use App\Application\DocumentTypes\UseCases\ShowDocumentTypeUseCase;
-use App\Application\DocumentTypes\UseCases\IndexDocumentTypesByModuleUseCase;
 
 class DocumentTypeService
 {
@@ -12,8 +12,7 @@ class DocumentTypeService
         private readonly IndexDocumentTypesUseCase $indexDocumentTypesUseCase,
         private readonly ShowDocumentTypeUseCase $showDocumentTypeUseCase,
         private readonly IndexDocumentTypesByModuleUseCase $indexDocumentTypesByModuleUseCase
-    ) {
-    }
+    ) {}
 
     public function index(): array
     {

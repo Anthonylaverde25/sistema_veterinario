@@ -20,9 +20,7 @@ class PaymentMethodService
         public readonly UpdatePaymentMethodUseCase $updatePaymentMethodUseCase,
         public readonly DeletePaymentMethodUseCase $deletePaymentMethodUseCase,
         public readonly TogglePaymentMethodStatusUseCase $togglePaymentMethodStatusUseCase
-    ) {
-    }
-
+    ) {}
 
     public function index(): array
     {

@@ -20,8 +20,7 @@ class UpdateDocumentData
         public readonly ?string $issued_at = null,
         public readonly ?int $number_series_id = null,
         public readonly ?string $external_reference = null,
-    ) {
-    }
+    ) {}
 
     public static function fromRequest(array $data, int $userId): self
     {

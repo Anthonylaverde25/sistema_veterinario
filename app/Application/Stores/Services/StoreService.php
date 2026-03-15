@@ -2,15 +2,14 @@
 
 namespace App\Application\Stores\Services;
 
-use App\Application\Stores\UseCases\{
-    CreateStoreUseCase,
-    UpdateStoreUseCase,
-    ShowStoreUseCase,
-    IndexStoresUseCase,
-    ToggleStoreStatusUseCase,
-    RemoveAddressToStoreUseCase
-};
-use App\Domain\Entities\Stores\DTOs\{CreateStoreData, UpdateStoreData};
+use App\Application\Stores\UseCases\CreateStoreUseCase;
+use App\Application\Stores\UseCases\IndexStoresUseCase;
+use App\Application\Stores\UseCases\RemoveAddressToStoreUseCase;
+use App\Application\Stores\UseCases\ShowStoreUseCase;
+use App\Application\Stores\UseCases\ToggleStoreStatusUseCase;
+use App\Application\Stores\UseCases\UpdateStoreUseCase;
+use App\Domain\Entities\Stores\DTOs\CreateStoreData;
+use App\Domain\Entities\Stores\DTOs\UpdateStoreData;
 use App\Domain\Entities\Stores\Store;
 use App\Domain\Interfaces\Stores\StoreRepositoryInterface;
 
@@ -24,8 +23,7 @@ class StoreService
         private ToggleStoreStatusUseCase $toggleStoreStatusUseCase,
         private RemoveAddressToStoreUseCase $removeAddressToStoreUseCase,
         private StoreRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function create(CreateStoreData $data): Store
     {

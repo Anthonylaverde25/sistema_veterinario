@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Http\Controllers\API\Document;
@@ -21,8 +22,7 @@ class DocumentBatchConvertController extends Controller
 {
     public function __construct(
         private readonly BatchConvertDocumentsUseCase $batchConvertUseCase,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request): JsonResponse|DocumentResource
     {

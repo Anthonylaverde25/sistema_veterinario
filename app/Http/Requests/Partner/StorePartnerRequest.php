@@ -64,6 +64,7 @@ class StorePartnerRequest extends FormRequest
     {
         $validated = parent::validated($key, $default);
         $validated['company_id'] = auth()->user()->active_company_id;
+
         return $validated;
     }
 }

@@ -25,6 +25,7 @@ class StoreUnitTypeRequest extends FormRequest
     {
         $data = parent::validated($key, $default);
         $data['company_id'] = \Illuminate\Support\Facades\Auth::user()->active_company_id;
+
         return $data;
     }
 }

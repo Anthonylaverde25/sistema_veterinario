@@ -2,11 +2,11 @@
 
 namespace App\Application\TaxRate\Services;
 
+use App\Application\TaxRate\UseCases\CreateTaxRateUseCase;
+use App\Application\TaxRate\UseCases\DeleteTaxRateUseCase;
 use App\Application\TaxRate\UseCases\IndexTaxRateUseCase;
 use App\Application\TaxRate\UseCases\ShowTaxRateUseCase;
-use App\Application\TaxRate\UseCases\CreateTaxRateUseCase;
 use App\Application\TaxRate\UseCases\UpdateTaxRateUseCase;
-use App\Application\TaxRate\UseCases\DeleteTaxRateUseCase;
 use App\Domain\Entities\TaxRate\DTOs\CreateTaxRateData;
 use App\Domain\Entities\TaxRate\DTOs\UpdateTaxRateData;
 
@@ -18,8 +18,7 @@ class TaxRateService
         public readonly CreateTaxRateUseCase $createTaxRateUseCase,
         public readonly UpdateTaxRateUseCase $updateTaxRateUseCase,
         public readonly DeleteTaxRateUseCase $deleteTaxRateUseCase
-    ) {
-    }
+    ) {}
 
     public function index(): array
     {

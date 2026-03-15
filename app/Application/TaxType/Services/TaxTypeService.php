@@ -2,12 +2,12 @@
 
 namespace App\Application\TaxType\Services;
 
+use App\Application\TaxType\UseCases\CreateTaxTypeUseCase;
+use App\Application\TaxType\UseCases\DeleteTaxTypeUseCase;
 use App\Application\TaxType\UseCases\IndexTaxTypeUseCase;
 use App\Application\TaxType\UseCases\ShowTaxTypeUseCase;
-use App\Application\TaxType\UseCases\CreateTaxTypeUseCase;
-use App\Application\TaxType\UseCases\UpdateTaxTypeUseCase;
-use App\Application\TaxType\UseCases\DeleteTaxTypeUseCase;
 use App\Application\TaxType\UseCases\ToggleTaxTypeStatusUseCase;
+use App\Application\TaxType\UseCases\UpdateTaxTypeUseCase;
 use App\Domain\Entities\TaxType\DTOs\CreateTaxTypeData;
 use App\Domain\Entities\TaxType\DTOs\UpdateTaxTypeData;
 
@@ -20,8 +20,7 @@ class TaxTypeService
         public readonly UpdateTaxTypeUseCase $updateTaxTypeUseCase,
         public readonly DeleteTaxTypeUseCase $deleteTaxTypeUseCase,
         public readonly ToggleTaxTypeStatusUseCase $toggleTaxTypeStatusUseCase
-    ) {
-    }
+    ) {}
 
     public function index(): array
     {

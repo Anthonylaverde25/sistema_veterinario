@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Application\Companies\UseCases\actions;
 
 use App\Domain\Entities\BankAccounts\BankAccount;
@@ -9,12 +10,12 @@ final class AddCompanyBankAccountUseCase
 {
     public function __construct(
         private readonly CompanyRepositoryActionInterface $companyRepositoryAction
-    ) {
-    }
+    ) {}
 
     public function execute(CreateBankAccountData $data): BankAccount
     {
         $bankAccount = BankAccount::create($data);
+
         return $this->companyRepositoryAction->addCompanyBankAccount($bankAccount);
     }
 }

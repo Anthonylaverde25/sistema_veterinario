@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Domain\Entities\Companies;
@@ -12,8 +13,7 @@ final class CompanySettings
         private readonly int $maxStorageMb,
         private readonly string $timezone,
         private readonly ?int $defaultStoreId = null,
-    ) {
-    }
+    ) {}
 
     public static function fromPrimitives(EloquentCompanySetting $setting): self
     {
@@ -45,8 +45,6 @@ final class CompanySettings
     {
         return $this->maxStorageMb;
     }
-
-
 
     public function getTimezone(): string
     {

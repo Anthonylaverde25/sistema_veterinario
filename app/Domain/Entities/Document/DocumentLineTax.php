@@ -13,8 +13,7 @@ class DocumentLineTax
         private readonly string $tax_operation,
         private readonly float $base_amount,
         private readonly float $tax_amount
-    ) {
-    }
+    ) {}
 
     public static function fromPrimitives(array $data): self
     {
@@ -48,30 +47,37 @@ class DocumentLineTax
     {
         return $this->id;
     }
+
     public function getDocumentLineId(): int
     {
         return $this->document_line_id;
     }
+
     public function getTaxRateId(): int
     {
         return $this->tax_rate_id;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getPercentage(): float
     {
         return $this->percentage;
     }
+
     public function getTaxOperation(): string
     {
         return $this->tax_operation;
     }
+
     public function getBaseAmount(): float
     {
         return $this->base_amount;
     }
+
     public function getTaxAmount(): float
     {
         return $this->tax_amount;

@@ -2,24 +2,24 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\BankAccount;
 
-use App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface;
 use App\Domain\Entities\BankAccounts\BankAccount;
+use App\Domain\Interfaces\BankAccounts\BankAccountRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\BankAccount\BankAccountMapper;
 use App\Models\BankAccount as EloquentBankAccount;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentBankAccountRepository implements BankAccountRepositoryInterface
 {
-
     public function index(int $perPage = 15): LengthAwarePaginator
     {
         return EloquentBankAccount::ForActiveCompany()->paginate($perPage)
-            ->through(fn($ba) => BankAccount::fromPrimitives($ba));
+            ->through(fn ($ba) => BankAccount::fromPrimitives($ba));
     }
 
     public function show(int $id): BankAccount
     {
         $eloquentBankAccount = EloquentBankAccount::findOrFail($id);
+
         return BankAccountMapper::toDomain($eloquentBankAccount);
 
     }
@@ -27,6 +27,7 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
     public function create(BankAccount $bankAccount): BankAccount
     {
         $eloquentBankAccount = EloquentBankAccount::create(BankAccountMapper::toEloquent($bankAccount));
+
         return $this->toEntity($eloquentBankAccount);
     }
 
@@ -35,19 +36,16 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
 
         $eloquentBankAccount = EloquentBankAccount::findOrFail($bankAccount->getId());
         $eloquentBankAccount->update(BankAccountMapper::toEloquent($bankAccount));
+
         return BankAccountMapper::toDomain($eloquentBankAccount);
     }
-
-
-
 
     public function findByIdOrFail(int $id): BankAccount
     {
         $model = EloquentBankAccount::findOrFail($id);
+
         return $this->toEntity($model);
     }
-
-
 
     public function paginate(int $perPage = 15): array
     {
@@ -76,6 +74,7 @@ class EloquentBankAccountRepository implements BankAccountRepositoryInterface
         if ($bankAccount->getId()) {
             $model = EloquentBankAccount::find($bankAccount->getId());
             $model?->fill($attributes);
+
             return $model ?? new EloquentBankAccount($attributes);
         }
 

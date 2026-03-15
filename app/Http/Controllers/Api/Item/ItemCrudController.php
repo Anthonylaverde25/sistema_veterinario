@@ -17,9 +17,7 @@ use Illuminate\Http\Request;
 
 class ItemCrudController extends Controller
 {
-    public function __construct(private ItemService $service)
-    {
-    }
+    public function __construct(private ItemService $service) {}
 
     public function index()
     {
@@ -79,14 +77,17 @@ class ItemCrudController extends Controller
 
         $data = CreateItemData::fromArray($payload);
         $item = $this->service->create($data);
+
         return (new ItemCreateResource($item))->response()->setStatusCode(201);
     }
 
     public function show(int $id)
     {
         $item = $this->service->show($id);
-        if (!$item)
+        if (! $item) {
             return response()->json(['message' => 'Item not found'], 404);
+        }
+
         return new ItemResource($item);
     }
 
@@ -98,12 +99,14 @@ class ItemCrudController extends Controller
         }
 
         $data = UpdateItemData::fromArray($payload);
+
         return new UpdateItemResource($this->service->update($id, $data));
     }
 
     public function destroy(int $id)
     {
         $this->service->delete($id);
+
         return response()->json(['message' => 'Item deleted successfully']);
     }
 }

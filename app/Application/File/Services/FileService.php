@@ -19,8 +19,7 @@ class FileService
         private readonly IndexFilesUseCase $indexFilesUseCase,
         private readonly DownloadFileUseCase $downloadFileUseCase,
         private readonly PreviewJsonFileUseCase $previewJsonFileUseCase
-    ) {
-    }
+    ) {}
 
     public function upload(string $fileableType, int $fileableId, UploadedFile $file, ?int $fileTypeId = null): File
     {
@@ -40,8 +39,6 @@ class FileService
     }
 
     /**
-     * @param string $fileableType
-     * @param int $fileableId
      * @return File[]
      */
     public function index(string $fileableType, int $fileableId): array

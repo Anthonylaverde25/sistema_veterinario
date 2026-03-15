@@ -9,23 +9,25 @@ use App\Models\Family as EloquentFamily;
 
 class EloquentFamilyRepositoryCrud implements FamilyRepositoryInterface
 {
-
-
     public function index(): array
     {
         $families = EloquentFamily::forActiveCompany()->with('taxRates')->get();
-        return $families->map(fn(EloquentFamily $family) => FamilyMapper::toDomain($family))->toArray();
+
+        return $families->map(fn (EloquentFamily $family) => FamilyMapper::toDomain($family))->toArray();
     }
+
     public function show(int $id): ?Family
     {
         $eloquentFamily = EloquentFamily::with('taxRates')->find($id);
+
         return $eloquentFamily ? FamilyMapper::toDomain($eloquentFamily) : null;
     }
+
     public function create(Family $entity): Family
     {
         $eloquentFamily = EloquentFamily::create($entity->toPrimitives());
 
-        if (!empty($entity->getTaxRateIds())) {
+        if (! empty($entity->getTaxRateIds())) {
             $eloquentFamily->taxRates()->sync($entity->getTaxRateIds());
         }
 
@@ -47,8 +49,7 @@ class EloquentFamilyRepositoryCrud implements FamilyRepositoryInterface
     public function delete(int $id): bool
     {
         $eloquentFamily = EloquentFamily::findOrFail($id);
+
         return $eloquentFamily->delete();
     }
-
-
 }

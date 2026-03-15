@@ -17,7 +17,7 @@ class FamilyMapper
         // This method might be less used now that we have toPrimitives, but keep it if needed for reverse mapping manually
         // However, TaxRate didn't use this explicitly in the repository shown previously, it used create/update with primitives.
         // But for completeness and existing interface matching:
-        $eloquentFamily = new EloquentFamily();
+        $eloquentFamily = new EloquentFamily;
         if ($family->getId()) {
             $eloquentFamily->id = $family->getId();
         }

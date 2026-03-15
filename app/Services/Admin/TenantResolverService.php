@@ -17,6 +17,7 @@ class TenantResolverService
     {
         $tenant = $this->resolveTenant($identifier);
         $this->setTenantConnectionFromModel($tenant);
+
         return $tenant;
     }
 
@@ -84,7 +85,7 @@ class TenantResolverService
 
         $candidates = [$value];
 
-        $withScheme = str_contains($value, '://') ? $value : 'http://' . $value;
+        $withScheme = str_contains($value, '://') ? $value : 'http://'.$value;
         $host = parse_url($withScheme, PHP_URL_HOST);
         $port = parse_url($withScheme, PHP_URL_PORT);
 

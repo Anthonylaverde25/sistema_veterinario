@@ -11,8 +11,7 @@ class TaxTypeActionController extends Controller
 {
     public function __construct(
         private readonly TaxTypeService $taxTypeService
-    ) {
-    }
+    ) {}
 
     public function toggle(int $id): JsonResponse
     {

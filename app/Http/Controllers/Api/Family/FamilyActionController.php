@@ -11,8 +11,7 @@ class FamilyActionController extends Controller
 {
     public function __construct(
         private FamilyService $familyService
-    ) {
-    }
+    ) {}
 
     public function toggle(int $id): JsonResponse
     {

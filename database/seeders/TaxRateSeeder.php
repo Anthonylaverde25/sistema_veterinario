@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Company;
-use App\Models\TaxType;
 use App\Models\TaxRate;
+use App\Models\TaxType;
 use Illuminate\Database\Seeder;
 
 class TaxRateSeeder extends Seeder

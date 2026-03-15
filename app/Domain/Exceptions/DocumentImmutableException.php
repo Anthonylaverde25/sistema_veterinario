@@ -8,8 +8,8 @@ class DocumentImmutableException extends \DomainException
     {
         $context = $documentTypeName ? " ({$documentTypeName})" : '';
         parent::__construct(
-            "El documento{$context} no puede ser editado en estado '{$statusKey}'. " .
-            "Utilice acciones compensatorias (Devolución, Factura Rectificativa) para realizar correcciones."
+            "El documento{$context} no puede ser editado en estado '{$statusKey}'. ".
+            'Utilice acciones compensatorias (Devolución, Factura Rectificativa) para realizar correcciones.'
         );
     }
 }

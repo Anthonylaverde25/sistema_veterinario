@@ -13,9 +13,9 @@ class StoreCompanyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('website') && $this->website && !preg_match('/^https?:\/\//', $this->website)) {
+        if ($this->has('website') && $this->website && ! preg_match('/^https?:\/\//', $this->website)) {
             $this->merge([
-                'website' => 'https://' . $this->website,
+                'website' => 'https://'.$this->website,
             ]);
         }
     }

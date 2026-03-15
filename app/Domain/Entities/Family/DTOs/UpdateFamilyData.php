@@ -9,8 +9,7 @@ class UpdateFamilyData
         public readonly ?string $name,
         public readonly ?float $percentage,
         public readonly ?bool $isActive,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -29,6 +28,6 @@ class UpdateFamilyData
             'name' => $this->name,
             'percentage' => $this->percentage,
             'is_active' => $this->isActive,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 }

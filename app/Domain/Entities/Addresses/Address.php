@@ -1,30 +1,30 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Addresses;
 
-use App\Domain\Entities\Addresses\DTOs\{CreateAddressData, UpdateAddressData};
+use App\Domain\Entities\Addresses\DTOs\CreateAddressData;
+use App\Domain\Entities\Addresses\DTOs\UpdateAddressData;
 use App\Models\Address as EloquentAddress;
 
 final class Address
 {
     private function __construct(
-        private readonly int|null $id,
+        private readonly ?int $id,
         private readonly string $street,
-        private readonly string|null $street_2,
-        private readonly string|null $city,
-        private readonly string|null $state,
-        private readonly string|null $postalCode,
+        private readonly ?string $street_2,
+        private readonly ?string $city,
+        private readonly ?string $state,
+        private readonly ?string $postalCode,
         private readonly string $country,
-        private readonly int|null $addressableId,
-        private readonly string|null $addressableType,
+        private readonly ?int $addressableId,
+        private readonly ?string $addressableType,
         private readonly bool $default,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a new Address entity
-     * @param CreateAddressData $data
-     * @return Address
      */
     public static function create(CreateAddressData $data): self
     {
@@ -44,14 +44,11 @@ final class Address
 
     /**
      * Update an existing Address entity
-     * @param int $id
-     * @param UpdateAddressData $data
-     * @return Address
+     *
+     * @param  int  $id
      */
     /**
      * Update an existing Address entity
-     * @param UpdateAddressData $data
-     * @return Address
      */
     public function updateFrom(UpdateAddressData $data): self
     {
@@ -71,9 +68,6 @@ final class Address
 
     /**
      * Update an existing Address entity
-     * @param int $id
-     * @param UpdateAddressData $data
-     * @return Address
      */
     public static function update(int $id, UpdateAddressData $data): self
     {
@@ -93,8 +87,6 @@ final class Address
 
     /**
      * Convert Eloquent model to domain entity
-     * @param EloquentAddress $address
-     * @return Address
      */
     public static function fromPrimitives(EloquentAddress $address): self
     {
@@ -114,7 +106,6 @@ final class Address
 
     /**
      * Convert domain entity to array for Eloquent creation
-     * @return array
      */
     public function toPrimitives(): array
     {

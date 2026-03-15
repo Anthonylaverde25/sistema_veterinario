@@ -19,8 +19,7 @@ class DocumentConvertController extends Controller
 {
     public function __construct(
         private readonly ConvertDocumentUseCase $convertUseCase,
-    ) {
-    }
+    ) {}
 
     public function __invoke(Request $request, int $id): JsonResponse|DocumentResource
     {
@@ -29,6 +28,7 @@ class DocumentConvertController extends Controller
             $statusKey = $request->input('status_key', 'issued');
 
             $invoice = $this->convertUseCase->execute($id, Auth::id(), $numberSeriesId, $statusKey);
+
             return (new DocumentResource($invoice))
                 ->response()
                 ->setStatusCode(201);

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\NumberSeries\UseCases;
@@ -9,8 +10,7 @@ final class DeleteNumberSeriesUseCase
 {
     public function __construct(
         private readonly NumberSeriesRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(int $id): bool
     {

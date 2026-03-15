@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\InventoryStock;
 use App\Models\Item;
 use App\Models\Store;
+use Illuminate\Database\Seeder;
 
 class InventoryStockSeeder extends Seeder
 {
@@ -23,7 +23,7 @@ class InventoryStockSeeder extends Seeder
                 InventoryStock::firstOrCreate(
                     [
                         'store_id' => $store->id,
-                        'item_id' => $item->id
+                        'item_id' => $item->id,
                     ],
                     [
                         'quantity_on_hand' => rand(10, 100),

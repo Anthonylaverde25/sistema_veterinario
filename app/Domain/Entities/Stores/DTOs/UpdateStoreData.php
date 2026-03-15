@@ -11,8 +11,7 @@ final readonly class UpdateStoreData
         public ?string $code = null,
         public ?bool $isActive = null,
         public ?array $address = null
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

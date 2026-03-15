@@ -44,8 +44,8 @@ trait Shareable
 
         $morphName = static::getShareableMorphName();
         if ($morphName !== null) {
-            return $query->where($morphName . '_type', Company::class)
-                ->where($morphName . '_id', $activeCompanyId);
+            return $query->where($morphName.'_type', Company::class)
+                ->where($morphName.'_id', $activeCompanyId);
         }
 
         return $query->where('company_id', $activeCompanyId);

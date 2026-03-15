@@ -10,8 +10,7 @@ class CreateDepartmentUseCase
 {
     public function __construct(
         private readonly DepartmentRepositoryInterface $departmentRepository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateDepartmentData $data): Department
     {

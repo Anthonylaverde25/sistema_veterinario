@@ -36,7 +36,7 @@ class UpdateItemResource extends JsonResource
             'family_name' => $item->getFamilyName(),
             'partner_id' => $item->getPartnerId(),
             'partner_name' => $item->getPartnerName(),
-            'partners' => array_map(fn($p) => [
+            'partners' => array_map(fn ($p) => [
                 'id' => $p['id'],
                 'name' => $p['name'],
                 'is_default' => $p['is_default'],

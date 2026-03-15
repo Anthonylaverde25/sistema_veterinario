@@ -13,7 +13,7 @@ class FileableTypeResolver
 
     public function resolve(string $fileableType): string
     {
-        if (!isset(self::MAP[$fileableType])) {
+        if (! isset(self::MAP[$fileableType])) {
             throw new InvalidArgumentException("Tipo fileable no soportado: {$fileableType}");
         }
 

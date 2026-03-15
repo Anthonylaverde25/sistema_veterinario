@@ -7,7 +7,6 @@ use App\Models\Currency;
 use App\Models\Document;
 use App\Models\DocumentLine;
 use App\Models\DocumentLineTax;
-use App\Models\DocumentTaxSummary;
 use App\Models\DocumentType;
 use App\Models\Item;
 use App\Models\NumberSeries;
@@ -25,23 +24,25 @@ class DocumentSeeder extends Seeder
     public function run(): void
     {
         $companies = Company::all();
-        if ($companies->isEmpty())
+        if ($companies->isEmpty()) {
             return;
+        }
 
         $currentYear = now()->year;
 
         foreach ($companies as $company) {
             $users = User::where('active_company_id', $company->id)->get();
-            if ($users->isEmpty())
+            if ($users->isEmpty()) {
                 $users = User::all();
+            }
 
             $partners = Partner::where('company_id', $company->id)->get();
             $items = Item::where('company_id', $company->id)->get();
             $currencies = Currency::all();
             $docTypes = DocumentType::all();
 
-            $vats = TaxRate::whereHas('taxType', fn($q) => $q->where('code', 'vat'))->get();
-            $withholdings = TaxRate::whereHas('taxType', fn($q) => $q->where('code', 'withholding'))->get();
+            $vats = TaxRate::whereHas('taxType', fn ($q) => $q->where('code', 'vat'))->get();
+            $withholdings = TaxRate::whereHas('taxType', fn ($q) => $q->where('code', 'withholding'))->get();
 
             // Create 10 documents per company (5 companies * 10 = 50 total)
             for ($i = 1; $i <= 10; $i++) {
@@ -54,8 +55,9 @@ class DocumentSeeder extends Seeder
                 $module = ($operation === 'sale') ? 'SALES' : 'PURCHASES';
                 $filteredDocTypes = $docTypes->where('module', $module);
 
-                if ($filteredDocTypes->isEmpty())
+                if ($filteredDocTypes->isEmpty()) {
                     continue;
+                }
 
                 $docType = $filteredDocTypes->random();
 
@@ -73,11 +75,11 @@ class DocumentSeeder extends Seeder
 
                     $seriesId = $numberSeriesModel?->id;
                     $series = $numberSeriesModel?->name ?? 'A'; // Predeterminado 'A' si no hay serie
-                    $numberSerie = "{$series}-" . str_pad($number, 6, '0', STR_PAD_LEFT);
+                    $numberSerie = "{$series}-".str_pad($number, 6, '0', STR_PAD_LEFT);
                 } else {
                     // Para compras, el número principal es del proveedor, pero podemos llevar un control interno
                     $series = 'PUR';
-                    $numberSerie = "FACT-" . strtoupper(bin2hex(random_bytes(2))) . "-" . rand(100, 999);
+                    $numberSerie = 'FACT-'.strtoupper(bin2hex(random_bytes(2))).'-'.rand(100, 999);
                 }
 
                 // Retrieve a valid random status from the mapped statuses for this docType
@@ -106,7 +108,7 @@ class DocumentSeeder extends Seeder
                     'cancelled_by' => $statusKey === 'cancelled' ? $users->random()->id : null,
                     'cancelled_at' => $statusKey === 'cancelled' ? now()->subMinutes(rand(1, 1000)) : null,
                     'partner_snapshot' => ['name' => $partner?->name],
-                    'billing_snapshot' => ['tax_id' => 'ID-' . rand(1000, 9999), 'address' => 'Fake St ' . rand(1, 100)],
+                    'billing_snapshot' => ['tax_id' => 'ID-'.rand(1000, 9999), 'address' => 'Fake St '.rand(1, 100)],
                 ]);
 
                 $numLines = rand(1, 4);
@@ -154,7 +156,7 @@ class DocumentSeeder extends Seeder
 
                     $line->update([
                         'tax_amount' => $lineTaxSum,
-                        'line_total' => $lineSubtotal + $lineTaxSum
+                        'line_total' => $lineSubtotal + $lineTaxSum,
                     ]);
 
                     $docSubtotal += $lineSubtotal;
@@ -164,7 +166,7 @@ class DocumentSeeder extends Seeder
                 $document->update([
                     'subtotal' => $docSubtotal,
                     'tax_total' => $docTaxTotal,
-                    'total' => $docSubtotal + $docTaxTotal
+                    'total' => $docSubtotal + $docTaxTotal,
                 ]);
 
                 foreach ($docSummaries as $summaryData) {
@@ -176,8 +178,8 @@ class DocumentSeeder extends Seeder
             $docs = Document::where('company_id', $company->id)->get();
             if ($docs->count() >= 2) {
                 // Link Albaranes to Invoices (Batch Conversion Example)
-                $albaranes = $docs->filter(fn($d) => in_array($d->documentType->code, ['DLV', 'PDLV']));
-                $invoices = $docs->filter(fn($d) => in_array($d->documentType->code, ['INV', 'PINV']));
+                $albaranes = $docs->filter(fn ($d) => in_array($d->documentType->code, ['DLV', 'PDLV']));
+                $invoices = $docs->filter(fn ($d) => in_array($d->documentType->code, ['INV', 'PINV']));
 
                 if ($albaranes->isNotEmpty() && $invoices->isNotEmpty()) {
                     $invoice = $invoices->first();
@@ -212,7 +214,7 @@ class DocumentSeeder extends Seeder
     private function updateSummary(&$summaries, $rate, $op, $base, $amount)
     {
         $key = $rate->id;
-        if (!isset($summaries[$key])) {
+        if (! isset($summaries[$key])) {
             $summaries[$key] = [
                 'tax_rate_id' => $rate->id,
                 'name' => $rate->name,

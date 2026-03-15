@@ -15,14 +15,14 @@ class EloquentFileTypeRepositoryCrud implements FileTypeRepositoryInterface
             ->orderBy('name')
             ->get();
 
-        return $models->map(fn($model) => FileTypeMapper::toDomain($model))->all();
+        return $models->map(fn ($model) => FileTypeMapper::toDomain($model))->all();
     }
 
     public function find(int $id): ?FileType
     {
         $model = EloquentFileType::forActiveCompany()->find($id);
 
-        if (!$model) {
+        if (! $model) {
             return null;
         }
 
@@ -32,6 +32,7 @@ class EloquentFileTypeRepositoryCrud implements FileTypeRepositoryInterface
     public function create(FileType $entity): FileType
     {
         $model = EloquentFileType::create($entity->toPrimitives());
+
         return FileTypeMapper::toDomain($model);
     }
 
@@ -47,6 +48,7 @@ class EloquentFileTypeRepositoryCrud implements FileTypeRepositoryInterface
     {
         return DB::transaction(function () use ($id) {
             $model = EloquentFileType::forActiveCompany()->findOrFail($id);
+
             return $model->delete();
         });
     }

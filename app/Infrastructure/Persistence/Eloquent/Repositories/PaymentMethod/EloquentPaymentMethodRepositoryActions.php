@@ -2,8 +2,8 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\PaymentMethod;
 
-use App\Domain\Interfaces\PaymentMethods\PaymentMethodRepositoryActionInterface;
 use App\Domain\Entities\PaymentMethods\PaymentMethod;
+use App\Domain\Interfaces\PaymentMethods\PaymentMethodRepositoryActionInterface;
 use App\Infrastructure\Persistence\Mappers\PaymentMethod\PaymentMethodMapper;
 use App\Models\Company as EloquentCompany;
 use App\Models\PaymentMethod as EloquentPaymentMethod;
@@ -31,6 +31,7 @@ class EloquentPaymentMethodRepositoryActions implements PaymentMethodRepositoryA
     {
         $eloquentModel = EloquentPaymentMethod::findOrFail($paymentMethod->getId());
         $eloquentModel->update(PaymentMethodMapper::toEloquent($paymentMethod));
+
         return PaymentMethodMapper::toDomain($eloquentModel);
     }
 
@@ -43,6 +44,7 @@ class EloquentPaymentMethodRepositoryActions implements PaymentMethodRepositoryA
     {
         $eloquentModel = EloquentPaymentMethod::findOrFail($id);
         $eloquentModel->is_active = $status;
+
         return $eloquentModel->save();
     }
 }

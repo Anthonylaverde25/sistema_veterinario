@@ -12,18 +12,21 @@ class EloquentUnitRepositoryCrud implements UnitRepositoryInterface
     public function index(): array
     {
         $units = EloquentUnit::forActiveCompany()->with('type')->get();
-        return $units->map(fn(EloquentUnit $model) => UnitMapper::toDomain($model))->toArray();
+
+        return $units->map(fn (EloquentUnit $model) => UnitMapper::toDomain($model))->toArray();
     }
 
     public function show(int $id): ?Unit
     {
         $model = EloquentUnit::with('type')->find($id);
+
         return $model ? UnitMapper::toDomain($model) : null;
     }
 
     public function create(Unit $entity): Unit
     {
         $model = EloquentUnit::create($entity->toPrimitives());
+
         return UnitMapper::toDomain($model->load('type'));
     }
 
@@ -31,12 +34,14 @@ class EloquentUnitRepositoryCrud implements UnitRepositoryInterface
     {
         $model = EloquentUnit::findOrFail($entity->getId());
         $model->update($entity->toPrimitives());
+
         return UnitMapper::toDomain($model->fresh()->load('type'));
     }
 
     public function delete(int $id): bool
     {
         $model = EloquentUnit::findOrFail($id);
+
         return $model->delete();
     }
 }

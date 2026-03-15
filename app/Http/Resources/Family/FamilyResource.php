@@ -9,8 +9,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class FamilyResource extends JsonResource
 {
-
     public static $wrap = 'family';
+
     public function toArray(Request $request): array
     {
         /** @var Family $family */

@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Partner;
+
 use App\Domain\Entities\Partner\Partner;
 use App\Domain\Enums\TaxRelationType;
 use App\Domain\Interfaces\Partner\PartnerRepositoryInterface;
@@ -21,7 +22,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         'paymentMethod',
         'bankAccounts',
         'saleTaxes',
-        'purchaseTaxes'
+        'purchaseTaxes',
     ];
 
     public function index(?string $type = null, ?string $search = null): Collection
@@ -36,33 +37,33 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
                 default => [$type]
             };
 
-            $query->whereHas('roles', fn($q) => $q->whereIn('role', $roles)->where('status', 'active'));
+            $query->whereHas('roles', fn ($q) => $q->whereIn('role', $roles)->where('status', 'active'));
         }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('comercial_name', 'like', "%{$search}%")
-                  ->orWhere('vat_number', 'like', "%{$search}%")
-                  ->orWhere('cif', 'like', "%{$search}%");
+                    ->orWhere('comercial_name', 'like', "%{$search}%")
+                    ->orWhere('vat_number', 'like', "%{$search}%")
+                    ->orWhere('cif', 'like', "%{$search}%");
             });
         }
 
         $partners = $query->with(self::RELATIONS)->get();
 
-        return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
+        return $partners->map(fn (EloquentPartner $partner) => PartnerMapper::toDomain($partner));
     }
 
     public function suppliers(): Collection
     {
         $partners = EloquentPartner::forActiveCompany()
-            ->whereHas('roles', fn($q) => $q
+            ->whereHas('roles', fn ($q) => $q
                 ->whereIn('role', ['supplier', 'provider'])
                 ->where('status', 'active'))
             ->with(self::RELATIONS)
             ->get();
 
-        return $partners->map(fn(EloquentPartner $partner) => PartnerMapper::toDomain($partner));
+        return $partners->map(fn (EloquentPartner $partner) => PartnerMapper::toDomain($partner));
     }
 
     public function show(int $id): ?Partner
@@ -70,7 +71,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         $partner = EloquentPartner::with(self::RELATIONS)
             ->find($id);
 
-        if (!$partner) {
+        if (! $partner) {
             return null;
         }
 
@@ -83,11 +84,11 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             $partner = EloquentPartner::create($entity->toPrimitives());
 
             // Sync Roles
-            if (!empty($entity->getRawRoles())) {
+            if (! empty($entity->getRawRoles())) {
                 foreach ($entity->getRawRoles() as $roleData) {
                     $partner->roles()->create([
                         'role' => $roleData,
-                        'status' => 'active'
+                        'status' => 'active',
                     ]);
                 }
             }
@@ -97,6 +98,7 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
             $this->createRelated($partner, 'bankAccounts', $entity->getRawBankAccounts());
 
             $this->syncTaxes($partner, $entity->getRawSaleTaxIds(), $entity->getRawPurchaseTaxIds());
+
             return PartnerMapper::toDomain($partner->fresh(self::RELATIONS));
         });
     }
@@ -105,15 +107,15 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
     {
         return DB::transaction(function () use ($entity) {
             $partner = EloquentPartner::findOrFail($entity->getId());
-            $partner->update(array_filter($entity->toPrimitives(), fn($value) => !is_null($value)));
+            $partner->update(array_filter($entity->toPrimitives(), fn ($value) => ! is_null($value)));
 
             // Roles Sync (Placeholder for future logic implementation)
-            if (!is_null($entity->getRawRoles())) {
+            if (! is_null($entity->getRawRoles())) {
                 // Implementation pending based on requirements
             }
 
             // Sync Relationships
-            if (!is_null($entity->getRawBankAccounts())) {
+            if (! is_null($entity->getRawBankAccounts())) {
                 $this->syncOneToMany($partner, 'bankAccounts', $entity->getRawBankAccounts());
             }
 
@@ -128,15 +130,13 @@ class EloquentPartnerRepositoryCrud implements PartnerRepositoryInterface
         return EloquentPartner::destroy($id) > 0;
     }
 
-
-
     private function syncTaxes(EloquentPartner $partner, ?array $saleTaxIds, ?array $purchaseTaxIds): void
     {
         // Helper to sync specific tax type
         $syncType = function ($taxIds, $type) use ($partner) {
-            if (!is_null($taxIds)) {
+            if (! is_null($taxIds)) {
                 $partner->taxes()->wherePivot('type', $type)->detach();
-                if (!empty($taxIds)) {
+                if (! empty($taxIds)) {
                     $partner->taxes()->attach($taxIds, ['type' => $type]);
                 }
             }

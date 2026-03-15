@@ -53,20 +53,20 @@ class Partner
             type: $data->type,
             credit_available: $data->credit_available,
             grouped_billing: $data->grouped_billing,
-            roles: new Collection(),
-            addresses: new Collection(),
-            contacts: new Collection(),
-            bankAccounts: new Collection(),
-            saleTaxes: new Collection(),
-            purchaseTaxes: new Collection(),
+            roles: new Collection,
+            addresses: new Collection,
+            contacts: new Collection,
+            bankAccounts: new Collection,
+            saleTaxes: new Collection,
+            purchaseTaxes: new Collection,
             rawRoles: $data->roles,
             rawAddresses: $data->addresses,
             rawContacts: $data->contacts,
             rawBankAccounts: $data->bankAccounts,
             rawSaleTaxIds: $data->sale_tax_ids,
             rawPurchaseTaxIds: $data->purchase_tax_ids,
-            created_at: new \DateTime(),
-            updated_at: new \DateTime()
+            created_at: new \DateTime,
+            updated_at: new \DateTime
         );
     }
 
@@ -97,7 +97,7 @@ class Partner
             rawSaleTaxIds: $data->sale_tax_ids ?? null,
             rawPurchaseTaxIds: $data->purchase_tax_ids ?? null,
             created_at: $this->created_at,
-            updated_at: new \DateTime()
+            updated_at: new \DateTime
         );
     }
 
@@ -134,12 +134,12 @@ class Partner
             type: $type instanceof PartnerType ? $type : PartnerType::from($type),
             credit_available: $credit_available,
             grouped_billing: $grouped_billing,
-            roles: $roles ?? new Collection(),
-            addresses: $addresses ?? new Collection(),
-            contacts: $contacts ?? new Collection(),
-            bankAccounts: $bankAccounts ?? new Collection(),
-            saleTaxes: $saleTaxes ?? new Collection(),
-            purchaseTaxes: $purchaseTaxes ?? new Collection(),
+            roles: $roles ?? new Collection,
+            addresses: $addresses ?? new Collection,
+            contacts: $contacts ?? new Collection,
+            bankAccounts: $bankAccounts ?? new Collection,
+            saleTaxes: $saleTaxes ?? new Collection,
+            purchaseTaxes: $purchaseTaxes ?? new Collection,
             rawRoles: null,
             rawAddresses: null,
             rawContacts: null,
@@ -269,22 +269,27 @@ class Partner
     {
         return $this->rawRoles;
     }
+
     public function getRawAddresses(): ?array
     {
         return $this->rawAddresses;
     }
+
     public function getRawContacts(): ?array
     {
         return $this->rawContacts;
     }
+
     public function getRawBankAccounts(): ?array
     {
         return $this->rawBankAccounts;
     }
+
     public function getRawSaleTaxIds(): ?array
     {
         return $this->rawSaleTaxIds;
     }
+
     public function getRawPurchaseTaxIds(): ?array
     {
         return $this->rawPurchaseTaxIds;

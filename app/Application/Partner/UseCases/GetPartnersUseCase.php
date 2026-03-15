@@ -9,8 +9,7 @@ class GetPartnersUseCase
 {
     public function __construct(
         private readonly PartnerRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(?string $type = null, ?string $search = null): Collection
     {

@@ -2,11 +2,11 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Store;
 
-use App\Domain\Interfaces\Stores\StoreRepositoryInterface;
 use App\Domain\Entities\Stores\Store;
+use App\Domain\Interfaces\Stores\StoreRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\Store\StoreMapper;
-use App\Models\Store as EloquentStore;
 use App\Models\Company as EloquentCompany;
+use App\Models\Store as EloquentStore;
 
 class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
 {
@@ -16,12 +16,13 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
         $activeCompany = EloquentCompany::forActiveCompany()->firstOrFail();
         $stores = $activeCompany->stores()->with('addresses')->get();
 
-        return $stores->map(fn(EloquentStore $store) => StoreMapper::toDomain($store))->toArray();
+        return $stores->map(fn (EloquentStore $store) => StoreMapper::toDomain($store))->toArray();
     }
 
     public function show(int $id): Store
     {
         $store = EloquentStore::with('addresses')->findOrFail($id);
+
         return StoreMapper::toDomain($store);
     }
 
@@ -38,7 +39,7 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
             $eloquentModel->addresses()->create($addressData);
         }
 
-        if (!empty($store->getAddresses())) {
+        if (! empty($store->getAddresses())) {
             $eloquentModel->load('addresses');
         }
 
@@ -51,7 +52,7 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
         $eloquentModel->update($store->toPrimitives());
 
         // Handle address updates
-        if (!empty($store->getAddresses())) {
+        if (! empty($store->getAddresses())) {
             $addressEntity = $store->getAddresses()[0];
             $addressData = is_array($addressEntity) ? $addressEntity : $addressEntity->toPrimitives();
 
@@ -68,6 +69,7 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
         }
 
         $eloquentModel->load('addresses');
+
         return StoreMapper::toDomain($eloquentModel);
     }
 
@@ -79,12 +81,14 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
     public function findByIdOrFail(int $id): Store
     {
         $eloquentModel = EloquentStore::findOrFail($id);
+
         return StoreMapper::toDomain($eloquentModel);
     }
 
     public function getByCompanyId(int $companyId): array
     {
         $stores = EloquentStore::where('company_id', $companyId)->get();
-        return $stores->map(fn(EloquentStore $store) => StoreMapper::toDomain($store))->toArray();
+
+        return $stores->map(fn (EloquentStore $store) => StoreMapper::toDomain($store))->toArray();
     }
 }

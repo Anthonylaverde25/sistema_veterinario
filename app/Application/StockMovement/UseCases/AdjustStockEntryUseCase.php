@@ -14,8 +14,7 @@ class AdjustStockEntryUseCase
 {
     public function __construct(
         private StockMovementRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     /**
      * Registra un ajuste manual de entrada de stock.

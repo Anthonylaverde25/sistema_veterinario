@@ -20,8 +20,7 @@ final class File
         private readonly ?array $fileTypeData = null,
         private readonly ?array $uploaderData = null,
         private readonly ?string $createdAt = null
-    ) {
-    }
+    ) {}
 
     public static function create(
         int $companyId,

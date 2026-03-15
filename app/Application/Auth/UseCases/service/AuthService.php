@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\Auth\UseCases\service;
@@ -12,13 +13,11 @@ final class AuthService
     public function __construct(
         private readonly LoginUseCase $loginUseCase,
         private readonly LogoutUseCase $logoutUseCase,
-    ) {
-    }
+    ) {}
 
     /**
      * Authenticate user and generate token
-     * 
-     * @param array $credentials
+     *
      * @return array ['user' => User, 'token' => string]
      */
     public function login(array $credentials): array
@@ -31,9 +30,6 @@ final class AuthService
 
     /**
      * Logout user and revoke current token
-     * 
-     * @param Request $request
-     * @return bool
      */
     public function logout(Request $request): bool
     {

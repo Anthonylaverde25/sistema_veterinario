@@ -16,7 +16,7 @@ class ListUsersUseCase
         $result = $this->repository->paginate($perPage);
 
         // Convert Eloquent models to Domain entities
-        $users = collect($result['data'])->map(fn($model) => $model->toEntity());
+        $users = collect($result['data'])->map(fn ($model) => $model->toEntity());
 
         $currentPage = $result['meta']['current_page'] ?? 1;
 

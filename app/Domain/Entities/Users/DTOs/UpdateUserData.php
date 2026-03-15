@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-
 namespace App\Domain\Entities\Users\DTOs;
-use Illuminate\Support\Facades\Hash;
+
 use App\Domain\Enums\UserStatus;
+use Illuminate\Support\Facades\Hash;
 
 final readonly class UpdateUserData
 {
@@ -23,8 +23,7 @@ final readonly class UpdateUserData
         public ?string $emailVerifiedAt,
         public int|string|null $roleId,
         public ?UserStatus $status,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(int $id, array $data): self
     {

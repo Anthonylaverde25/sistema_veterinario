@@ -11,8 +11,7 @@ class StoreActionController extends Controller
 {
     public function __construct(
         private StoreService $storeService
-    ) {
-    }
+    ) {}
 
     public function toggle(int $id): JsonResponse
     {

@@ -10,12 +10,12 @@ class CreateFamilyUseCase
 {
     public function __construct(
         private FamilyRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateFamilyData $data): Family
     {
         $entity = Family::create($data);
+
         return $this->repository->create($entity);
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\NumberSeries\NumberSeriesCrudController;
 use App\Http\Controllers\API\NumberSeries\NumberSeriesActionsController;
+use App\Http\Controllers\API\NumberSeries\NumberSeriesCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('number-series')->group(function () {
     // CRUD operations

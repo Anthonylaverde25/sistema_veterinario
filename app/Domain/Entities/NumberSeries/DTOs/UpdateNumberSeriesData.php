@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\NumberSeries\DTOs;
 
 final readonly class UpdateNumberSeriesData
@@ -10,8 +12,7 @@ final readonly class UpdateNumberSeriesData
         public ?int $year = null,
         public ?int $currentNumber = null,
         public ?string $terms = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

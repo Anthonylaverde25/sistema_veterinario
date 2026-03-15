@@ -6,15 +6,14 @@ use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Domain\Entities\StockMovement\StockMovement;
 use App\Domain\Interfaces\StockMovement\StockMovementRepositoryInterface;
 use App\Models\InventoryStock;
-use Illuminate\Support\Facades\DB;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class RegisterStockMovementUseCase
 {
     public function __construct(
         private StockMovementRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     /**
      * @throws Exception
@@ -23,7 +22,7 @@ class RegisterStockMovementUseCase
     {
         return DB::transaction(function () use ($data) {
             // 1. Validar existencias si es salida o transferencia
-            if (in_array($data->type, [\App\Domain\Enums\StockMovementType::EXIT , \App\Domain\Enums\StockMovementType::TRANSFER])) {
+            if (in_array($data->type, [\App\Domain\Enums\StockMovementType::EXIT, \App\Domain\Enums\StockMovementType::TRANSFER])) {
                 $this->validateStockAvailability($data->item_id, $data->source_store_id, $data->quantity);
             }
 
@@ -44,8 +43,8 @@ class RegisterStockMovementUseCase
             ->where('store_id', $storeId)
             ->first();
 
-        if (!$stock || ($stock->quantity_on_hand - $stock->quantity_reserved) < $quantity) {
-            throw new Exception("Stock insuficiente en el almacén de origen para realizar esta operación.");
+        if (! $stock || ($stock->quantity_on_hand - $stock->quantity_reserved) < $quantity) {
+            throw new Exception('Stock insuficiente en el almacén de origen para realizar esta operación.');
         }
     }
 

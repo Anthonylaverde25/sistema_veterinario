@@ -18,7 +18,7 @@ class CategoryCollection extends ResourceCollection
                 'parent_id' => $category->getParentId(),
                 'name' => $category->getName(),
                 'is_active' => $category->isActive(),
-                'children' => collect($category->getChildren())->map(fn($child) => [
+                'children' => collect($category->getChildren())->map(fn ($child) => [
                     'id' => $child->getId(),
                     'name' => $child->getName(),
                     'is_active' => $child->isActive(),

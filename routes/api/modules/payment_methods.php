@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\PaymentMethods\PaymentMethodCrudController;
 use App\Http\Controllers\API\PaymentMethods\PaymentMethodActionsController;
+use App\Http\Controllers\API\PaymentMethods\PaymentMethodCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('payment-methods')->group(function () {
     // Read operations

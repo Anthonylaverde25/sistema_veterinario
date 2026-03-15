@@ -10,8 +10,7 @@ class UpdateCompanyUseCase
 {
     public function __construct(
         private readonly CompanyRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id, UpdateCompanyData $data): Company
     {
@@ -27,6 +26,7 @@ class UpdateCompanyUseCase
         );
 
         $company = Company::update($id, $mergedData);
+
         return $this->repository->update($company);
     }
 }

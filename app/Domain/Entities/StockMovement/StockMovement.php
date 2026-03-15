@@ -16,8 +16,7 @@ class StockMovement
         public readonly int $user_id,
         public readonly ?string $notes,
         public readonly ?string $created_at = null,
-    ) {
-    }
+    ) {}
 
     public static function create(\App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData $data): self
     {

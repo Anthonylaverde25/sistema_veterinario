@@ -12,7 +12,6 @@ class SetDefaultAddressResource extends JsonResource
         parent::__construct($resource);
     }
 
-
     public static $wrap = null;
 
     public function toArray(Request $request): array

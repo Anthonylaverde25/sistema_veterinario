@@ -1,15 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Domain\Entities\Users\DTOs;
 
-use Illuminate\Support\Facades\Hash;
 use App\Domain\Enums\UserStatus;
 use DateTime;
+use Illuminate\Support\Facades\Hash;
 
 final readonly class CreateUserData
 {
-
     public function __construct(
         public ?int $id,
         public string $name,
@@ -24,8 +24,7 @@ final readonly class CreateUserData
         public ?string $observations,
         public ?DateTime $emailVerifiedAt,
         public int|string $roleId,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

@@ -8,10 +8,12 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 class CompanyCollection extends ResourceCollection
 {
     public static $wrap = 'companies';
+
     public function toArray(Request $request): array
     {
         return parent::toArray($request);
     }
+
     public function with(Request $request): array
     {
         return [
@@ -25,6 +27,4 @@ class CompanyCollection extends ResourceCollection
             ],
         ];
     }
-
-
 }

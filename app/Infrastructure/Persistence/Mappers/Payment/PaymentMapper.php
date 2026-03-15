@@ -37,6 +37,6 @@ class PaymentMapper
      */
     public static function toPersistence(Payment $entity): array
     {
-        return array_filter($entity->toPrimitives(), fn($value) => !is_null($value));
+        return array_filter($entity->toPrimitives(), fn ($value) => ! is_null($value));
     }
 }

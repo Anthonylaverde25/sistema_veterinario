@@ -9,8 +9,7 @@ class IndexFileTypesUseCase
 {
     public function __construct(
         private readonly FileTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     /**
      * @return FileType[]

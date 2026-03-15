@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 class PartnerCollection extends ResourceCollection
 {
     public static $wrap = 'partners';
+
     public function toArray(Request $request): array
     {
         return $this->collection->map(function ($p) {
@@ -24,17 +25,17 @@ class PartnerCollection extends ResourceCollection
                 'credit_available' => $p->isCreditAvailable(),
                 'grouped_billing' => $p->isGroupedBilling(),
                 'contact' => $p->getContacts(),
-                'roles' => $p->getRoles()->map(fn($role) => [
+                'roles' => $p->getRoles()->map(fn ($role) => [
                     'role' => $role->role,
                     'status' => $role->status,
                 ]),
                 'bank_accounts' => $p->getBankAccounts(),
-                'sale_taxes' => $p->getSaleTaxes()->map(fn($tax) => [
+                'sale_taxes' => $p->getSaleTaxes()->map(fn ($tax) => [
                     'id' => $tax->id,
                     'name' => $tax->name,
                     'percentage' => $tax->percentage,
                 ]),
-                'purchase_taxes' => $p->getPurchaseTaxes()->map(fn($tax) => [
+                'purchase_taxes' => $p->getPurchaseTaxes()->map(fn ($tax) => [
                     'id' => $tax->id,
                     'name' => $tax->name,
                     'percentage' => $tax->percentage,

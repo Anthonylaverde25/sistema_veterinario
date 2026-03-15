@@ -8,8 +8,8 @@ use App\Domain\Entities\BankAccounts\DTOs\UpdateBankAccountData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankAccounts\StoreBankAccountRequest;
 use App\Http\Requests\BankAccounts\UpdateBankAccountRequest;
-use App\Http\Resources\BankAccounts\BankAccountResource;
 use App\Http\Resources\BankAccounts\BankAccountCollection;
+use App\Http\Resources\BankAccounts\BankAccountResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,8 +17,7 @@ class BankAccountCrudController extends Controller
 {
     public function __construct(
         private readonly BankAccountService $service
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): BankAccountCollection
     {
@@ -49,16 +48,16 @@ class BankAccountCrudController extends Controller
     {
         $data = UpdateBankAccountData::fromArray($request->validated());
         $bankAccount = $this->service->update($id, $data);
+
         return new BankAccountResource($bankAccount);
     }
-
 
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);
 
         return response()->json([
-            'message' => 'Bank account deleted successfully'
+            'message' => 'Bank account deleted successfully',
         ], 200);
     }
 }

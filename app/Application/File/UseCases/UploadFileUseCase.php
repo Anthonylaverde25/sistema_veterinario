@@ -13,8 +13,7 @@ class UploadFileUseCase
     public function __construct(
         private readonly FileRepositoryInterface $repository,
         private readonly FileableTypeResolver $fileableTypeResolver
-    ) {
-    }
+    ) {}
 
     public function execute(UploadFileData $data): File
     {

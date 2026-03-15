@@ -8,8 +8,7 @@ class GetAllUnitTypesUseCase
 {
     public function __construct(
         private UnitTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(): array
     {

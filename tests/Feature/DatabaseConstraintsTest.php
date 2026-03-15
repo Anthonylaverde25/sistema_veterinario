@@ -3,9 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\Partner;
 use App\Models\Contact;
-use App\Models\BankAccount;
+use App\Models\Partner;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,7 +28,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $this->company->id,
             'name' => 'Partner 1',
             'cif' => 'CIF12345',
-            'type' => 'company'
+            'type' => 'company',
         ]);
 
         // 2. Expect exception when creating second partner with same CIF in same company
@@ -39,7 +38,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $this->company->id,
             'name' => 'Partner 2',
             'cif' => 'CIF12345', // Duplicate
-            'type' => 'company'
+            'type' => 'company',
         ]);
     }
 
@@ -52,7 +51,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $this->company->id,
             'name' => 'Partner 1',
             'cif' => 'CIF12345',
-            'type' => 'company'
+            'type' => 'company',
         ]);
 
         // 2. Should NOT throw exception
@@ -60,7 +59,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $company2->id,
             'name' => 'Partner 2',
             'cif' => 'CIF12345', // Same CIF, different company
-            'type' => 'company'
+            'type' => 'company',
         ]);
 
         $this->assertDatabaseHas('partners', ['id' => $partner2->id]);
@@ -72,7 +71,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $this->company->id,
             'name' => 'Partner 1',
             'vat_number' => 'VAT123',
-            'type' => 'company'
+            'type' => 'company',
         ]);
 
         $this->expectException(QueryException::class);
@@ -81,7 +80,7 @@ class DatabaseConstraintsTest extends TestCase
             'company_id' => $this->company->id,
             'name' => 'Partner 2',
             'vat_number' => 'VAT123', // Duplicate
-            'type' => 'company'
+            'type' => 'company',
         ]);
     }
 
@@ -99,13 +98,13 @@ class DatabaseConstraintsTest extends TestCase
         $partner = Partner::create([
             'company_id' => $this->company->id,
             'name' => 'Partner Contact Test',
-            'type' => 'person'
+            'type' => 'person',
         ]);
 
         // 1. Create first contact
         $partner->contacts()->create([
             'email' => 'duplicate@example.com',
-            'phone' => '111111'
+            'phone' => '111111',
         ]);
 
         // 2. Expect exception
@@ -114,7 +113,7 @@ class DatabaseConstraintsTest extends TestCase
         // Try to add same email to same partner
         $partner->contacts()->create([
             'email' => 'duplicate@example.com',
-            'phone' => '222222'
+            'phone' => '222222',
         ]);
     }
 
@@ -136,13 +135,13 @@ class DatabaseConstraintsTest extends TestCase
         $partner = Partner::create([
             'company_id' => $this->company->id,
             'name' => 'Partner Bank Test',
-            'type' => 'person'
+            'type' => 'person',
         ]);
 
         $partner->bankAccounts()->create([
             'account_number' => 'ES0000',
             'name' => 'Bank 1',
-            'account_holder' => 'Holder'
+            'account_holder' => 'Holder',
         ]);
 
         $this->expectException(QueryException::class);
@@ -150,7 +149,7 @@ class DatabaseConstraintsTest extends TestCase
         $partner->bankAccounts()->create([
             'account_number' => 'ES0000', // Duplicate
             'name' => 'Bank 2',
-            'account_holder' => 'Holder'
+            'account_holder' => 'Holder',
         ]);
     }
 }

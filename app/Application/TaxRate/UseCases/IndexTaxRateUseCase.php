@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\TaxRate\UseCases;
@@ -9,8 +10,7 @@ final class IndexTaxRateUseCase
 {
     public function __construct(
         private readonly TaxRateRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(): array
     {

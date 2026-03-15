@@ -3,8 +3,8 @@
 namespace App\Application\Users\UseCases\Actions;
 
 use App\Domain\Entities\Users\User;
-use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Domain\Enums\UserStatus;
+use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Infrastructure\Events\Users\UserUpdated;
 use Illuminate\Support\Facades\Hash;
 

@@ -3,15 +3,15 @@
 namespace App\Http\Resources\Auth;
 
 use App\Domain\Entities\Users\User;
-use App\Http\Resources\Roles\RoleResource;
 use App\Http\Resources\Companies\CompanyResource;
+use App\Http\Resources\Roles\RoleResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class AuthResource extends JsonResource
 {
     /**
-     * @param array $resource ['user' => User, 'token' => string]
+     * @param  array  $resource  ['user' => User, 'token' => string]
      */
     public function __construct(array $resource)
     {
@@ -19,7 +19,6 @@ class AuthResource extends JsonResource
     }
 
     public static $wrap = 'auth';
-
 
     public function toArray(Request $request): array
     {
@@ -54,12 +53,12 @@ class AuthResource extends JsonResource
             'token_type' => 'Bearer',
         ];
 
-
     }
+
     public function with(Request $request): array
     {
         return [
-            'message' => 'Bienvenido de vuelta'
+            'message' => 'Bienvenido de vuelta',
         ];
     }
 }

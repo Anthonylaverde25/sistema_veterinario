@@ -21,8 +21,7 @@ class CreatePartnerData
         public readonly bool $grouped_billing = false,
         public readonly array $sale_tax_ids = [],
         public readonly array $purchase_tax_ids = []
-    ) {
-    }
+    ) {}
 
     public static function fromRequest(array $data): self
     {

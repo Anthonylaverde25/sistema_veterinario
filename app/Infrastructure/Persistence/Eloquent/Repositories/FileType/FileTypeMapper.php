@@ -20,7 +20,7 @@ class FileTypeMapper
 
     public static function toEloquent(FileType $entity): EloquentFileType
     {
-        $model = new EloquentFileType();
+        $model = new EloquentFileType;
 
         if ($entity->getId()) {
             $model->exists = true;

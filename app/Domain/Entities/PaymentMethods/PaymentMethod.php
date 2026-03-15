@@ -1,8 +1,11 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\PaymentMethods;
 
-use App\Domain\Entities\PaymentMethods\DTOs\{CreatePaymentMethodData, UpdatePaymentMethodData};
+use App\Domain\Entities\PaymentMethods\DTOs\CreatePaymentMethodData;
+use App\Domain\Entities\PaymentMethods\DTOs\UpdatePaymentMethodData;
 use App\Models\PaymentMethod as EloquentPaymentMethod;
 
 final class PaymentMethod
@@ -70,12 +73,10 @@ final class PaymentMethod
         ];
     }
 
-
     public function toEntity(): EloquentPaymentMethod
     {
         return EloquentPaymentMethod::fromPrimitives($this);
     }
-
 
     public function getId(): ?int
     {

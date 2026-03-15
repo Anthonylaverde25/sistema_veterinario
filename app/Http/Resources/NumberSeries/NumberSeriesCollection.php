@@ -7,7 +7,6 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class NumberSeriesCollection extends ResourceCollection
 {
-
     public static $wrap = 'number_series';
 
     public function toArray(Request $request): array

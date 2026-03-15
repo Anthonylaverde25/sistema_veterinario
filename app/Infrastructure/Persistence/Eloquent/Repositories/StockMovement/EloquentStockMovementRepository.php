@@ -19,10 +19,10 @@ class EloquentStockMovementRepository implements StockMovementRepositoryInterfac
 
     public function getByItemId(int $itemId, int $perPage = 15): LengthAwarePaginator
     {
-        // Eloquent returns a length-aware paginator. We could map this to a Domain specific paginator 
-        // if needed, but for typical API endpoints, returning Eloquent's paginator directly 
+        // Eloquent returns a length-aware paginator. We could map this to a Domain specific paginator
+        // if needed, but for typical API endpoints, returning Eloquent's paginator directly
         // (after optionally transforming items via a Resource or Mapper) is common.
-        // For now, we will return the Eloquent paginator, but the items within it could be 
+        // For now, we will return the Eloquent paginator, but the items within it could be
         // transformed if the controller requires domain entities. Usually APIs use Eloquent models + Resources.
         return EloquentStockMovement::with([
             'sourceStore:id,name',

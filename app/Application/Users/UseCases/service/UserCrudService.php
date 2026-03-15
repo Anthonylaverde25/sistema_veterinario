@@ -10,38 +10,37 @@ use App\Application\Users\UseCases\CRUD\UpdateUserUseCase;
 
 final class UserCrudService
 {
-  public function __construct(
-    private readonly CreateUserUseCase $createUserUseCase,
-    private readonly GetUserUseCase $getUserUseCase,
-    private readonly UpdateUserUseCase $updateUserUseCase,
-    private readonly DeleteUserUseCase $deleteUserUseCase,
-    private readonly ListUsersUseCase $listUsersUseCase,
+    public function __construct(
+        private readonly CreateUserUseCase $createUserUseCase,
+        private readonly GetUserUseCase $getUserUseCase,
+        private readonly UpdateUserUseCase $updateUserUseCase,
+        private readonly DeleteUserUseCase $deleteUserUseCase,
+        private readonly ListUsersUseCase $listUsersUseCase,
 
-  ){}
+    ) {}
 
+    public function index(int $perPage = 15)
+    {
+        return $this->listUsersUseCase->execute($perPage);
+    }
 
-  public function index(int $perPage = 15)
-  {
-    return $this->listUsersUseCase->execute($perPage);
-  }
+    public function store(array $data)
+    {
+        return $this->createUserUseCase->execute($data);
+    }
 
-  public function store(array $data)
-  {
-    return $this->createUserUseCase->execute($data);
-  }
+    public function show(int $id)
+    {
+        return $this->getUserUseCase->execute($id);
+    }
 
-  public function show(int $id)
-  {
-    return $this->getUserUseCase->execute($id);
-  }
+    public function update(int $id, array $data)
+    {
+        return $this->updateUserUseCase->execute($id, $data);
+    }
 
-  public function update(int $id, array $data)
-  {
-    return $this->updateUserUseCase->execute($id, $data);
-  }
-
-  public function delete(int $id)
-  {
-    return $this->deleteUserUseCase->execute($id);
-  }
+    public function delete(int $id)
+    {
+        return $this->deleteUserUseCase->execute($id);
+    }
 }

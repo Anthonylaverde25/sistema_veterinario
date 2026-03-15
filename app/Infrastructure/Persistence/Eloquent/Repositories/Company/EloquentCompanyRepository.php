@@ -2,14 +2,11 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Company;
 
-use App\Domain\Interfaces\Companies\CompanyRepositoryInterface;
 use App\Domain\Entities\Companies\Company;
+use App\Domain\Interfaces\Companies\CompanyRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\Company\CompanyMapper;
-use App\Infrastructure\Persistence\Mappers\Address\AddressMapper;
-use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Company as EloquentCompany;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Storage;
 
 class EloquentCompanyRepository implements CompanyRepositoryInterface
 {
@@ -17,13 +14,14 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
     {
         return EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->paginate($perPage)
-            ->through(fn($company) => Company::fromPrimitives($company));
+            ->through(fn ($company) => Company::fromPrimitives($company));
     }
 
     public function show(int $id): Company
     {
         $eloquentCompany = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->findOrFail($id);
+
         return CompanyMapper::toDomain($eloquentCompany);
     }
 
@@ -52,6 +50,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
     {
         $model = EloquentCompany::with(['addresses', 'contacts', 'logo', 'favicon', 'settings'])
             ->findOrFail($id);
+
         return $this->toEntity($model);
     }
 
@@ -83,6 +82,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
         if ($company->getId()) {
             $model = EloquentCompany::find($company->getId());
             $model?->fill($attributes);
+
             return $model ?? new EloquentCompany($attributes);
         }
 
@@ -106,7 +106,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
     {
         // Handle Logo Upload
         if ($company->getLogo()) {
-            $path = $company->getLogo()->store('companies/' . $eloquentCompany->id, 'public');
+            $path = $company->getLogo()->store('companies/'.$eloquentCompany->id, 'public');
 
             $eloquentCompany->logo()->updateOrCreate(
                 ['type' => 'logo'],
@@ -116,7 +116,7 @@ class EloquentCompanyRepository implements CompanyRepositoryInterface
 
         // Handle Favicon Upload
         if ($company->getFavicon()) {
-            $path = $company->getFavicon()->store('companies/' . $eloquentCompany->id, 'public');
+            $path = $company->getFavicon()->store('companies/'.$eloquentCompany->id, 'public');
 
             $eloquentCompany->favicon()->updateOrCreate(
                 ['type' => 'favicon'],

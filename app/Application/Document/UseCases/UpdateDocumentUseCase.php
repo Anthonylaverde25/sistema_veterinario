@@ -2,8 +2,8 @@
 
 namespace App\Application\Document\UseCases;
 
-use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Entities\Document\Document;
+use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Exceptions\DocumentImmutableException;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 
@@ -37,8 +37,7 @@ class UpdateDocumentUseCase
 
     public function __construct(
         private readonly DocumentRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id, UpdateDocumentData $data): Document
     {
@@ -79,13 +78,14 @@ class UpdateDocumentUseCase
         if ($data->status_key === 'draft' && $currentStatusKey !== 'draft') {
             if ($this->repository->hasChildren($id)) {
                 throw new \RuntimeException(
-                    "No se puede revertir a borrador porque el documento ya tiene documentos hijos asociados (ej. albaranes o facturas)."
+                    'No se puede revertir a borrador porque el documento ya tiene documentos hijos asociados (ej. albaranes o facturas).'
                 );
             }
         }
 
         // 4. Draft: allow everything
         $updated = $existing->updateFrom($data);
+
         return $this->repository->update($updated);
     }
 }

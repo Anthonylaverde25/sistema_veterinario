@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\PaymentMethods\UseCases;
@@ -9,8 +10,7 @@ final class DeletePaymentMethodUseCase
 {
     public function __construct(
         private readonly PaymentMethodRepositoryActionInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(int $id): bool
     {

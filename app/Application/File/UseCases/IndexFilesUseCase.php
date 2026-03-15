@@ -10,12 +10,9 @@ class IndexFilesUseCase
     public function __construct(
         private readonly FileRepositoryInterface $repository,
         private readonly FileableTypeResolver $fileableTypeResolver
-    ) {
-    }
+    ) {}
 
     /**
-     * @param string $fileableType
-     * @param int $fileableId
      * @return \App\Domain\Entities\File\File[]
      */
     public function execute(string $fileableType, int $fileableId): array

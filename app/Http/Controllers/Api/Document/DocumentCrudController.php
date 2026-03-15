@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\API\Document;
 
-use App\Http\Controllers\Controller;
 use App\Application\Document\Services\DocumentService;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
-use App\Http\Resources\Document\DocumentResource;
-use App\Http\Resources\Document\DocumentCollection;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Document\StoreDocumentRequest;
 use App\Http\Requests\Document\UpdateDocumentRequest;
+use App\Http\Resources\Document\DocumentCollection;
+use App\Http\Resources\Document\DocumentResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,8 +17,7 @@ class DocumentCrudController extends Controller
 {
     public function __construct(
         private readonly DocumentService $documentService
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
@@ -32,6 +31,7 @@ class DocumentCrudController extends Controller
     public function show(int $id)
     {
         $document = $this->documentService->show($id);
+
         return new DocumentResource($document);
     }
 

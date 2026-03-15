@@ -8,8 +8,7 @@ class CreateFileTypeData
         public readonly string $name,
         public readonly ?string $description,
         public readonly bool $isActive = true
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\User;
 use App\Http\Resources\Auth\AuthResource;
+use App\Models\User;
 use Illuminate\Http\Request;
 
-require __DIR__ . '/vendor/autoload.php';
+require __DIR__.'/vendor/autoload.php';
 
-$app = require_once __DIR__ . '/bootstrap/app.php';
+$app = require_once __DIR__.'/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
@@ -16,8 +16,8 @@ $userEntity = $userModel->toEntity();
 
 $resource = new AuthResource([
     'user' => $userEntity,
-    'token' => 'dummy_token'
+    'token' => 'dummy_token',
 ]);
 
-$json = json_encode($resource->toArray(new Request()), JSON_PRETTY_PRINT);
-echo $json . "\n";
+$json = json_encode($resource->toArray(new Request), JSON_PRETTY_PRINT);
+echo $json."\n";

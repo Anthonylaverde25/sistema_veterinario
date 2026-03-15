@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api\Users;
 
-use App\Http\Requests\Users\{StoreUserRequest, UpdateUserRequest};
-use App\Http\Resources\Users\{UserCollection, UserResource};
 use App\Application\Users\UseCases\service\UserCrudService;
-use Illuminate\Http\{JsonResponse, Request};
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Users\StoreUserRequest;
+use App\Http\Requests\Users\UpdateUserRequest;
+use App\Http\Resources\Users\UserCollection;
+use App\Http\Resources\Users\UserResource;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class UserCrudController extends Controller
 {
@@ -18,14 +21,14 @@ class UserCrudController extends Controller
     {
         $perPage = (int) $request->get('per_page', 15);
         $users = $this->service->index($perPage);
-        
+
         return new UserCollection($users);
     }
 
     public function store(StoreUserRequest $request): JsonResponse
     {
         $user = $this->service->store($request->validated());
-        
+
         return (new UserResource($user))
             ->response()
             ->setStatusCode(201);
@@ -34,23 +37,23 @@ class UserCrudController extends Controller
     public function show(int $id): UserResource
     {
         $user = $this->service->show($id);
-        
+
         return new UserResource($user);
     }
 
     public function update(UpdateUserRequest $request, int $id): UserResource
     {
         $user = $this->service->update($id, $request->validated());
-        
+
         return new UserResource($user);
     }
 
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);
-        
+
         return response()->json([
-            'message' => 'User deleted successfully'
+            'message' => 'User deleted successfully',
         ], 200);
     }
 }

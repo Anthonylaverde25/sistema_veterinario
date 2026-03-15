@@ -19,7 +19,7 @@ class StoreSeeder extends Seeder
         foreach ($companies as $company) {
             // Ensure settings exist so we can set default_store_id.
             $settings = $company->settings()->first();
-            if (!$settings) {
+            if (! $settings) {
                 $settings = $company->settings()->create([]);
             }
 
@@ -29,7 +29,7 @@ class StoreSeeder extends Seeder
             for ($i = 0; $i < $numberOfStores; $i++) {
                 $store = Store::create([
                     'company_id' => $company->id,
-                    'name' => $faker->unique()->word . ' Store ' . ($i + 1),
+                    'name' => $faker->unique()->word.' Store '.($i + 1),
                     'code' => strtoupper($faker->unique()->bothify('ST-###')),
                     'is_active' => true,
                 ]);

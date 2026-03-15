@@ -2,13 +2,14 @@
 
 namespace App\Http\Resources\PaymentMethods;
 
+use App\Domain\Entities\PaymentMethods\PaymentMethod;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Domain\Entities\PaymentMethods\PaymentMethod;
 
 class PaymentMethodResource extends JsonResource
 {
     public static $wrap = 'payment_method';
+
     public function toArray(Request $request): array
     {
         /** @var PaymentMethod $resource */

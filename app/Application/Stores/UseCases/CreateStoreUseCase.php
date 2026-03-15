@@ -10,12 +10,12 @@ class CreateStoreUseCase
 {
     public function __construct(
         private StoreRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(CreateStoreData $data): Store
     {
         $store = Store::create($data);
+
         return $this->repository->create($store);
     }
 }

@@ -10,8 +10,7 @@ class CreateUnitTypeData
         public readonly string $applicability,
         public readonly ?string $description = null,
         public readonly bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

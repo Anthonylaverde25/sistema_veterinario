@@ -22,7 +22,7 @@ class ExchangeRateMapper
 
     public static function toEloquent(ExchangeRate $exchangeRate): EloquentExchangeRate
     {
-        $eloquentExchangeRate = new EloquentExchangeRate();
+        $eloquentExchangeRate = new EloquentExchangeRate;
         if ($exchangeRate->getId()) {
             $eloquentExchangeRate->id = $exchangeRate->getId();
         }

@@ -10,8 +10,7 @@ class CreateFamilyData
         public readonly string $name,
         public readonly float $percentage,
         public readonly bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

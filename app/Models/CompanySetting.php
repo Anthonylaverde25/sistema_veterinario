@@ -12,7 +12,7 @@ class CompanySetting extends Model
         'max_users',
         'currency',
         'timezone',
-        'default_store_id'
+        'default_store_id',
     ];
 
     public function company(): BelongsTo

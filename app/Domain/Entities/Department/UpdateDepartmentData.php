@@ -13,8 +13,7 @@ class UpdateDepartmentData
         public readonly ?int $parentId = null,
         public readonly ?bool $isActive = null,
         public readonly ?array $userIds = null,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {
@@ -26,6 +25,6 @@ class UpdateDepartmentData
             'manager_id' => $this->managerId,
             'parent_id' => $this->parentId,
             'is_active' => $this->isActive,
-        ], fn($value) => $value !== null);
+        ], fn ($value) => $value !== null);
     }
 }

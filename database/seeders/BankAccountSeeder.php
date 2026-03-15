@@ -2,11 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
-
-use App\Models\Company;
 
 class BankAccountSeeder extends Seeder
 {
@@ -17,8 +15,9 @@ class BankAccountSeeder extends Seeder
     {
         $company = Company::first();
 
-        if (!$company) {
+        if (! $company) {
             $this->command->warn('No companies found. Skipping BankAccountSeeder.');
+
             return;
         }
 

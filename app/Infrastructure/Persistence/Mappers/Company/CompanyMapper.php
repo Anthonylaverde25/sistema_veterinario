@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\Company;
 
-use App\Models\Company as EloquentCompany;
 use App\Domain\Entities\Companies\Company;
+use App\Models\Company as EloquentCompany;
 
 class CompanyMapper
 {

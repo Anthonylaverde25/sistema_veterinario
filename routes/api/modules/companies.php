@@ -1,9 +1,8 @@
 <?php
-namespace App\Http\Controllers\Api\Companies;
-use App\Http\Controllers\Api\Companies\CompanyCrudController;
-use App\Http\Controllers\Api\Companies\CompanyActionsController;
-use Illuminate\Support\Facades\Route;
 
+namespace App\Http\Controllers\Api\Companies;
+
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('companies')->name('companies.')->controller(CompanyCrudController::class)->group(function () {
     Route::get('/', 'index')->name('index');

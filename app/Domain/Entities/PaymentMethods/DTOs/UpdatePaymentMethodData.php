@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\PaymentMethods\DTOs;
 
 final readonly class UpdatePaymentMethodData
@@ -10,8 +12,7 @@ final readonly class UpdatePaymentMethodData
         public ?string $description = null,
         public ?array $details = null,
         public ?bool $isActive = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -32,6 +33,6 @@ final readonly class UpdatePaymentMethodData
             'description' => $this->description,
             'details' => $this->details,
             'is_active' => $this->isActive,
-        ], fn($value) => !is_null($value));
+        ], fn ($value) => ! is_null($value));
     }
 }

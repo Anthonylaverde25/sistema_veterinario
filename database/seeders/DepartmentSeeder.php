@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DepartmentSeeder extends Seeder
@@ -51,7 +50,7 @@ class DepartmentSeeder extends Seeder
                 'code' => 'PROD',
                 'description' => 'Linea de ensamble y produccion',
                 'parent_id' => $operations->id,
-                'manager_id' => null, // Intentionally left null 
+                'manager_id' => null, // Intentionally left null
             ]);
 
             \App\Models\Department::create([

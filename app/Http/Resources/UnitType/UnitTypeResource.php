@@ -21,7 +21,7 @@ class UnitTypeResource extends JsonResource
             'applicability' => $unitType->getApplicability(),
             'units' => $this->when($unitType->getUnits() !== null, function () use ($unitType) {
                 return \App\Http\Resources\Unit\UnitResource::collection(
-                    collect($unitType->getUnits())->map(fn($unit) => $unit) // Ensure it's a collection of entities/models for resource collection
+                    collect($unitType->getUnits())->map(fn ($unit) => $unit) // Ensure it's a collection of entities/models for resource collection
                 );
             }),
         ];

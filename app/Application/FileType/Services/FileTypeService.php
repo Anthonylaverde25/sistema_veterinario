@@ -8,8 +8,8 @@ use App\Application\FileType\UseCases\IndexFileTypesUseCase;
 use App\Application\FileType\UseCases\ShowFileTypeUseCase;
 use App\Application\FileType\UseCases\UpdateFileTypeUseCase;
 use App\Domain\Entities\FileType\CreateFileTypeData;
-use App\Domain\Entities\FileType\UpdateFileTypeData;
 use App\Domain\Entities\FileType\FileType;
+use App\Domain\Entities\FileType\UpdateFileTypeData;
 
 class FileTypeService
 {
@@ -19,8 +19,7 @@ class FileTypeService
         private readonly IndexFileTypesUseCase $indexFileTypesUseCase,
         private readonly ShowFileTypeUseCase $showFileTypeUseCase,
         private readonly DeleteFileTypeUseCase $deleteFileTypeUseCase
-    ) {
-    }
+    ) {}
 
     public function create(CreateFileTypeData $data): FileType
     {

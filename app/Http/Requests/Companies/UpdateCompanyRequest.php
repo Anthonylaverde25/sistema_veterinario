@@ -14,9 +14,9 @@ class UpdateCompanyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('website') && $this->website && !preg_match('/^https?:\/\//', $this->website)) {
+        if ($this->has('website') && $this->website && ! preg_match('/^https?:\/\//', $this->website)) {
             $this->merge([
-                'website' => 'https://' . $this->website,
+                'website' => 'https://'.$this->website,
             ]);
         }
     }
@@ -25,7 +25,6 @@ class UpdateCompanyRequest extends FormRequest
     {
         $companyId = (int) $this->route('id');
 
-
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'cif' => [
@@ -33,7 +32,7 @@ class UpdateCompanyRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('companies', 'cif')->ignore($companyId)
+                Rule::unique('companies', 'cif')->ignore($companyId),
             ],
             'website' => ['nullable', 'string', 'url', 'max:255'],
             'brand_color' => ['nullable', 'string', 'max:7', 'regex:/^#([a-f0-9]{6}|[a-f0-9]{3})$/i'],

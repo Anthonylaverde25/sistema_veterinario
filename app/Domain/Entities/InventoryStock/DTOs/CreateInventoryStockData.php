@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Domain\Entities\InventoryStock\DTOs;
+
 class CreateInventoryStockData
 {
     public function __construct(
@@ -8,8 +10,8 @@ class CreateInventoryStockData
         public readonly float $quantityOnHand = 0,
         public readonly float $quantityReserved = 0,
         public readonly ?string $lastCountAt = null,
-    ) {
-    }
+    ) {}
+
     public static function fromArray(array $data): self
     {
         return new self(

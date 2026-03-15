@@ -12,6 +12,7 @@ class DefaultContactChanged
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $companyId;
+
     public $contactId;
 
     /**

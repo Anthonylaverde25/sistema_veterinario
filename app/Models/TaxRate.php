@@ -6,7 +6,6 @@ use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TaxRate extends Model
 {
@@ -28,8 +27,9 @@ class TaxRate extends Model
 
     public static function fromPrimitives(\App\Domain\Entities\TaxRate\TaxRate $entity): self
     {
-        $model = new self();
+        $model = new self;
         $model->fill($entity->toPrimitives());
+
         return $model;
     }
 

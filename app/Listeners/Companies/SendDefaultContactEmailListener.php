@@ -4,8 +4,6 @@ namespace App\Listeners\Companies;
 
 use App\Events\Companies\DefaultContactChanged;
 use App\Mail\DefaultContactChangedMail;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Mail;
 
 class SendDefaultContactEmailListener

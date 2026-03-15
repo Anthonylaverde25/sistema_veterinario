@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\BankAccount;
 
-use App\Models\BankAccount as EloquentBankAccount;
 use App\Domain\Entities\BankAccounts\BankAccount;
+use App\Models\BankAccount as EloquentBankAccount;
 
 class BankAccountMapper
 {

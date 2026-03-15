@@ -22,8 +22,7 @@ class CreateDocumentData
         public readonly float $exchange_rate = 1.0,
         public readonly array $parent_ids = [],
         public readonly ?string $external_reference = null,
-    ) {
-    }
+    ) {}
 
     public static function fromRequest(array $data, int $companyId, int $userId): self
     {

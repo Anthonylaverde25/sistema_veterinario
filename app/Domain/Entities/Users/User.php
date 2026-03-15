@@ -2,11 +2,12 @@
 
 namespace App\Domain\Entities\Users;
 
-use App\Domain\Entities\Users\DTOs\{CreateUserData, UpdateUserData};
-use App\Domain\Entities\Roles\Role;
 use App\Domain\Entities\Companies\Company;
-use App\Models\User as UserModel;
+use App\Domain\Entities\Roles\Role;
+use App\Domain\Entities\Users\DTOs\CreateUserData;
+use App\Domain\Entities\Users\DTOs\UpdateUserData;
 use App\Domain\Enums\UserStatus;
+use App\Models\User as UserModel;
 use InvalidArgumentException;
 
 class User
@@ -35,8 +36,6 @@ class User
 
     /**
      * Create a new User entity
-     * @param CreateUserData $data
-     * @return User
      */
     public static function create(CreateUserData $data): self
     {
@@ -60,9 +59,6 @@ class User
 
     /**
      * Update an existing BankAccount entity
-     * @param int $id
-     * @param UpdateUserData $data
-     * @return User
      */
     public static function update(int $id, UpdateUserData $data): self
     {
@@ -86,8 +82,6 @@ class User
 
     /**
      * Convert Eloquent model to domain entity
-     * @param UserModel $user
-     * @return User
      */
     public static function fromPrimitives(UserModel $user): self
     {
@@ -122,14 +116,14 @@ class User
 
     private function validateRoleId(int|string|null $roleId): void
     {
-        if ($roleId !== null && !is_int($roleId) && !is_string($roleId)) {
-            throw new InvalidArgumentException("Role ID must be an integer, string, or null");
+        if ($roleId !== null && ! is_int($roleId) && ! is_string($roleId)) {
+            throw new InvalidArgumentException('Role ID must be an integer, string, or null');
         }
     }
 
     private function validateEmail(string $email): void
     {
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException("Invalid email format: {$email}");
         }
     }
@@ -137,29 +131,29 @@ class User
     private function validateName(string $name): void
     {
         if (empty(trim($name))) {
-            throw new InvalidArgumentException("Name cannot be empty");
+            throw new InvalidArgumentException('Name cannot be empty');
         }
 
         if (strlen($name) > 255) {
-            throw new InvalidArgumentException("Name cannot exceed 255 characters");
+            throw new InvalidArgumentException('Name cannot exceed 255 characters');
         }
     }
 
     private function validateSiglas(string $siglas): void
     {
         if (strlen($siglas) !== 3) {
-            throw new InvalidArgumentException("Siglas must be exactly 3 characters");
+            throw new InvalidArgumentException('Siglas must be exactly 3 characters');
         }
 
-        if (!ctype_upper($siglas)) {
-            throw new InvalidArgumentException("Siglas must be uppercase");
+        if (! ctype_upper($siglas)) {
+            throw new InvalidArgumentException('Siglas must be uppercase');
         }
     }
 
     private function validateColor(string $color): void
     {
-        if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
-            throw new InvalidArgumentException("Color must be a valid hex color code");
+        if (! preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
+            throw new InvalidArgumentException('Color must be a valid hex color code');
         }
     }
 
@@ -193,6 +187,7 @@ class User
         if ($this->id) {
             $model = UserModel::find($this->id);
             $model?->fill($attributes);
+
             return $model ?? new UserModel($attributes);
         }
 
@@ -241,50 +236,62 @@ class User
     {
         return $this->id;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getLastName(): ?string
     {
         return $this->lastName;
     }
+
     public function getEmail(): string
     {
         return $this->email;
     }
+
     public function getPhone(): ?string
     {
         return $this->phone;
     }
+
     public function getAddress(): ?string
     {
         return $this->address;
     }
+
     public function getSiglas(): string
     {
         return $this->siglas;
     }
+
     public function getColor(): string
     {
         return $this->color;
     }
+
     public function getStatus(): UserStatus
     {
         return $this->status;
     }
+
     public function getPassword(): ?string
     {
         return $this->password;
     }
+
     public function getObservations(): ?string
     {
         return $this->observations;
     }
+
     public function getEmailVerifiedAt(): ?string
     {
         return $this->emailVerifiedAt;
     }
+
     public function getRoleId(): int|string|null
     {
         return $this->roleId;

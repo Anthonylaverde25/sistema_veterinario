@@ -11,8 +11,7 @@ class CreateFileTypeUseCase
 {
     public function __construct(
         private readonly FileTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateFileTypeData $data): FileType
     {

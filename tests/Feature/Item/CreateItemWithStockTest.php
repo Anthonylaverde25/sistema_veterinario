@@ -4,7 +4,6 @@ namespace Tests\Feature\Item;
 
 use App\Models\Company;
 use App\Models\CompanySetting;
-use App\Models\InventoryStock;
 use App\Models\Item;
 use App\Models\Store;
 use App\Models\Unit;
@@ -17,8 +16,11 @@ class CreateItemWithStockTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Unit $unit;
+
     private Store $store;
 
     protected function setUp(): void

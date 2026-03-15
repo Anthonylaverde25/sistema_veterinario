@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\Contacts\Services;
@@ -13,8 +14,7 @@ final class ContactService
     public function __construct(
         private readonly ShowContactUseCase $showContactUseCase,
         private readonly UpdateContactUseCase $updateContactUseCase
-    ) {
-    }
+    ) {}
 
     public function show(int $id): Contact
     {

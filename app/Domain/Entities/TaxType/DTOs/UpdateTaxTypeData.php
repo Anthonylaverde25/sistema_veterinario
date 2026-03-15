@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\TaxType\DTOs;
 
 final readonly class UpdateTaxTypeData
@@ -10,8 +12,7 @@ final readonly class UpdateTaxTypeData
         public ?string $description = null,
         public ?bool $isActive = null,
         public ?\App\Enums\TaxOperation $operation = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

@@ -2,14 +2,12 @@
 
 namespace App\Http\Resources\TaxRate;
 
+use App\Http\Resources\TaxType\TaxTypeResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
-use App\Http\Resources\TaxType\TaxTypeResource;
-
 class TaxRateCollection extends ResourceCollection
 {
-
     public static $wrap = 'tax_rates';
 
     public function toArray(Request $request): array

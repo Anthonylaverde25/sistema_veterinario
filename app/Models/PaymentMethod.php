@@ -2,16 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-use App\Traits\Shareable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PaymentMethod extends Model
 {
-    use HasFactory, SoftDeletes, Shareable;
+    use HasFactory, Shareable, SoftDeletes;
 
     protected $fillable = [
         'company_id',

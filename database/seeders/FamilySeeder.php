@@ -23,7 +23,7 @@ class FamilySeeder extends Seeder
                 ->first();
 
             // If no specific tax rate found, take any or skip
-            if (!$taxRate) {
+            if (! $taxRate) {
                 $taxRate = TaxRate::where('company_id', $company->id)->first();
             }
 

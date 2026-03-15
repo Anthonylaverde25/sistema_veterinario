@@ -3,9 +3,9 @@
 namespace App\Http\Resources\Companies;
 
 use App\Domain\Entities\Companies\Company;
-use App\Models\Company as EloquentCompany;
 use App\Http\Resources\Addresses\AddressResource;
 use App\Http\Resources\Contacts\ContactResource;
+use App\Models\Company as EloquentCompany;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;

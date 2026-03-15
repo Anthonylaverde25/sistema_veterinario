@@ -3,8 +3,8 @@
 namespace App\Application\Users\UseCases\service;
 
 use App\Application\Users\UseCases\Actions\ActivateUserAction;
-use App\Application\Users\UseCases\Actions\DeactivateUserAction;
 use App\Application\Users\UseCases\Actions\ChangePasswordAction;
+use App\Application\Users\UseCases\Actions\DeactivateUserAction;
 use App\Application\Users\UseCases\Actions\VerifyEmailAction;
 use App\Domain\Entities\Users\User;
 
@@ -37,4 +37,3 @@ final class UserActionsService
         return $this->verifyEmailAction->execute($id);
     }
 }
-

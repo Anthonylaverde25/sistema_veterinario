@@ -21,8 +21,7 @@ class DocumentLine
         private readonly Collection $taxes,
         private readonly ?int $source_document_id = null,
         private readonly ?string $source_document_number = null
-    ) {
-    }
+    ) {}
 
     public static function fromPrimitives(array $data, ?Collection $taxes = null): self
     {
@@ -38,7 +37,7 @@ class DocumentLine
             line_subtotal: (float) $data['line_subtotal'],
             tax_amount: (float) $data['tax_amount'],
             line_total: (float) $data['line_total'],
-            taxes: $taxes ?? new Collection(),
+            taxes: $taxes ?? new Collection,
             source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
             source_document_number: $data['source_document_number'] ?? null
         );
@@ -67,54 +66,67 @@ class DocumentLine
     {
         return $this->id;
     }
+
     public function getDocumentId(): int
     {
         return $this->document_id;
     }
+
     public function getItemId(): ?int
     {
         return $this->item_id;
     }
+
     public function getName(): string
     {
         return $this->name;
     }
+
     public function getQuantity(): float
     {
         return $this->quantity;
     }
+
     public function getUnitPrice(): float
     {
         return $this->unit_price;
     }
+
     public function getDiscountPercentage(): float
     {
         return $this->discount_percentage;
     }
+
     public function getDiscountAmount(): float
     {
         return $this->discount_amount;
     }
+
     public function getLineSubtotal(): float
     {
         return $this->line_subtotal;
     }
+
     public function getTaxAmount(): float
     {
         return $this->tax_amount;
     }
+
     public function getLineTotal(): float
     {
         return $this->line_total;
     }
+
     public function getSourceDocumentId(): ?int
     {
         return $this->source_document_id;
     }
+
     public function getSourceDocumentNumber(): ?string
     {
         return $this->source_document_number;
     }
+
     public function getTaxes(): Collection
     {
         return $this->taxes;
@@ -123,7 +135,7 @@ class DocumentLine
     public function toArray(): array
     {
         return array_merge($this->toPrimitives(), [
-            'taxes' => $this->taxes->map(fn($t) => $t->toArray())->toArray()
+            'taxes' => $this->taxes->map(fn ($t) => $t->toArray())->toArray(),
         ]);
     }
 }

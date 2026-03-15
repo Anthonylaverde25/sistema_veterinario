@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Domain\Interfaces\TaxRate;
@@ -10,7 +11,7 @@ interface TaxRateRepositoryInterface
     public function index(): array;
 
     /**
-     * @param int[] $ids
+     * @param  int[]  $ids
      * @return TaxRate[]
      */
     public function findByIds(array $ids): array;

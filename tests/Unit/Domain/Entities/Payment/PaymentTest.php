@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Domain\Entities\Payment;
 
-use App\Domain\Entities\Payment\Payment;
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
+use App\Domain\Entities\Payment\Payment;
 use PHPUnit\Framework\TestCase;
 
 class PaymentTest extends TestCase
@@ -48,7 +48,7 @@ class PaymentTest extends TestCase
             'reference' => 'REF-001',
             'notes' => 'Test payment',
             'created_by' => 5,
-            'created_at' => '2024-03-12 10:00:00'
+            'created_at' => '2024-03-12 10:00:00',
         ];
 
         $payment = Payment::fromPrimitives($data);

@@ -12,19 +12,17 @@ use App\Http\Resources\Family\FamilyCollection;
 use App\Http\Resources\Family\FamilyCreatedResource;
 use App\Http\Resources\Family\FamilyResource;
 use App\Http\Resources\Family\FamilyUpdatedResource;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Auth;
 
 class FamilyCrudController extends Controller
 {
     public function __construct(
         private FamilyService $service
-    ) {
-    }
+    ) {}
 
     public function index()
     {
         $families = $this->service->index();
+
         return new FamilyCollection($families);
     }
 
@@ -32,6 +30,7 @@ class FamilyCrudController extends Controller
     {
         $data = CreateFamilyData::fromArray($request->validated());
         $family = $this->service->create($data);
+
         return (new FamilyCreatedResource($family))
             ->response()
             ->setStatusCode(201);
@@ -40,9 +39,10 @@ class FamilyCrudController extends Controller
     public function show(int $id)
     {
         $family = $this->service->show($id);
-        if (!$family) {
+        if (! $family) {
             return response()->json(['message' => 'Family not found'], 404);
         }
+
         return new FamilyResource($family);
     }
 
@@ -50,12 +50,14 @@ class FamilyCrudController extends Controller
     {
         $data = UpdateFamilyData::fromArray($request->validated());
         $family = $this->service->update($id, $data);
+
         return new FamilyUpdatedResource($family);
     }
 
     public function destroy(int $id)
     {
         $this->service->delete($id);
+
         return response()->json(['message' => 'Family deleted successfully']);
     }
 }

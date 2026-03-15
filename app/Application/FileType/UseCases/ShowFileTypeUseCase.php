@@ -9,8 +9,7 @@ class ShowFileTypeUseCase
 {
     public function __construct(
         private readonly FileTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): ?FileType
     {

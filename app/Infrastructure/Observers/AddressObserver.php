@@ -1,11 +1,11 @@
 <?php
+
 namespace App\Infrastructure\Observers;
 
 use App\Models\Address as EloquentAddress;
 
 class AddressObserver
 {
-
     public function saved(EloquentAddress $address)
     {
         if ($address->default) {

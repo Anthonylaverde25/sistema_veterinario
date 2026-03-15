@@ -2,26 +2,25 @@
 
 namespace App\Models;
 
+use App\Domain\Entities\Companies\Company as CompanyEntity;
+use App\Traits\Shareable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Domain\Entities\Companies\Company as CompanyEntity;
-use App\Traits\Shareable;
-
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Company extends Model
 {
-    use HasFactory, SoftDeletes, Shareable;
+    use HasFactory, Shareable, SoftDeletes;
+
     protected $fillable = [
         'name',
         'cif',
         'website',
         'brand_color',
-        'base_currency_id'
+        'base_currency_id',
     ];
 
     public function settings(): HasOne
@@ -38,7 +37,6 @@ class Company extends Model
     {
         return $this->belongsToMany(User::class);
     }
-
 
     public function addresses()
     {
@@ -113,6 +111,7 @@ class Company extends Model
     public function scopeForActiveCompany($query)
     {
         $activeCompanyId = \Illuminate\Support\Facades\Auth::user()->active_company_id;
+
         return $query->where('id', $activeCompanyId);
     }
 }

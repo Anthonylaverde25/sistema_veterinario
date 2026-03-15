@@ -3,8 +3,8 @@
 namespace App\Application\Partner\Services;
 
 use App\Application\Partner\UseCases\CreatePartnerUseCase;
-use App\Application\Partner\UseCases\GetPartnersUseCase;
 use App\Application\Partner\UseCases\GetPartnerByIdUseCase;
+use App\Application\Partner\UseCases\GetPartnersUseCase;
 use App\Application\Partner\UseCases\GetSupplierPartnersUseCase;
 use App\Application\Partner\UseCases\UpdatePartnerUseCase;
 use App\Domain\Entities\Partner\DTOs\CreatePartnerData;
@@ -21,8 +21,7 @@ class PartnerService
         private readonly GetSupplierPartnersUseCase $getSupplierPartnersUseCase,
         private readonly GetPartnerByIdUseCase $getPartnerByIdUseCase,
         // private readonly DeletePartnerUseCase $deletePartnerUseCase
-    ) {
-    }
+    ) {}
 
     public function create(CreatePartnerData $data): Partner
     {

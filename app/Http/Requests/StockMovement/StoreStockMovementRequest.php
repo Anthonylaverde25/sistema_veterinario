@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\StockMovement;
 
+use App\Domain\Enums\StockMovementType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Domain\Enums\StockMovementType;
 
 class StoreStockMovementRequest extends FormRequest
 {

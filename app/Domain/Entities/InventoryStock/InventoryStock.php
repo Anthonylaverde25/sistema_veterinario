@@ -19,8 +19,7 @@ final class InventoryStock
         private readonly ?string $lastCountAt,
         private readonly ?string $storeName = null,
         private readonly ?string $itemName = null,
-    ) {
-    }
+    ) {}
 
     public static function create(CreateInventoryStockData $data): self
     {
@@ -111,34 +110,42 @@ final class InventoryStock
     {
         return $this->id;
     }
+
     public function getStoreId(): int
     {
         return $this->storeId;
     }
+
     public function getItemId(): int
     {
         return $this->itemId;
     }
+
     public function getQuantityOnHand(): float
     {
         return $this->quantityOnHand;
     }
+
     public function getQuantityReserved(): float
     {
         return $this->quantityReserved;
     }
+
     public function getAvailableQuantity(): float
     {
         return $this->quantityOnHand - $this->quantityReserved;
     }
+
     public function getLastCountAt(): ?string
     {
         return $this->lastCountAt;
     }
+
     public function getStoreName(): ?string
     {
         return $this->storeName;
     }
+
     public function getItemName(): ?string
     {
         return $this->itemName;

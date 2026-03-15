@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\Company;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -78,7 +78,7 @@ class UserSeeder extends Seeder
         for ($i = 0; $i < 2; $i++) {
             $firstName = $faker->firstName();
             $lastName = $faker->lastName();
-            $email = $this->generateEmail($firstName, $lastName, 'common' . $i);
+            $email = $this->generateEmail($firstName, $lastName, 'common'.$i);
 
             $user = User::updateOrCreate(
                 ['email' => $email],
@@ -92,7 +92,7 @@ class UserSeeder extends Seeder
                     'siglas' => $this->generateInitials($firstName, $lastName),
                     'color' => $faker->hexColor(),
                     'status' => 'active',
-                    'observations' => 'Common User ' . ($i + 1),
+                    'observations' => 'Common User '.($i + 1),
                     'email_verified_at' => now(),
                     'active_company_id' => $firstCompanyId,
                 ]
@@ -107,7 +107,7 @@ class UserSeeder extends Seeder
         for ($i = 0; $i < 6; $i++) {
             $firstName = $faker->firstName();
             $lastName = $faker->lastName();
-            $email = $this->generateEmail($firstName, $lastName, 'local' . $i);
+            $email = $this->generateEmail($firstName, $lastName, 'local'.$i);
 
             $company = $companies->random();
 
@@ -123,7 +123,7 @@ class UserSeeder extends Seeder
                     'siglas' => $this->generateInitials($firstName, $lastName),
                     'color' => $faker->hexColor(),
                     'status' => 'active',
-                    'observations' => 'Specific User for ' . $company->name,
+                    'observations' => 'Specific User for '.$company->name,
                     'email_verified_at' => now(),
                     'active_company_id' => $company->id,
                 ]
@@ -136,6 +136,7 @@ class UserSeeder extends Seeder
     {
         $cleanFirst = $this->cleanString($firstName);
         $cleanLast = $this->cleanString($lastName);
+
         return strtolower("{$cleanFirst}.{$cleanLast}.{$suffix}@example.com");
     }
 
@@ -143,8 +144,9 @@ class UserSeeder extends Seeder
     {
         $cleanFirst = $this->cleanString($firstName);
         $cleanLast = $this->cleanString($lastName);
+
         // Take 1 from first, 2 from last
-        return strtoupper(substr($cleanFirst, 0, 1) . substr($cleanLast, 0, 2));
+        return strtoupper(substr($cleanFirst, 0, 1).substr($cleanLast, 0, 2));
     }
 
     private function cleanString($string)

@@ -14,8 +14,7 @@ class RegisterStockMovementData
         public readonly ?string $reference,
         public readonly int $user_id,
         public readonly ?string $notes,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

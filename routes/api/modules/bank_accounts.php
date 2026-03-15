@@ -1,9 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Api\BankAccounts;
-use App\Http\Controllers\Api\BankAccounts\BankAccountCrudController;
 
 use Illuminate\Support\Facades\Route;
-
 
 Route::prefix('bank-accounts')->name('bank_accounts.')->controller(BankAccountCrudController::class)->group(function () {
     Route::get('/', 'index')->name('index');

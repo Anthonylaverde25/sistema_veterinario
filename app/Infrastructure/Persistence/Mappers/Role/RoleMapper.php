@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\Role;
 
-use App\Models\Role as EloquentRole;
 use App\Domain\Entities\Roles\Role;
+use App\Models\Role as EloquentRole;
 
 class RoleMapper
 {
@@ -19,7 +20,7 @@ class RoleMapper
             'name' => $role->getName(),
             'code' => $role->getCode(),
             'description' => $role->getDescription(),
-            'is_active' => $role->isActive()
+            'is_active' => $role->isActive(),
         ];
     }
 }

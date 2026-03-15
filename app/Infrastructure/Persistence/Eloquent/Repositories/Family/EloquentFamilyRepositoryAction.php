@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Family;
 
 use App\Domain\Interfaces\Family\FamilyRepositoryInterfaceAction;
@@ -10,6 +11,7 @@ class EloquentFamilyRepositoryAction implements FamilyRepositoryInterfaceAction
     {
         $family = EloquentFamily::findOrFail($id);
         $family->is_active = $status;
+
         return $family->save();
     }
 }

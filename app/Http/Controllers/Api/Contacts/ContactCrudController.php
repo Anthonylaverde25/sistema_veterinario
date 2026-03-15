@@ -14,12 +14,12 @@ class ContactCrudController extends Controller
 {
     public function __construct(
         private readonly ContactService $service
-    ) {
-    }
+    ) {}
 
     public function show(int $id): JsonResponse
     {
         $contact = $this->service->show($id);
+
         return (new ContactResource($contact))->response();
     }
 
@@ -27,6 +27,7 @@ class ContactCrudController extends Controller
     {
         $data = UpdateContactData::fromArray($request->validated());
         $contact = $this->service->update($id, $data);
+
         return (new UpdateContactResource($contact))->response();
     }
 }

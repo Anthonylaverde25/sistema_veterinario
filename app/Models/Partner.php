@@ -5,20 +5,18 @@ namespace App\Models;
 use App\Domain\Enums\PartnerType;
 use App\Domain\Enums\TaxRelationType;
 use App\Traits\Shareable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-
-use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Partner extends Model
 {
-    use Shareable, LogsActivity, HasFactory;
+    use HasFactory, LogsActivity, Shareable;
 
     public function getActivitylogOptions(): LogOptions
     {
@@ -98,6 +96,4 @@ class Partner extends Model
     {
         return $this->taxes()->wherePivot('type', TaxRelationType::PURCHASE->value);
     }
-
-
 }

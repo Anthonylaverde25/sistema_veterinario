@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\TaxType\DTOs;
 
 final readonly class CreateTaxTypeData
@@ -11,8 +13,7 @@ final readonly class CreateTaxTypeData
         public string $description,
         public bool $isActive = true,
         public \App\Enums\TaxOperation $operation = \App\Enums\TaxOperation::ADD,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

@@ -12,18 +12,21 @@ class EloquentCategoryRepositoryCrud implements CategoryRepositoryInterface
     public function index(): array
     {
         $categories = EloquentCategory::forActiveCompany()->with(['parent', 'children'])->whereNull('parent_id')->get();
-        return $categories->map(fn(EloquentCategory $m) => CategoryMapper::toDomain($m))->toArray();
+
+        return $categories->map(fn (EloquentCategory $m) => CategoryMapper::toDomain($m))->toArray();
     }
 
     public function show(int $id): ?Category
     {
         $model = EloquentCategory::with(['parent', 'children'])->find($id);
+
         return $model ? CategoryMapper::toDomain($model) : null;
     }
 
     public function create(Category $entity): Category
     {
         $model = EloquentCategory::create($entity->toPrimitives());
+
         return CategoryMapper::toDomain($model->load(['parent', 'children']));
     }
 
@@ -31,6 +34,7 @@ class EloquentCategoryRepositoryCrud implements CategoryRepositoryInterface
     {
         $model = EloquentCategory::findOrFail($entity->getId());
         $model->update($entity->toPrimitives());
+
         return CategoryMapper::toDomain($model->fresh()->load(['parent', 'children']));
     }
 

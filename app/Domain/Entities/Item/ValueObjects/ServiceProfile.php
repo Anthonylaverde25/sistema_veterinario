@@ -10,8 +10,7 @@ final class ServiceProfile
         private readonly ?int $estimatedTime,
         private readonly ?bool $reqScheduling,
         private readonly array $providedFields,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

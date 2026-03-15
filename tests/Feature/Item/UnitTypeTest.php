@@ -13,6 +13,7 @@ class UnitTypeTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void

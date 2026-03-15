@@ -16,8 +16,7 @@ class StockMovementController extends Controller
         private RegisterStockMovementUseCase $registerStockMovementUseCase,
         private AdjustStockEntryUseCase $adjustStockEntryUseCase,
         private IndexStockMovementsUseCase $indexStockMovementsUseCase
-    ) {
-    }
+    ) {}
 
     public function store(StoreStockMovementRequest $request)
     {
@@ -66,7 +65,7 @@ class StockMovementController extends Controller
                     'last_page' => $paginator->lastPage(),
                     'per_page' => $paginator->perPage(),
                     'total' => $paginator->total(),
-                ]
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([

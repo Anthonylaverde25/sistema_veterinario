@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Api\Document;
 
+use App\Models\Company;
+use App\Models\Currency;
 use App\Models\Document;
 use App\Models\DocumentStatus;
 use App\Models\DocumentType;
-use App\Models\User;
-use App\Models\Company;
-use App\Models\Currency;
 use App\Models\NumberSeries;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,15 +17,19 @@ class DocumentPaymentApiTest extends TestCase
     use RefreshDatabase;
 
     private Company $company;
+
     private User $user;
+
     private DocumentType $docType;
+
     private DocumentStatus $statusIssued;
+
     private NumberSeries $numberSeries;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->company = Company::factory()->create();
         $this->user = User::factory()->create(['active_company_id' => $this->company->id]);
         $this->actingAs($this->user, 'sanctum');
@@ -37,22 +41,22 @@ class DocumentPaymentApiTest extends TestCase
 
         $this->statusIssued = DocumentStatus::factory()->create([
             'key' => 'issued',
-            'name' => 'Issued'
+            'name' => 'Issued',
         ]);
-        
+
         $statusPartial = DocumentStatus::factory()->create([
             'key' => 'partially_collected',
-            'name' => 'Partially Collected'
+            'name' => 'Partially Collected',
         ]);
 
         $this->docType->statuses()->attach([
             $this->statusIssued->id,
-            $statusPartial->id
+            $statusPartial->id,
         ]);
 
         $this->numberSeries = NumberSeries::factory()->create([
             'company_id' => $this->company->id,
-            'document_type_id' => $this->docType->id
+            'document_type_id' => $this->docType->id,
         ]);
 
         Currency::factory()->create(['id' => 1]);
@@ -66,7 +70,7 @@ class DocumentPaymentApiTest extends TestCase
             'document_status_id' => $this->statusIssued->id,
             'total' => 100.00,
             'operation' => 'sale',
-            'currency_id' => 1
+            'currency_id' => 1,
         ]);
 
         // Record a manual payment via Eloquent
@@ -74,7 +78,7 @@ class DocumentPaymentApiTest extends TestCase
             'company_id' => $this->company->id,
             'amount' => 50.00,
             'payment_date' => now(),
-            'created_by' => $this->user->id
+            'created_by' => $this->user->id,
         ]);
 
         $response = $this->getJson("/api/documents/{$document->id}/payments");
@@ -89,11 +93,11 @@ class DocumentPaymentApiTest extends TestCase
                         'payment_date',
                         'reference',
                         'notes',
-                        'created_at'
-                    ]
-                ]
+                        'created_at',
+                    ],
+                ],
             ]);
-        
+
         $this->assertCount(1, $response->json('data'));
     }
 
@@ -105,13 +109,13 @@ class DocumentPaymentApiTest extends TestCase
             'document_status_id' => $this->statusIssued->id,
             'total' => 100.00,
             'operation' => 'sale',
-            'currency_id' => 1
+            'currency_id' => 1,
         ]);
 
         $payload = [
             'amount' => 25.00,
             'payment_date' => now()->format('Y-m-d'),
-            'notes' => 'API payment test'
+            'notes' => 'API payment test',
         ];
 
         $response = $this->postJson("/api/documents/{$document->id}/payments", $payload);
@@ -123,7 +127,7 @@ class DocumentPaymentApiTest extends TestCase
         $this->assertDatabaseHas('document_payments', [
             'document_id' => $document->id,
             'amount' => 25.00,
-            'notes' => 'API payment test'
+            'notes' => 'API payment test',
         ]);
     }
 
@@ -135,12 +139,12 @@ class DocumentPaymentApiTest extends TestCase
             'document_status_id' => $this->statusIssued->id,
             'total' => 100.00,
             'operation' => 'sale',
-            'currency_id' => 1
+            'currency_id' => 1,
         ]);
 
         $payload = [
             'amount' => -10,
-            'payment_date' => now()->format('Y-m-d')
+            'payment_date' => now()->format('Y-m-d'),
         ];
 
         $response = $this->postJson("/api/documents/{$document->id}/payments", $payload);

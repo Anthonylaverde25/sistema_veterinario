@@ -11,6 +11,7 @@ class EloquentTaxTypeRepositoryAction implements TaxTypeRepositoryInterfaceActio
     {
         $eloquentModel = EloquentTaxType::findOrFail($id);
         $eloquentModel->is_active = $status;
+
         return $eloquentModel->save();
     }
 }

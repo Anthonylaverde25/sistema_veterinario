@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\FileType;
 use App\Models\Company;
+use App\Models\FileType;
+use Illuminate\Database\Seeder;
 
 class FileTypeSeeder extends Seeder
 {

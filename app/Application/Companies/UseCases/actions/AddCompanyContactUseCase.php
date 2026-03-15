@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Application\Companies\UseCases\actions;
 
 use App\Domain\Entities\Contacts\Contact;
@@ -9,12 +10,12 @@ final class AddCompanyContactUseCase
 {
     public function __construct(
         private readonly CompanyRepositoryActionInterface $companyRepositoryAction
-    ) {
-    }
+    ) {}
 
     public function execute(int $companyId, CreateContactData $data): Contact
     {
         $contact = Contact::create($data);
+
         return $this->companyRepositoryAction->addCompanyContact($companyId, $contact);
     }
 }

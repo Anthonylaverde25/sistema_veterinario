@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Mappers\Document;
@@ -18,12 +19,12 @@ class DocumentMapper
     public static function toDomain(EloquentDocument $model): Document
     {
         $lines = $model->relationLoaded('lines')
-            ? $model->lines->map(fn(EloquentDocumentLine $line) => self::lineToDomain($line))
-            : new Collection();
+            ? $model->lines->map(fn (EloquentDocumentLine $line) => self::lineToDomain($line))
+            : new Collection;
 
         $summaries = $model->relationLoaded('taxSummaries')
-            ? $model->taxSummaries->map(fn(EloquentDocumentTaxSummary $summary) => self::summaryToDomain($summary))
-            : new Collection();
+            ? $model->taxSummaries->map(fn (EloquentDocumentTaxSummary $summary) => self::summaryToDomain($summary))
+            : new Collection;
 
         $partner = $model->relationLoaded('partner') && $model->partner
             ? \App\Infrastructure\Persistence\Eloquent\Mappers\PartnerMapper::toDomain($model->partner)
@@ -60,7 +61,7 @@ class DocumentMapper
                         ? [
                             'name' => $parent->status->name,
                             'color' => $parent->status->color,
-                        ] : null
+                        ] : null,
                 ];
             })->toArray();
         } else {
@@ -78,7 +79,7 @@ class DocumentMapper
                         ? [
                             'name' => $child->status->name,
                             'color' => $child->status->color,
-                        ] : null
+                        ] : null,
                 ];
             })->toArray();
         } else {
@@ -91,8 +92,8 @@ class DocumentMapper
     private static function lineToDomain(EloquentDocumentLine $model): DocumentLine
     {
         $taxes = $model->relationLoaded('taxes')
-            ? $model->taxes->map(fn(EloquentDocumentLineTax $tax) => self::lineTaxToDomain($tax))
-            : new Collection();
+            ? $model->taxes->map(fn (EloquentDocumentLineTax $tax) => self::lineTaxToDomain($tax))
+            : new Collection;
 
         $data = $model->toArray();
         if ($model->relationLoaded('sourceDocument') && $model->sourceDocument) {
@@ -120,6 +121,7 @@ class DocumentMapper
             $model->exists = true;
             $model->id = $entity->getId();
         }
+
         return $model;
     }
 }

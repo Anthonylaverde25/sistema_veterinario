@@ -3,8 +3,8 @@
 namespace App\Infrastructure\Observers;
 
 use App\Events\Companies\DefaultContactChanged;
-use App\Models\Contact;
 use App\Models\Company;
+use App\Models\Contact;
 
 class ContactObserver
 {

@@ -9,8 +9,7 @@ class IndexStockMovementsUseCase
 {
     public function __construct(
         private StockMovementRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     /**
      * Devuelve el historial de movimientos físicos (con paginación).

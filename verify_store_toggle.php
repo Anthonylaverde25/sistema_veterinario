@@ -2,13 +2,13 @@
 
 namespace Tests\Simulation;
 
-require __DIR__ . '/vendor/autoload.php';
+require __DIR__.'/vendor/autoload.php';
 
 use App\Application\Stores\Services\StoreService;
 use App\Domain\Entities\Stores\Store;
 use Illuminate\Contracts\Console\Kernel;
 
-$app = require_once __DIR__ . '/bootstrap/app.php';
+$app = require_once __DIR__.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 // Simulate
@@ -18,12 +18,12 @@ try {
     // let's assume App\Models\Store based on previous patterns.
     $store = \App\Models\Store::first();
 
-    if (!$store) {
+    if (! $store) {
         echo "No stores found. Please seed the database first.\n";
         exit(1);
     }
 
-    echo "Found Store ID: {$store->id}, Initial Status: " . ($store->is_active ? 'Active' : 'Inactive') . "\n";
+    echo "Found Store ID: {$store->id}, Initial Status: ".($store->is_active ? 'Active' : 'Inactive')."\n";
 
     // 2. Resolve the StoreService from container
     $service = $app->make(StoreService::class);
@@ -34,7 +34,7 @@ try {
 
     // 4. Verify
     $store->refresh();
-    echo "New Status: " . ($store->is_active ? 'Active' : 'Inactive') . "\n";
+    echo 'New Status: '.($store->is_active ? 'Active' : 'Inactive')."\n";
 
     if ($result) {
         echo "Toggle successful!\n";
@@ -47,6 +47,6 @@ try {
     echo "Toggled back to original state.\n";
 
 } catch (\Exception $e) {
-    echo "Error: " . $e->getMessage() . "\n";
+    echo 'Error: '.$e->getMessage()."\n";
     echo $e->getTraceAsString();
 }

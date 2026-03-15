@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\Family\FamilyCrudController;
 use App\Http\Controllers\Api\Family\FamilyActionController;
+use App\Http\Controllers\Api\Family\FamilyCrudController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('families')->group(function () {

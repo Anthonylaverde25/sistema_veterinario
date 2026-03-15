@@ -19,8 +19,7 @@ class UnitTypeService
         private DeleteUnitTypeUseCase $deleteUseCase,
         private GetUnitTypeByIdUseCase $getByIdUseCase,
         private GetAllUnitTypesUseCase $getAllUseCase,
-    ) {
-    }
+    ) {}
 
     public function create(CreateUnitTypeData $data): UnitType
     {

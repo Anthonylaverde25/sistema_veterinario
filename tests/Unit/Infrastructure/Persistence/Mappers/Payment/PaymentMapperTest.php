@@ -5,8 +5,8 @@ namespace Tests\Unit\Infrastructure\Persistence\Mappers\Payment;
 use App\Domain\Entities\Payment\Payment;
 use App\Infrastructure\Persistence\Mappers\Payment\PaymentMapper;
 use App\Models\DocumentPayment;
-use PHPUnit\Framework\TestCase;
 use Mockery;
+use PHPUnit\Framework\TestCase;
 
 class PaymentMapperTest extends TestCase
 {

@@ -22,12 +22,12 @@ class PartnerMapper
             type: $partner->type,
             credit_available: (bool) $partner->credit_available,
             grouped_billing: (bool) $partner->grouped_billing,
-            roles: $partner->relationLoaded('roles') ? $partner->roles : new Collection(),
-            addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection(),
-            contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection(),
-            bankAccounts: $partner->relationLoaded('bankAccounts') ? $partner->bankAccounts : new Collection(),
-            saleTaxes: $partner->relationLoaded('saleTaxes') ? $partner->saleTaxes : new Collection(),
-            purchaseTaxes: $partner->relationLoaded('purchaseTaxes') ? $partner->purchaseTaxes : new Collection(),
+            roles: $partner->relationLoaded('roles') ? $partner->roles : new Collection,
+            addresses: $partner->relationLoaded('addresses') ? $partner->addresses : new Collection,
+            contacts: $partner->relationLoaded('contacts') ? $partner->contacts : new Collection,
+            bankAccounts: $partner->relationLoaded('bankAccounts') ? $partner->bankAccounts : new Collection,
+            saleTaxes: $partner->relationLoaded('saleTaxes') ? $partner->saleTaxes : new Collection,
+            purchaseTaxes: $partner->relationLoaded('purchaseTaxes') ? $partner->purchaseTaxes : new Collection,
             created_at: $partner->created_at?->format('Y-m-d H:i:s'),
             updated_at: $partner->updated_at?->format('Y-m-d H:i:s')
         );
@@ -35,7 +35,7 @@ class PartnerMapper
 
     public static function toEloquent(Partner $partner): EloquentPartner
     {
-        $eloquentPartner = new EloquentPartner();
+        $eloquentPartner = new EloquentPartner;
         $eloquentPartner->id = $partner->getId();
         $eloquentPartner->company_id = $partner->getCompanyId();
         $eloquentPartner->name = $partner->getName();

@@ -17,6 +17,7 @@ class DocumentCrudTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -42,8 +43,6 @@ class DocumentCrudTest extends TestCase
         $draftStatus = \App\Models\DocumentStatus::where('key', 'draft')->first();
         $issuedStatus = \App\Models\DocumentStatus::where('key', 'issued')->first();
         $documentType->statuses()->sync([$draftStatus->id, $issuedStatus->id]);
-
-
 
         $partner = Partner::factory()->create(['company_id' => $this->company->id]);
         // Asegurarnos de que el partner tenga una dirección para el snapshot
@@ -99,8 +98,8 @@ class DocumentCrudTest extends TestCase
                     'unit_price' => 50.00, // Subtotal: 500
                     'discount_percentage' => 10, // Discount: 50 -> Taxable Base: 450
                     'tax_rates' => [$taxRate->id], // Tax: 450 * 21% = 94.5
-                ]
-            ]
+                ],
+            ],
         ];
 
         // 4. Executar el request
@@ -133,11 +132,11 @@ class DocumentCrudTest extends TestCase
                         'line_subtotal',
                         'tax_amount',
                         'line_total',
-                        'taxes'
-                    ]
+                        'taxes',
+                    ],
                 ],
-                'tax_summaries'
-            ]
+                'tax_summaries',
+            ],
         ]);
 
         // Verificar datos exactos de matemáticas

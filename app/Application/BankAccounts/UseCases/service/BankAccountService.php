@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Application\BankAccounts\UseCases\service;
 
 use App\Application\BankAccounts\UseCases\CRUD\CreateBankAccountUseCase;
@@ -19,9 +21,7 @@ final class BankAccountService
         private readonly DeleteBankAccountUseCase $deleteBankAccountUseCase,
         private readonly ListBankAccountsUseCase $listBankAccountsUseCase,
 
-    ) {
-    }
-
+    ) {}
 
     public function index(int $perPage = 15)
     {

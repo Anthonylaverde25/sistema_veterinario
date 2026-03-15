@@ -2,10 +2,10 @@
 
 namespace App\Application\Users\UseCases\CRUD;
 
-use App\Domain\Interfaces\Users\UserRepositoryInterface;
 use App\Domain\Entities\Users\DTOs\CreateUserData;
-use App\Infrastructure\Events\Users\UserCreated;
 use App\Domain\Entities\Users\User;
+use App\Domain\Interfaces\Users\UserRepositoryInterface;
+use App\Infrastructure\Events\Users\UserCreated;
 
 class CreateUserUseCase
 {
@@ -15,7 +15,7 @@ class CreateUserUseCase
 
     public function execute(array $data): User
     {
-        $user = User::create( CreateUserData::fromArray($data) );
+        $user = User::create(CreateUserData::fromArray($data));
 
         $savedUser = $this->repository->store($user);
 

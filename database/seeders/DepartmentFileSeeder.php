@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Department;
-use App\Models\FileType;
-use App\Models\File;
 use App\Models\Company;
+use App\Models\Department;
+use App\Models\File;
+use App\Models\FileType;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
 class DepartmentFileSeeder extends Seeder
@@ -30,14 +30,14 @@ class DepartmentFileSeeder extends Seeder
             $departments = Department::where('company_id', $company->id)->get();
             $fileTypes = FileType::where('company_id', $company->id)->get();
 
-            if (!$user || $departments->isEmpty() || $fileTypes->isEmpty()) {
+            if (! $user || $departments->isEmpty() || $fileTypes->isEmpty()) {
                 continue;
             }
 
             // Create a physical dummy pdf for testing
-            $dummyContent = "Este es un archivo de prueba. Reporte generado automáticamente.";
-            $fileName = 'dummy_report_company_' . $company->id . '.pdf';
-            $filePath = 'tenant_files/' . $fileName;
+            $dummyContent = 'Este es un archivo de prueba. Reporte generado automáticamente.';
+            $fileName = 'dummy_report_company_'.$company->id.'.pdf';
+            $filePath = 'tenant_files/'.$fileName;
             Storage::disk('public')->put($filePath, $dummyContent);
 
             // Attach 2 dummy files to the first department

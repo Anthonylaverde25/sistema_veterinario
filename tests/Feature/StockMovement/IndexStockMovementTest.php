@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\StockMovement;
 
-use App\Domain\Enums\Role;
 use App\Models\Company;
 use App\Models\Item;
 use App\Models\StockMovement;
@@ -17,8 +16,11 @@ class IndexStockMovementTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Store $store;
+
     private Item $item;
 
     private \App\Models\Unit $unit;
@@ -76,7 +78,7 @@ class IndexStockMovementTest extends TestCase
             'unit_id' => $this->unit->id,
             'name' => 'Test Item 2',
             'sku' => 'TEST-02',
-            'type' => 'physical'
+            'type' => 'physical',
         ]);
         for ($i = 0; $i < 5; $i++) {
             StockMovement::create([
@@ -103,14 +105,14 @@ class IndexStockMovementTest extends TestCase
                         'created_at',
                         'user',
                         'destination_store',
-                    ]
+                    ],
                 ],
                 'meta' => [
                     'current_page',
                     'last_page',
                     'per_page',
                     'total',
-                ]
+                ],
             ]);
 
         // Verificar paginación

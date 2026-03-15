@@ -2,15 +2,16 @@
 
 namespace App\Application\Document\Services;
 
+use App\Application\Document\UseCases\ConvertDocumentUseCase;
+use App\Application\Document\UseCases\CreateDocumentUseCase;
+use App\Application\Document\UseCases\DeleteDocumentUseCase;
+use App\Application\Document\UseCases\DuplicateDocumentUseCase;
 use App\Application\Document\UseCases\IndexDocumentsUseCase;
 use App\Application\Document\UseCases\ShowDocumentUseCase;
-use App\Application\Document\UseCases\CreateDocumentUseCase;
 use App\Application\Document\UseCases\UpdateDocumentUseCase;
-use App\Application\Document\UseCases\DeleteDocumentUseCase;
-use App\Application\Document\UseCases\ConvertDocumentUseCase;
+use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
-use App\Domain\Entities\Document\Document;
 
 class DocumentService
 {
@@ -21,8 +22,8 @@ class DocumentService
         private readonly UpdateDocumentUseCase $updateDocumentUseCase,
         private readonly DeleteDocumentUseCase $deleteDocumentUseCase,
         private readonly ConvertDocumentUseCase $convertDocumentUseCase,
-    ) {
-    }
+        private readonly DuplicateDocumentUseCase $duplicateDocumentUseCase,
+    ) {}
 
     public function index(array $filters = []): array
     {
@@ -52,5 +53,10 @@ class DocumentService
     public function convert(int $sourceId, int $createdBy): Document
     {
         return $this->convertDocumentUseCase->execute($sourceId, $createdBy);
+    }
+
+    public function duplicate(int $id): Document
+    {
+        return $this->duplicateDocumentUseCase->execute($id);
     }
 }

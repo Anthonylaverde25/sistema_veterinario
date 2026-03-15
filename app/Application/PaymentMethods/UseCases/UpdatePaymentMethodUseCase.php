@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Application\PaymentMethods\UseCases;
@@ -13,13 +14,13 @@ final class UpdatePaymentMethodUseCase
     public function __construct(
         private readonly PaymentMethodRepositoryInterface $repositoryCrud,
         private readonly PaymentMethodRepositoryActionInterface $repositoryActions
-    ) {
-    }
+    ) {}
 
     public function __invoke(int $id, UpdatePaymentMethodData $data): PaymentMethod
     {
         $currentPaymentMethod = $this->repositoryCrud->show($id);
         $updatedPaymentMethod = $currentPaymentMethod->updateFrom($data);
+
         return $this->repositoryActions->update($updatedPaymentMethod);
     }
 }

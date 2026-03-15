@@ -12,8 +12,7 @@ final readonly class CreateStoreData
         public ?string $code,
         public bool $isActive,
         public array $address = []
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

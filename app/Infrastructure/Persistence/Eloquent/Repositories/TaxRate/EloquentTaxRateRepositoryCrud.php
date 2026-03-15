@@ -2,18 +2,19 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\TaxRate;
 
-use App\Domain\Interfaces\TaxRate\TaxRateRepositoryInterface;
 use App\Domain\Entities\TaxRate\TaxRate;
+use App\Domain\Interfaces\TaxRate\TaxRateRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\TaxRate\TaxRateMapper;
-use App\Models\TaxRate as EloquentTaxRate;
 use App\Models\Company as EloquentCompany;
+use App\Models\TaxRate as EloquentTaxRate;
 
 class EloquentTaxRateRepositoryCrud implements TaxRateRepositoryInterface
 {
     public function index(): array
     {
         $taxRates = EloquentTaxRate::forActiveCompany()->with('taxType')->paginate(15);
-        return $taxRates->map(fn(EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
+
+        return $taxRates->map(fn (EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
     }
 
     public function findByIds(array $ids): array
@@ -27,12 +28,13 @@ class EloquentTaxRateRepositoryCrud implements TaxRateRepositoryInterface
             ->with('taxType')
             ->get();
 
-        return $taxRates->map(fn(EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
+        return $taxRates->map(fn (EloquentTaxRate $taxRate) => TaxRateMapper::toDomain($taxRate))->toArray();
     }
 
     public function show(int $id): TaxRate
     {
         $taxRate = EloquentTaxRate::with('taxType')->findOrFail($id);
+
         return TaxRateMapper::toDomain($taxRate);
     }
 
@@ -50,12 +52,14 @@ class EloquentTaxRateRepositoryCrud implements TaxRateRepositoryInterface
     {
         $eloquentModel = EloquentTaxRate::findOrFail($taxRate->getId());
         $eloquentModel->update($taxRate->toPrimitives());
+
         return TaxRateMapper::toDomain($eloquentModel);
     }
 
     public function delete(int $id): bool
     {
         $eloquentModel = EloquentTaxRate::findOrFail($id);
+
         return $eloquentModel->delete();
     }
 }

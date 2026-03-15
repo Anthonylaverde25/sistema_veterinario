@@ -5,13 +5,12 @@ namespace App\Domain\Entities\FileType;
 class FileType
 {
     public function __construct(
-        private readonly ?int $id = null,
+        private readonly ?int $id,
         private readonly int $companyId,
         private readonly string $name,
         private readonly ?string $description = null,
         private readonly bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public function getId(): ?int
     {

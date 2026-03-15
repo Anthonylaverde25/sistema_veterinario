@@ -28,7 +28,7 @@ class FileMapper
 
     public static function toEloquent(File $entity): EloquentFile
     {
-        $model = new EloquentFile();
+        $model = new EloquentFile;
 
         if ($entity->getId()) {
             $model->exists = true;

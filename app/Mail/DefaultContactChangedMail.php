@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -14,6 +13,7 @@ class DefaultContactChangedMail extends Mailable
     use Queueable, SerializesModels;
 
     public $companyId;
+
     public $contactId;
 
     /**
@@ -41,7 +41,7 @@ class DefaultContactChangedMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            htmlString: 'The default contact for company ID ' . $this->companyId . ' has been changed to contact ID ' . $this->contactId,
+            htmlString: 'The default contact for company ID '.$this->companyId.' has been changed to contact ID '.$this->contactId,
         );
     }
 

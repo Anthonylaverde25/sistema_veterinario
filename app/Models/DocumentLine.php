@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DocumentLine extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'document_id',
         'item_id',

@@ -58,7 +58,7 @@ final class Family
             percentage: (float) $family->percentage,
             isActive: (bool) $family->is_active,
             taxRates: $family->relationLoaded('taxRates')
-            ? $family->taxRates->map(fn($taxRate) => TaxRate::fromPrimitives($taxRate))->toArray()
+            ? $family->taxRates->map(fn ($taxRate) => TaxRate::fromPrimitives($taxRate))->toArray()
             : []
         );
     }

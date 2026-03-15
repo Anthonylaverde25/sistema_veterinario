@@ -39,8 +39,8 @@ class DocumentResource extends JsonResource
             'partner_id' => $document->getPartnerId(),
             'partner_snapshot' => $document->getPartnerSnapshot(),
             'billing_snapshot' => $document->getBillingSnapshot(),
-            'lines' => $document->getLines()->map(fn($line) => $line->toArray()),
-            'tax_summaries' => $document->getTaxSummaries()->map(fn($summary) => $summary->toArray()),
+            'lines' => $document->getLines()->map(fn ($line) => $line->toArray()),
+            'tax_summaries' => $document->getTaxSummaries()->map(fn ($summary) => $summary->toArray()),
             // Relaciones faltantes para el frontend
             'partner_name' => $document->getPartnerSnapshot()['name'] ?? 'N/A',
             'document_type_name' => $document->getDocumentTypeName() ?? 'N/A',

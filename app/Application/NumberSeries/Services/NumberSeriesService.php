@@ -2,11 +2,11 @@
 
 namespace App\Application\NumberSeries\Services;
 
+use App\Application\NumberSeries\UseCases\CreateNumberSeriesUseCase;
+use App\Application\NumberSeries\UseCases\DeleteNumberSeriesUseCase;
 use App\Application\NumberSeries\UseCases\IndexNumberSeriesUseCase;
 use App\Application\NumberSeries\UseCases\ShowNumberSeriesUseCase;
-use App\Application\NumberSeries\UseCases\CreateNumberSeriesUseCase;
 use App\Application\NumberSeries\UseCases\UpdateNumberSeriesUseCase;
-use App\Application\NumberSeries\UseCases\DeleteNumberSeriesUseCase;
 use App\Domain\Entities\NumberSeries\DTOs\CreateNumberSeriesData;
 use App\Domain\Entities\NumberSeries\DTOs\UpdateNumberSeriesData;
 
@@ -18,8 +18,7 @@ class NumberSeriesService
         public readonly CreateNumberSeriesUseCase $createNumberSeriesUseCase,
         public readonly UpdateNumberSeriesUseCase $updateNumberSeriesUseCase,
         public readonly DeleteNumberSeriesUseCase $deleteNumberSeriesUseCase
-    ) {
-    }
+    ) {}
 
     public function index(?string $documentTypeCode = null): array
     {

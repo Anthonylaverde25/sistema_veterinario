@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Infrastructure\Persistence\Mappers\Contact;
 
-use App\Models\Contact as EloquentContact;
 use App\Domain\Entities\Contacts\Contact;
+use App\Models\Contact as EloquentContact;
 
 class ContactMapper
 {

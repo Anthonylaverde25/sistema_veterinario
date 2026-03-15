@@ -10,12 +10,12 @@ class CreateUnitTypeUseCase
 {
     public function __construct(
         private UnitTypeRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(CreateUnitTypeData $data): UnitType
     {
         $entity = UnitType::create($data);
+
         return $this->repository->create($entity);
     }
 }

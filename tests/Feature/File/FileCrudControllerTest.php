@@ -18,7 +18,9 @@ class FileCrudControllerTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Department $department;
 
     protected function setUp(): void

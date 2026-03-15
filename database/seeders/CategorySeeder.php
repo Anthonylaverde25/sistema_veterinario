@@ -19,25 +19,25 @@ class CategorySeeder extends Seeder
                 'Periféricos' => 'Teclados, Mouses, Monitores',
                 'Componentes' => 'Discos Duros, RAM, Tarjetas de Video',
                 'Redes' => 'Routers, Switches, Cableado',
-                'Software' => 'Licencias, Antivirus, Sistemas Operativos'
+                'Software' => 'Licencias, Antivirus, Sistemas Operativos',
             ],
             'Mobiliario' => [
                 'Sillas' => 'Ergonómicas, Ejecutivas, Gamer',
                 'Escritorios' => 'De pie, Esquineros, Modulares',
                 'Almacenamiento' => 'Estanterías, Archiveros',
-                'Accesorios' => 'Soportes de monitor, Lámparas'
+                'Accesorios' => 'Soportes de monitor, Lámparas',
             ],
             'Servicios Profesionales' => [
                 'Consultoría' => 'Asesoría estratégica y técnica',
                 'Desarrollo' => 'Desarrollo de software a medida',
                 'Soporte Técnico' => 'Mantenimiento y reparación',
-                'Capacitación' => 'Cursos y talleres'
+                'Capacitación' => 'Cursos y talleres',
             ],
             'Oficina' => [
                 'Papelería' => 'Papel, Bolígrafos, Carpetas',
                 'Consumibles' => 'Tinta, Tóner, Cartuchos',
-                'Limpieza' => 'Artículos de limpieza y mantenimiento'
-            ]
+                'Limpieza' => 'Artículos de limpieza y mantenimiento',
+            ],
         ];
 
         foreach ($categories as $parentName => $children) {

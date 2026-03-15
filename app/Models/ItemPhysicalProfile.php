@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class ItemPhysicalProfile extends Model
 {
     protected $primaryKey = 'item_id';
+
     public $incrementing = false;
 
     protected $fillable = [

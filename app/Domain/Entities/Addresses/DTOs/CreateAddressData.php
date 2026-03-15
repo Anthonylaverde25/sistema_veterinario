@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Addresses\DTOs;
 
 final readonly class CreateAddressData
@@ -12,8 +14,7 @@ final readonly class CreateAddressData
         public ?string $postalCode,
         public string $country,
         public bool $isDefault = false,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

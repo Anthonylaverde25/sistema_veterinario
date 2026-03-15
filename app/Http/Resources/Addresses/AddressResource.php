@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Addresses;
 
 // use App\Domain\Entities\Addresses\Address;
-use App\Models\Address as EloquentAddress;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,8 +18,6 @@ class AddressResource extends JsonResource
     public function toArray(Request $request): array
     {
         $address = $this->resource;
-
-
 
         // Handle Domain Entity
         return [

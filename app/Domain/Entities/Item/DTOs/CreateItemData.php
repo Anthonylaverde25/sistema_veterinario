@@ -27,8 +27,7 @@ class CreateItemData
         // Optional initial stock (physical items only)
         public readonly ?int $storeId = null,
         public readonly ?float $quantity = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

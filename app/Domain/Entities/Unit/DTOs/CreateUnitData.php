@@ -9,8 +9,7 @@ class CreateUnitData
         public readonly int $unitTypeId,
         public readonly string $code,
         public readonly string $name,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

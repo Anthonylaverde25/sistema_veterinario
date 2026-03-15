@@ -3,10 +3,9 @@
 namespace App\Http\Resources\TaxRate;
 
 use App\Domain\Entities\TaxRate\TaxRate;
+use App\Http\Resources\TaxType\TaxTypeResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
-use App\Http\Resources\TaxType\TaxTypeResource;
 
 class TaxRateResource extends JsonResource
 {

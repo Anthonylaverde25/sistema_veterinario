@@ -103,7 +103,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $primitives['billing_snapshot'] = $billingSnapshot;
 
             // Numbering (Deferred if draft)
-            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getNumberSeriesId(), $operation, $statusKey);
+            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getCompanyId(), $documentType->id, $entity->getNumberSeriesId(), $operation, $statusKey);
 
             // Architectural improvement: Sync external_reference to number_serie for purchases
             if ($operation === 'purchase' && ! empty($primitives['external_reference'])) {
@@ -159,7 +159,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                     }
 
                     if ($seriesIdToUse) {
-                        [$series, $number, $numberSerie] = $this->resolveNumbering($seriesIdToUse, $operation, $primitives['status_key']);
+                        [$series, $number, $numberSerie] = $this->resolveNumbering($eloquentDocument->company_id, $eloquentDocument->document_type_id, $seriesIdToUse, $operation, $primitives['status_key']);
                         $primitives['number_series_id'] = $seriesIdToUse;
                         $primitives['series'] = $series;
                         $primitives['number'] = $number;
@@ -209,5 +209,61 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             'relation_type' => $relationType,
             'meta' => $meta ? json_encode($meta) : null,
         ]);
+    }
+
+    public function duplicate(Document $entity): Document
+    {
+        return DB::transaction(function () use ($entity) {
+            $originalEloquent = EloquentDocument::with(['lines.taxes', 'taxSummaries'])->findOrFail($entity->getId());
+
+            // Clone the Eloquent model
+            $newEloquent = $originalEloquent->replicate([
+                'number',
+                'series',
+                'number_serie',
+                'issued_at',
+                'issued_by',
+                'cancelled_at',
+                'cancelled_by',
+                'external_reference',
+            ]);
+
+            // Reset mandatory fields
+            $newEloquent->issue_date = now();
+            $newEloquent->due_date = now()->addDays(30); // Default or logic-based
+            $newEloquent->year = now()->year;
+
+            // Resolve Draft Status for this document type
+            $documentType = $originalEloquent->documentType;
+            $draftStatus = $documentType->statuses()->where('key', 'draft')->first();
+            if ($draftStatus) {
+                $newEloquent->document_status_id = $draftStatus->id;
+            }
+
+            $newEloquent->save();
+
+            // Duplicate lines
+            foreach ($originalEloquent->lines as $originalLine) {
+                $newLine = $originalLine->replicate(['document_id', 'source_document_id', 'source_document_number']);
+                $newLine->document_id = $newEloquent->id;
+                $newLine->save();
+
+                // Duplicate line taxes
+                foreach ($originalLine->taxes as $originalTax) {
+                    $newTax = $originalTax->replicate(['document_line_id']);
+                    $newTax->document_line_id = $newLine->id;
+                    $newTax->save();
+                }
+            }
+
+            // Duplicate tax summaries
+            foreach ($originalEloquent->taxSummaries as $originalSummary) {
+                $newSummary = $originalSummary->replicate(['document_id']);
+                $newSummary->document_id = $newEloquent->id;
+                $newSummary->save();
+            }
+
+            return DocumentMapper::toDomain($newEloquent->fresh(self::RELATIONS));
+        });
     }
 }

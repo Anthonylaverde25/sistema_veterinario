@@ -19,25 +19,28 @@ class UnitService
         private DeleteUnitUseCase $deleteUseCase,
         private GetUnitByIdUseCase $getByIdUseCase,
         private GetAllUnitsUseCase $getAllUseCase,
-    ) {
-    }
+    ) {}
 
     public function create(CreateUnitData $data): Unit
     {
         return $this->createUseCase->execute($data);
     }
+
     public function update(int $id, UpdateUnitData $data): Unit
     {
         return $this->updateUseCase->execute($id, $data);
     }
+
     public function delete(int $id): bool
     {
         return $this->deleteUseCase->execute($id);
     }
+
     public function show(int $id): ?Unit
     {
         return $this->getByIdUseCase->execute($id);
     }
+
     public function index(): array
     {
         return $this->getAllUseCase->execute();

@@ -20,7 +20,7 @@ class CreatePartnerTest extends TestCase
         $role = Role::create([
             'name' => 'Admin',
             'code' => 'admin',
-            'is_active' => true
+            'is_active' => true,
         ]);
 
         $user = User::factory()->create([
@@ -44,15 +44,15 @@ class CreatePartnerTest extends TestCase
                     'city' => 'Barcelona',
                     'postal_code' => '08001',
                     'country' => 'Spain',
-                    'default' => true
-                ]
+                    'default' => true,
+                ],
             ],
             'contact' => [
                 [
                     'email' => 'john@example.com',
                     'phone' => '+34600123456',
-                    'default' => true
-                ]
+                    'default' => true,
+                ],
             ],
             'bank_accounts' => [
                 [
@@ -60,9 +60,9 @@ class CreatePartnerTest extends TestCase
                     'account_holder' => 'Jane Doe',
                     'account_number' => 'ES12345678901234567890',
                     'swift' => 'BANKESMM',
-                    'default' => true
-                ]
-            ]
+                    'default' => true,
+                ],
+            ],
         ];
 
         $response = $this->actingAs($user)
@@ -105,7 +105,7 @@ class CreatePartnerTest extends TestCase
         $role = Role::create([
             'name' => 'Admin',
             'code' => 'admin',
-            'is_active' => true
+            'is_active' => true,
         ]);
 
         $user = User::factory()->create([
@@ -120,7 +120,7 @@ class CreatePartnerTest extends TestCase
             'name' => 'Jane Doe',
             'role' => 'client_supplier',
             'type' => 'company',
-            'company_id' => $company->id
+            'company_id' => $company->id,
         ];
 
         $response = $this->actingAs($user)
@@ -149,7 +149,7 @@ class CreatePartnerTest extends TestCase
         $partner = \App\Models\Partner::create([
             'company_id' => $company->id,
             'name' => 'Partner With Bank',
-            'payment_method_id' => null
+            'payment_method_id' => null,
         ]);
 
         $partner->bankAccounts()->create([
@@ -157,7 +157,7 @@ class CreatePartnerTest extends TestCase
             'account_holder' => 'Me',
             'account_number' => 'ES123',
             'swift' => 'SWIFT123',
-            'default' => true
+            'default' => true,
         ]);
 
         // 2. Act
@@ -189,7 +189,7 @@ class CreatePartnerTest extends TestCase
             'account_holder' => 'Holder',
             'account_number' => 'INIT123',
             'swift' => 'SWIFT1',
-            'default' => true
+            'default' => true,
         ]);
 
         // 2. Act - Update adding a new bank account
@@ -205,9 +205,9 @@ class CreatePartnerTest extends TestCase
                     'account_holder' => 'Holder 2',
                     'account_number' => 'NEW456',
                     'swift' => 'SWIFT2',
-                    'default' => false
-                ]
-            ]
+                    'default' => false,
+                ],
+            ],
         ];
 
         $response = $this->actingAs($user)->putJson("/api/partners/{$partner->id}", $updateData);
@@ -230,7 +230,7 @@ class CreatePartnerTest extends TestCase
             'name' => 'New Bank',
             'account_number' => 'NEW456',
             'bankable_id' => $partner->id,
-            'bankable_type' => 'App\Models\Partner'
+            'bankable_type' => 'App\Models\Partner',
         ]);
     }
 
@@ -267,8 +267,8 @@ class CreatePartnerTest extends TestCase
                     'id' => $bank1->id,
                     'name' => 'Bank 1 Updated',
                     'account_number' => 'ACC1',
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->actingAs($user)->putJson("/api/partners/{$partner->id}", $updateData);
@@ -322,21 +322,21 @@ class CreatePartnerTest extends TestCase
             'code' => 'vat',
             'description' => 'Impuesto al Valor Agregado',
             'is_active' => true,
-            'operation' => TaxOperation::ADD
+            'operation' => TaxOperation::ADD,
         ]);
 
         $saleTax = \App\Models\TaxRate::create([
             'company_id' => $company->id,
             'tax_type_id' => $taxType->id,
             'name' => 'IVA 21%',
-            'percentage' => 21.00
+            'percentage' => 21.00,
         ]);
 
         $purchaseTax = \App\Models\TaxRate::create([
             'company_id' => $company->id,
             'tax_type_id' => $taxType->id,
             'name' => 'IVA 10%',
-            'percentage' => 10.00
+            'percentage' => 10.00,
         ]);
 
         // 2. Act
@@ -359,13 +359,13 @@ class CreatePartnerTest extends TestCase
         $this->assertDatabaseHas('partner_tax_rates', [
             'partner_id' => $partner->id,
             'tax_rate_id' => $saleTax->id,
-            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value,
         ]);
 
         $this->assertDatabaseHas('partner_tax_rates', [
             'partner_id' => $partner->id,
             'tax_rate_id' => $purchaseTax->id,
-            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value
+            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value,
         ]);
 
         // Assert JSON response structure
@@ -388,7 +388,7 @@ class CreatePartnerTest extends TestCase
             'code' => 'vat',
             'description' => 'Impuesto al Valor Agregado',
             'is_active' => true,
-            'operation' => \App\Enums\TaxOperation::ADD
+            'operation' => \App\Enums\TaxOperation::ADD,
         ]);
 
         $saleTax1 = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IVA 21%', 'percentage' => 21.00]);
@@ -421,21 +421,21 @@ class CreatePartnerTest extends TestCase
         $this->assertDatabaseHas('partner_tax_rates', [
             'partner_id' => $partner->id,
             'tax_rate_id' => $saleTax2->id,
-            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value,
         ]);
 
         // Should NOT have Tax1 as Sale anymore
         $this->assertDatabaseMissing('partner_tax_rates', [
             'partner_id' => $partner->id,
             'tax_rate_id' => $saleTax1->id,
-            'type' => \App\Domain\Enums\TaxRelationType::SALE->value
+            'type' => \App\Domain\Enums\TaxRelationType::SALE->value,
         ]);
 
         // Should have Purchase Tax
         $this->assertDatabaseHas('partner_tax_rates', [
             'partner_id' => $partner->id,
             'tax_rate_id' => $purchaseTax->id,
-            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value
+            'type' => \App\Domain\Enums\TaxRelationType::PURCHASE->value,
         ]);
 
         // Verify Response
@@ -458,7 +458,7 @@ class CreatePartnerTest extends TestCase
             'code' => 'vat',
             'description' => 'Impuesto al Valor Agregado',
             'is_active' => true,
-            'operation' => \App\Enums\TaxOperation::ADD
+            'operation' => \App\Enums\TaxOperation::ADD,
         ]);
 
         $saleTax = \App\Models\TaxRate::create(['company_id' => $company->id, 'tax_type_id' => $taxType->id, 'name' => 'IVA 21%', 'percentage' => 21.00]);

@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\Roles\DTOs;
 
 final readonly class CreateRoleData
@@ -9,9 +11,7 @@ final readonly class CreateRoleData
         public string $code,
         public string $description,
         public bool $active,
-    ) {
-    }
-
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -22,7 +22,6 @@ final readonly class CreateRoleData
             active: $data['active'],
         );
     }
-
 
     public function toArray(): array
     {

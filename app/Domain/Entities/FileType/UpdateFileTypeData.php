@@ -8,8 +8,7 @@ class UpdateFileTypeData
         public readonly ?string $name,
         public readonly ?string $description,
         public readonly ?bool $isActive
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

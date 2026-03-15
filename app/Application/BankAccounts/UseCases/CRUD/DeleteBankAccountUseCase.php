@@ -8,8 +8,7 @@ class DeleteBankAccountUseCase
 {
     public function __construct(
         private readonly BankAccountRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function execute(int $id): bool
     {

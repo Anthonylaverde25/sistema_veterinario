@@ -8,8 +8,8 @@ use App\Application\Department\UseCases\IndexDepartmentsUseCase;
 use App\Application\Department\UseCases\ShowDepartmentUseCase;
 use App\Application\Department\UseCases\UpdateDepartmentUseCase;
 use App\Domain\Entities\Department\CreateDepartmentData;
-use App\Domain\Entities\Department\UpdateDepartmentData;
 use App\Domain\Entities\Department\Department;
+use App\Domain\Entities\Department\UpdateDepartmentData;
 
 class DepartmentService
 {
@@ -19,8 +19,7 @@ class DepartmentService
         private readonly IndexDepartmentsUseCase $indexDepartmentsUseCase,
         private readonly ShowDepartmentUseCase $showDepartmentUseCase,
         private readonly DeleteDepartmentUseCase $deleteDepartmentUseCase
-    ) {
-    }
+    ) {}
 
     public function create(CreateDepartmentData $data): Department
     {

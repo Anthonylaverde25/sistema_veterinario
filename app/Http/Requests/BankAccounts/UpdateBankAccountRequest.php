@@ -25,7 +25,7 @@ class UpdateBankAccountRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('bank_accounts', 'account_number')->ignore($bankAccountId)
+                Rule::unique('bank_accounts', 'account_number')->ignore($bankAccountId),
             ],
             'swift' => ['sometimes', 'nullable', 'string', 'max:11'],
         ];

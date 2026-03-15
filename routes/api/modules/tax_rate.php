@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\API\TaxRate\TaxRateCrudController;
 use App\Http\Controllers\API\TaxRate\TaxRateActionsController;
+use App\Http\Controllers\API\TaxRate\TaxRateCrudController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('tax-rates')->group(function () {
     // CRUD operations

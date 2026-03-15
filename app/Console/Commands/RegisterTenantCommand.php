@@ -28,6 +28,7 @@ class RegisterTenantCommand extends Command
 
         if (trim($name ?? '') === '' || trim($domain ?? '') === '' || trim($dbDatabase ?? '') === '') {
             $this->error('Nombre, dominio y nombre de BD son obligatorios.');
+
             return self::FAILURE;
         }
 
@@ -47,11 +48,13 @@ class RegisterTenantCommand extends Command
         try {
             Tenant::create($data);
         } catch (\Throwable $e) {
-            $this->error('Error al registrar el tenant: ' . $e->getMessage());
+            $this->error('Error al registrar el tenant: '.$e->getMessage());
+
             return self::FAILURE;
         }
 
         $this->info('Tenant registrado correctamente.');
+
         return self::SUCCESS;
     }
 }

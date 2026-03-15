@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Contacts;
 
-use App\Domain\Entities\Contacts\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

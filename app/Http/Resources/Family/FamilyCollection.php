@@ -2,10 +2,9 @@
 
 namespace App\Http\Resources\Family;
 
-
+use App\Http\Resources\TaxRate\TaxRateResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
-use App\Http\Resources\TaxRate\TaxRateResource;
 
 class FamilyCollection extends ResourceCollection
 {

@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Domain\Entities\Category\DTOs;
+
 class UpdateCategoryData
 {
     public function __construct(
@@ -7,8 +9,7 @@ class UpdateCategoryData
         public readonly ?string $name = null,
         public readonly ?string $description = null,
         public readonly ?bool $isActive = null,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -27,6 +28,6 @@ class UpdateCategoryData
             'name' => $this->name,
             'description' => $this->description,
             'is_active' => $this->isActive,
-        ], fn($v) => !is_null($v));
+        ], fn ($v) => ! is_null($v));
     }
 }

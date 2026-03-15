@@ -12,8 +12,7 @@ class ExchangeRate
         private readonly \DateTime $date,
         private readonly ?\DateTime $created_at = null,
         private readonly ?\DateTime $updated_at = null
-    ) {
-    }
+    ) {}
 
     public static function fromPrimitives(
         ?int $id,

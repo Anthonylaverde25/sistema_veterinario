@@ -10,10 +10,6 @@ class DocumentLineProcessor
     /**
      * Process raw lines: create document_lines, document_line_taxes,
      * document_tax_summaries, and update document totals.
-     *
-     * @param EloquentDocument $eloquentDocument
-     * @param array $rawLines
-     * @return void
      */
     public function processLines(EloquentDocument $eloquentDocument, array $rawLines): void
     {
@@ -41,7 +37,7 @@ class DocumentLineProcessor
 
             // Merge tax summaries
             foreach ($lineTaxSummaries as $key => $summary) {
-                if (!isset($taxSummaryAccumulator[$key])) {
+                if (! isset($taxSummaryAccumulator[$key])) {
                     $taxSummaryAccumulator[$key] = $summary;
                 } else {
                     $taxSummaryAccumulator[$key]['base_amount'] += $summary['base_amount'];
@@ -109,7 +105,7 @@ class DocumentLineProcessor
             [
                 'taxable_base' => $taxableBase,
                 'discount_amount' => $discountAmount,
-            ]
+            ],
         ];
     }
 

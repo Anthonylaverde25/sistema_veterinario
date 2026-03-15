@@ -13,8 +13,7 @@ class CreateDepartmentData
         public readonly ?int $parentId = null,
         public readonly bool $isActive = true,
         public readonly ?array $userIds = null,
-    ) {
-    }
+    ) {}
 
     public function toArray(): array
     {

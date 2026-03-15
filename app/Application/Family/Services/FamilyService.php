@@ -6,13 +6,11 @@ use App\Application\Family\UseCases\CreateFamilyUseCase;
 use App\Application\Family\UseCases\DeleteFamilyUseCase;
 use App\Application\Family\UseCases\GetAllFamiliesUseCase;
 use App\Application\Family\UseCases\GetFamilyByIdUseCase;
+use App\Application\Family\UseCases\ToggleFamilyStatusUseCase;
 use App\Application\Family\UseCases\UpdateFamilyUseCase;
 use App\Domain\Entities\Family\DTOs\CreateFamilyData;
 use App\Domain\Entities\Family\DTOs\UpdateFamilyData;
 use App\Domain\Entities\Family\Family;
-use Illuminate\Database\Eloquent\Collection;
-
-use App\Application\Family\UseCases\ToggleFamilyStatusUseCase;
 
 class FamilyService
 {
@@ -23,8 +21,7 @@ class FamilyService
         private GetFamilyByIdUseCase $getFamilyByIdUseCase,
         private GetAllFamiliesUseCase $getAllFamiliesUseCase,
         private ToggleFamilyStatusUseCase $toggleFamilyStatusUseCase,
-    ) {
-    }
+    ) {}
 
     public function create(CreateFamilyData $data): Family
     {

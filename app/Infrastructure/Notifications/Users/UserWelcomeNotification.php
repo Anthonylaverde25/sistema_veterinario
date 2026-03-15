@@ -24,7 +24,7 @@ class UserWelcomeNotification extends Notification implements ShouldQueue
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Welcome to ' . config('app.name'))
+            ->subject('Welcome to '.config('app.name'))
             ->greeting("Hello {$this->user->getName()}!")
             ->line('Your account has been created successfully.')
             ->line('Please change your password on first login.')

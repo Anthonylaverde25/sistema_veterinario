@@ -2,8 +2,8 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Contact;
 
-use App\Domain\Interfaces\Contacts\ContactRepositoryInterface;
 use App\Domain\Entities\Contacts\Contact;
+use App\Domain\Interfaces\Contacts\ContactRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\Contact\ContactMapper;
 use App\Models\Contact as EloquentContact;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,18 +13,20 @@ class EloquentContactRepository implements ContactRepositoryInterface
     public function index(int $perPage = 15): LengthAwarePaginator
     {
         return EloquentContact::ForActiveCompany()->paginate($perPage)
-            ->through(fn($contact) => Contact::fromPrimitives($contact));
+            ->through(fn ($contact) => Contact::fromPrimitives($contact));
     }
 
     public function show(int $id): Contact
     {
         $eloquentContact = EloquentContact::findOrFail($id);
+
         return ContactMapper::toDomain($eloquentContact);
     }
 
     public function create(Contact $contact): Contact
     {
         $eloquentContact = EloquentContact::create(ContactMapper::toEloquent($contact));
+
         return $this->toEntity($eloquentContact);
     }
 
@@ -32,12 +34,14 @@ class EloquentContactRepository implements ContactRepositoryInterface
     {
         $eloquentContact = EloquentContact::findOrFail($contact->getId());
         $eloquentContact->update(ContactMapper::toEloquent($contact));
+
         return ContactMapper::toDomain($eloquentContact);
     }
 
     public function findByIdOrFail(int $id): Contact
     {
         $model = EloquentContact::findOrFail($id);
+
         return $this->toEntity($model);
     }
 
@@ -68,6 +72,7 @@ class EloquentContactRepository implements ContactRepositoryInterface
         if ($contact->getId()) {
             $model = EloquentContact::find($contact->getId());
             $model?->fill($attributes);
+
             return $model ?? new EloquentContact($attributes);
         }
 

@@ -19,7 +19,7 @@ class EloquentFileRepository implements FileRepositoryInterface
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return $models->map(fn($model) => FileMapper::toDomain($model))->all();
+        return $models->map(fn ($model) => FileMapper::toDomain($model))->all();
     }
 
     public function create(File $entity): File
@@ -43,7 +43,7 @@ class EloquentFileRepository implements FileRepositoryInterface
     {
         $model = EloquentFile::forActiveCompany()->find($id);
 
-        if (!$model) {
+        if (! $model) {
             return null;
         }
 
@@ -54,6 +54,7 @@ class EloquentFileRepository implements FileRepositoryInterface
     {
         return DB::transaction(function () use ($id) {
             $model = EloquentFile::forActiveCompany()->findOrFail($id);
+
             return $model->delete();
         });
     }

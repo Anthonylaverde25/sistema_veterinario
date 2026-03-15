@@ -3,8 +3,8 @@
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Item;
 
 use App\Application\Item\Validation\UniqueTaxTypePerItemValidator;
-use App\Domain\Entities\Item\Item;
 use App\Domain\Entities\InventoryStock\InventoryStock;
+use App\Domain\Entities\Item\Item;
 use App\Domain\Entities\Item\ValueObjects\PhysicalProfile;
 use App\Domain\Entities\Item\ValueObjects\ServiceProfile;
 use App\Domain\Interfaces\InventoryStock\InventoryStockRepositoryInterface;
@@ -24,8 +24,7 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
     public function __construct(
         private readonly InventoryStockRepositoryInterface $inventoryStockRepository,
         private readonly UniqueTaxTypePerItemValidator $uniqueTaxTypePerItemValidator,
-    ) {
-    }
+    ) {}
 
     public function index(): array
     {
@@ -33,12 +32,14 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
             ->with($this->relations)
             ->withSum('inventory as total_stock', 'quantity_on_hand')
             ->get();
-        return $items->map(fn(EloquentItem $m) => ItemMapper::toDomain($m))->toArray();
+
+        return $items->map(fn (EloquentItem $m) => ItemMapper::toDomain($m))->toArray();
     }
 
     public function show(int $id): ?Item
     {
         $model = EloquentItem::with($this->relations)->find($id);
+
         return $model ? ItemMapper::toDomain($model) : null;
     }
 
@@ -91,7 +92,7 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
             }
         }
 
-        if (!empty($taxIds)) {
+        if (! empty($taxIds)) {
             $this->uniqueTaxTypePerItemValidator->assert($taxIds);
         }
 
@@ -175,9 +176,10 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
     private function determineStoreId(Item $entity): ?int
     {
         $storeId = $entity->getRawStoreId();
-        if (!$storeId) {
+        if (! $storeId) {
             $storeId = Auth::user()->activeCompany->settings->default_store_id ?? null;
         }
+
         return $storeId;
     }
 }

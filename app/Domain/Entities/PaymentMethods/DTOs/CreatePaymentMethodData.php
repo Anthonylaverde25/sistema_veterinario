@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\PaymentMethods\DTOs;
 
 final readonly class CreatePaymentMethodData
@@ -11,8 +13,7 @@ final readonly class CreatePaymentMethodData
         public ?string $description = null,
         public ?array $details = null,
         public bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

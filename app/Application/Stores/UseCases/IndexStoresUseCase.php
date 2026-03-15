@@ -8,8 +8,7 @@ class IndexStoresUseCase
 {
     public function __construct(
         private StoreRepositoryInterface $repository
-    ) {
-    }
+    ) {}
 
     public function __invoke(): array
     {

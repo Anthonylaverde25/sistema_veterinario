@@ -2,7 +2,6 @@
 
 namespace App\Domain\Interfaces\StockMovement;
 
-use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Domain\Entities\StockMovement\StockMovement;
 
 interface StockMovementRepositoryInterface

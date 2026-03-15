@@ -7,8 +7,6 @@ use App\Domain\Entities\File\File;
 interface FileRepositoryInterface
 {
     /**
-     * @param string $fileableType
-     * @param int $fileableId
      * @return File[]
      */
     public function getByFileable(string $fileableType, int $fileableId): array;

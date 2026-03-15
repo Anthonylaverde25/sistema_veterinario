@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Domain\Entities\BankAccounts\DTOs;
 
 final readonly class CreateBankAccountData
@@ -10,9 +12,7 @@ final readonly class CreateBankAccountData
         public string $accountNumber,
         public ?string $swift,
         public bool $isDefault = false,
-    ) {
-    }
-
+    ) {}
 
     public static function fromArray(array $data): self
     {
@@ -24,7 +24,6 @@ final readonly class CreateBankAccountData
             isDefault: $data['default'] ?? false,
         );
     }
-
 
     public function toArray(): array
     {

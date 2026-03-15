@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UnitSeeder extends Seeder
@@ -37,7 +36,7 @@ class UnitSeeder extends Seeder
                     ['company_id' => $companyId, 'code' => $unit['code']],
                     [
                         'name' => $unit['name'],
-                        'unit_type_id' => $type->id
+                        'unit_type_id' => $type->id,
                     ]
                 );
             }

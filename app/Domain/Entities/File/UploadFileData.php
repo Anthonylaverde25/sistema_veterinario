@@ -11,6 +11,5 @@ class UploadFileData
         public readonly int $fileableId,
         public readonly UploadedFile $file,
         public readonly ?int $fileTypeId = null
-    ) {
-    }
+    ) {}
 }

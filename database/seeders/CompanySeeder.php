@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Company;
 use App\Models\Address;
+use App\Models\Company;
 use App\Models\Contact;
 use Illuminate\Database\Seeder;
 
@@ -302,7 +302,7 @@ class CompanySeeder extends Seeder
         ]);
 
         $this->command->info('✅ Se crearon 5 empresas con sus direcciones y contactos asociados');
-        $this->command->info('📍 Total de direcciones creadas: ' . Address::count());
-        $this->command->info('📧 Total de contactos creados: ' . Contact::count());
+        $this->command->info('📍 Total de direcciones creadas: '.Address::count());
+        $this->command->info('📧 Total de contactos creados: '.Contact::count());
     }
 }

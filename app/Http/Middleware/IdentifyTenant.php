@@ -12,8 +12,7 @@ class IdentifyTenant
 {
     public function __construct(
         private readonly TenantResolverService $resolver
-    ) {
-    }
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -39,7 +38,7 @@ class IdentifyTenant
             $request->attributes->set('tenant', $tenant);
         } catch (\Throwable $e) {
             return $this->errorResponse(
-                config('tenants.errors.tenant_not_found.message') . ' ' . $e->getMessage(),
+                config('tenants.errors.tenant_not_found.message').' '.$e->getMessage(),
                 config('tenants.errors.tenant_not_found.status', 403)
             );
         }
@@ -54,7 +53,7 @@ class IdentifyTenant
     {
         $patterns = config('tenants.exclude_patterns', []);
         foreach ($patterns as $pattern) {
-            if ($request->is($pattern) || $request->is('api/' . $pattern)) {
+            if ($request->is($pattern) || $request->is('api/'.$pattern)) {
                 return true;
             }
         }

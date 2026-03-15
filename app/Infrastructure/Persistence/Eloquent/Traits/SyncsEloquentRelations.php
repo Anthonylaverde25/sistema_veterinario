@@ -16,8 +16,8 @@ trait SyncsEloquentRelations
         }
 
         foreach ($items as $item) {
-            $item = array_filter($item, fn($v) => !is_null($v));
-            if (!empty($item)) {
+            $item = array_filter($item, fn ($v) => ! is_null($v));
+            if (! empty($item)) {
                 $model->{$relation}()->create($item);
             }
         }
@@ -42,9 +42,10 @@ trait SyncsEloquentRelations
 
         // 2. Create or Update items
         foreach ($items as $itemData) {
-            $itemData = array_filter($itemData, fn($v) => !is_null($v));
-            if (empty($itemData))
+            $itemData = array_filter($itemData, fn ($v) => ! is_null($v));
+            if (empty($itemData)) {
                 continue;
+            }
 
             if (isset($itemData['id']) && $itemData['id']) {
                 // Update existing

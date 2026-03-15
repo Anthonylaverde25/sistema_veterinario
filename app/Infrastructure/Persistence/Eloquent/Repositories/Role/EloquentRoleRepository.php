@@ -2,24 +2,24 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Role;
 
-use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Domain\Entities\Roles\Role;
+use App\Domain\Interfaces\Roles\RoleRepositoryInterface;
 use App\Infrastructure\Persistence\Mappers\Role\RoleMapper;
 use App\Models\Role as EloquentRole;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentRoleRepository implements RoleRepositoryInterface
 {
-
     public function index(int $perPage = 15): LengthAwarePaginator
     {
         return EloquentRole::paginate($perPage)
-            ->through(fn($r) => Role::fromPrimitives($r));
+            ->through(fn ($r) => Role::fromPrimitives($r));
     }
 
     public function show(int $id): Role
     {
         $eloquetRole = EloquentRole::findOrFail($id);
+
         return RoleMapper::toDomain($eloquetRole);
 
     }
@@ -27,6 +27,7 @@ class EloquentRoleRepository implements RoleRepositoryInterface
     public function create(Role $role): Role
     {
         $eloquentRole = EloquentRole::create(RoleMapper::toEloquent($role));
+
         return $this->toEntity($eloquentRole);
     }
 
@@ -35,26 +36,23 @@ class EloquentRoleRepository implements RoleRepositoryInterface
 
         $eloquentRole = EloquentRole::findOrFail($role->getId());
         $eloquentRole->update(RoleMapper::toEloquent($role));
+
         return RoleMapper::toDomain($eloquentRole);
     }
-
-
-
-
 
     public function findByIdOrFail(int $id): Role
     {
         $model = EloquentRole::findOrFail($id);
+
         return $this->toEntity($model);
     }
 
     public function findByCode(string $code): ?Role
     {
         $model = EloquentRole::where('code', $code)->first();
+
         return $model ? $this->toEntity($model) : null;
     }
-
-
 
     public function paginate(int $perPage = 15): array
     {
@@ -71,9 +69,6 @@ class EloquentRoleRepository implements RoleRepositoryInterface
         ];
     }
 
-
-
-
     public function delete(int $id): bool
     {
         return EloquentRole::destroy($id) > 0;
@@ -86,6 +81,7 @@ class EloquentRoleRepository implements RoleRepositoryInterface
         if ($role->getId()) {
             $model = EloquentRole::find($role->getId());
             $model?->fill($attributes);
+
             return $model ?? new EloquentRole($attributes);
         }
 
