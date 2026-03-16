@@ -119,6 +119,11 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
             $eloquentDocument = EloquentDocument::create($primitives);
 
+            // Sync parent documents (traceability)
+            if (! empty($entity->toPrimitives()['parent_ids'])) {
+                $eloquentDocument->predecessors()->sync($entity->toPrimitives()['parent_ids']);
+            }
+
             // Process lines, taxes, and totals
             $rawLines = $entity->getRawLines() ?? [];
             if (! empty($rawLines)) {

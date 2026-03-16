@@ -1,0 +1,237 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Company;
+use App\Models\Document;
+use App\Models\DocumentLine;
+use App\Models\DocumentStatus;
+use App\Models\DocumentType;
+use App\Models\NumberSeries;
+use App\Models\Partner;
+use App\Models\User;
+use App\Models\Currency;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DocumentConversionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+    private Company $company;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->company = Company::factory()->create();
+        $this->user = User::factory()->create(['active_company_id' => $this->company->id]);
+        $this->company->users()->attach($this->user->id);
+
+        $this->seed(\Database\Seeders\DocumentStatusSeeder::class);
+        $this->seed(\Database\Seeders\DocumentTypeSeeder::class);
+
+        // Ensure Document Statuses are attached to relevant Document Types
+        $allStatuses = DocumentStatus::all();
+        DocumentType::all()->each(function ($type) use ($allStatuses) {
+            $type->statuses()->sync($allStatuses->pluck('id'));
+        });
+
+        $this->actingAs($this->user, 'sanctum');
+    }
+
+    /** @test */
+    public function it_can_convert_a_quote_to_delivery_note_partially_by_lines()
+    {
+        // 1. Setup: Create a Quote with 2 lines
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        Currency::factory()->create(['id' => 1]);
+        
+        $approvedStatus = DocumentStatus::where('key', 'approved')->first();
+        
+        $quote = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'QUO')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => $approvedStatus->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+        ]);
+        $quote->refresh(); // Ensure status relation is loaded properly later if needed
+
+        $line1 = DocumentLine::create([
+            'document_id' => $quote->id,
+            'name' => 'Product 1',
+            'quantity' => 10,
+            'unit_price' => 100,
+            'line_subtotal' => 1000,
+            'line_taxable_base' => 1000,
+            'line_total' => 1000,
+        ]);
+
+        $line2 = DocumentLine::create([
+            'document_id' => $quote->id,
+            'name' => 'Product 2',
+            'quantity' => 5,
+            'unit_price' => 50,
+            'line_subtotal' => 250,
+            'line_taxable_base' => 250,
+            'line_total' => 250,
+        ]);
+
+        // 2. Action: Convert partially (only 4 units of line 1)
+        $deliverySeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
+            'serie' => 'ALB',
+            'year' => 2024,
+            'current_number' => 0,
+        ]);
+
+        $payload = [
+            'number_series_id' => $deliverySeries->id,
+            'status_key' => 'validated',
+            'lines' => [
+                [
+                    'source_line_id' => $line1->id,
+                    'quantity' => 4
+                ]
+            ]
+        ];
+
+        $response = $this->postJson("/api/documents/{$quote->id}/convert", $payload);
+
+        if ($response->status() === 422) {
+            dump($response->json());
+        }
+
+        // 3. Assertions
+        $response->assertStatus(201);
+        
+        $this->assertDatabaseHas('documents', [
+            'id' => $response->json('data.id'),
+            'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
+        ]);
+
+        $newDoc = Document::find($response->json('data.id'));
+        $this->assertTrue($newDoc->predecessors->contains($quote->id));
+
+        // Check source document status and line progress
+        $quote->refresh();
+        $this->assertEquals('partially_converted', $quote->status->key);
+        
+        $line1->refresh();
+        $this->assertEquals(4, $line1->processed_quantity);
+        
+        $line2->refresh();
+        $this->assertEquals(0, $line2->processed_quantity);
+    }
+
+    /** @test */
+    public function it_can_convert_a_sales_delivery_note_partially_to_invoice()
+    {
+        // 1. Setup: Create a DLV with 2 lines
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        Currency::factory()->create(['id' => 1]);
+        
+        $delivery = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => DocumentStatus::where('key', 'delivered')->first()->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+        ]);
+
+        $line1 = DocumentLine::create([
+            'document_id' => $delivery->id,
+            'name' => 'L1',
+            'quantity' => 10,
+            'unit_price' => 100,
+            'line_subtotal' => 1000, 'line_taxable_base' => 1000, 'line_total' => 1000,
+        ]);
+
+        // 2. Action: Partial Invoice (only 5 units)
+        $invoiceSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'INV')->first()->id,
+            'serie' => 'FAC-P',
+            'year' => 2024,
+            'current_number' => 0,
+        ]);
+
+        $payload = [
+            'number_series_id' => $invoiceSeries->id,
+            'status_key' => 'issued',
+            'lines' => [['source_line_id' => $line1->id, 'quantity' => 5]]
+        ];
+
+        $response = $this->postJson("/api/documents/{$delivery->id}/convert", $payload);
+
+        // 3. Assertions
+        $response->assertStatus(201);
+        $delivery->refresh();
+        $this->assertEquals('partially_collected', $delivery->status->key);
+    }
+
+    /** @test */
+    public function it_can_convert_a_delivery_note_to_invoice_fully()
+    {
+        // 1. Setup: Create a Delivery Note (DLV)
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        Currency::factory()->create(['id' => 1]);
+
+        $deliveredStatus = DocumentStatus::where('key', 'delivered')->first();
+
+        $delivery = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => $deliveredStatus->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+        ]);
+        $delivery->refresh();
+
+        DocumentLine::create([
+            'document_id' => $delivery->id,
+            'name' => 'Service 1',
+            'quantity' => 1,
+            'unit_price' => 500,
+            'line_subtotal' => 500,
+            'line_taxable_base' => 500,
+            'line_total' => 500,
+        ]);
+
+        // 2. Action: Full conversion to Invoice (INV)
+        $invoiceSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'INV')->first()->id,
+            'serie' => 'FAC',
+            'year' => 2024,
+            'current_number' => 0,
+        ]);
+
+        $payload = [
+            'number_series_id' => $invoiceSeries->id,
+            'status_key' => 'issued',
+        ];
+
+        $response = $this->postJson("/api/documents/{$delivery->id}/convert", $payload);
+
+        // 3. Assertions
+        $response->assertStatus(201);
+        
+        $delivery->refresh();
+        $this->assertEquals('invoiced', $delivery->status->key);
+        
+        $lines = $delivery->lines;
+        foreach($lines as $line) {
+            $this->assertEquals($line->quantity, $line->processed_quantity);
+        }
+    }
+}

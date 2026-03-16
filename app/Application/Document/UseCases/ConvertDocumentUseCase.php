@@ -54,8 +54,10 @@ class ConvertDocumentUseCase
         }
 
         $requiredStatus = self::REQUIRED_STATUS[$sourceCode];
-        if ($sourceStatus !== $requiredStatus && $sourceStatus !== 'partially_converted') {
-            throw new InvalidArgumentException("El documento debe estar aprobado o parcialmente convertido. Estado actual: '{$sourceStatus}'");
+        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid'];
+
+        if ($sourceStatus !== $requiredStatus && ! in_array($sourceStatus, $validPartialStatuses)) {
+            throw new InvalidArgumentException("El documento debe estar en un estado que permita la conversión. Estado actual: '{$sourceStatus}'");
         }
 
         return DB::transaction(function () use ($source, $sourceCode, $data) {
@@ -157,7 +159,17 @@ class ConvertDocumentUseCase
             $newDocument = $this->createUseCase->execute($targetData);
 
             // 3. Actualizar estado del documento origen
-            $newStatus = $allLinesConverted ? 'converted' : 'partially_converted';
+            $isDelivery = in_array($sourceCode, ['DLV', 'PDLV']);
+            
+            if ($isDelivery) {
+                $finalStatus = 'invoiced';
+                $partialStatus = ($source->getOperation() === 'sale') ? 'partially_collected' : 'partially_paid';
+            } else {
+                $finalStatus = 'converted';
+                $partialStatus = 'partially_converted';
+            }
+
+            $newStatus = $allLinesConverted ? $finalStatus : $partialStatus;
             $this->repository->update($source->updateFrom(new UpdateDocumentData(status_key: $newStatus)));
 
             return $newDocument;
