@@ -117,6 +117,7 @@ class DocumentConversionTest extends TestCase
 
         $newDoc = Document::find($response->json('data.id'));
         $this->assertTrue($newDoc->predecessors->contains($quote->id));
+        $this->assertEquals(1, $newDoc->predecessors->count(), 'Duplicates found in predecessors collection');
 
         // Check source document status and line progress
         $quote->refresh();

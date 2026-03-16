@@ -33,9 +33,6 @@ class CreateDocumentUseCase
                 }
 
                 foreach ($data->parent_ids as $parentId) {
-                    // Registrar el vínculo en el repositorio (el repositorio Eloquent manejará la tabla document_links)
-                    $this->repository->addLink($parentId, $createdDocument->getId(), 'conversion');
-
                     if ($parentStatusKey) {
                         $statusUpdate = new UpdateDocumentData(
                             status_key: $parentStatusKey,
