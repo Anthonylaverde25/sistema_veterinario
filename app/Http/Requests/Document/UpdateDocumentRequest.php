@@ -21,6 +21,7 @@ class UpdateDocumentRequest extends FormRequest
             'status_key' => 'nullable|string',
             'external_reference' => 'nullable|string',
             'notes' => 'nullable|string',
+            'number_series_id' => 'nullable|exists:number_series,id',
             'currency_id' => 'nullable|exists:currencies,id',
             'exchange_rate' => 'nullable|numeric|min:0',
             'lines' => 'nullable|array|min:1',

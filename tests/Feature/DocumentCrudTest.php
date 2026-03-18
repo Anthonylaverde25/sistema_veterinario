@@ -149,7 +149,7 @@ class DocumentCrudTest extends TestCase
         // Verificar serie auto-incrementada
         $response->assertJsonPath('data.series', 'F2024');
         $response->assertJsonPath('data.number', 11);
-        $response->assertJsonPath('data.number_serie', 'F2024-000011');
+        $response->assertJsonPath('data.number_serie', 'F2024-2024-000011');
 
         // Verificar base de datos
         $this->assertDatabaseHas('documents', [

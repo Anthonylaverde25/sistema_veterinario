@@ -4,7 +4,9 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\Document;
 
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
-use App\Infrastructure\Persistence\Eloquent\Repositories\Document\Traits\ResolvesDocumentData;
+use App\Domain\Services\Document\DocumentNumberingService;
+use App\Domain\Services\Document\DocumentStatusService;
+use App\Domain\Services\Document\PartnerSnapshotService;
 use App\Infrastructure\Persistence\Mappers\Document\DocumentMapper;
 use App\Infrastructure\Persistence\Services\DocumentLineProcessor;
 use App\Models\Document as EloquentDocument;
@@ -12,53 +14,22 @@ use Illuminate\Support\Facades\DB;
 
 class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 {
-    use ResolvesDocumentData;
-
     private const RELATIONS = ['lines.taxes', 'lines.sourceDocument', 'taxSummaries', 'partner', 'documentType', 'status', 'predecessors.documentType', 'predecessors.status', 'successors.documentType', 'successors.status'];
 
     public function __construct(
-        private readonly DocumentLineProcessor $lineProcessor
+        private readonly DocumentLineProcessor $lineProcessor,
+        private readonly PartnerSnapshotService $snapshotService,
+        private readonly DocumentNumberingService $numberingService,
+        private readonly DocumentStatusService $statusService
     ) {}
 
     public function index(array $filters = []): array
     {
         $query = EloquentDocument::forActiveCompany()->withSum('payments', 'amount');
 
-        if (isset($filters['operation'])) {
-            $query->where('operation', $filters['operation']);
-        }
-
-        if (isset($filters['status'])) {
-            $query->whereHas('status', function ($q) use ($filters) {
-                $q->where('key', $filters['status']);
-            });
-        }
-
-        if (isset($filters['status_key'])) {
-            $query->whereHas('status', function ($q) use ($filters) {
-                $q->where('key', $filters['status_key']);
-            });
-        }
-
-        if (isset($filters['document_type_code'])) {
-            $query->whereHas('documentType', function ($q) use ($filters) {
-                $q->where('code', $filters['document_type_code']);
-            });
-        }
-
-        if (isset($filters['item_type'])) {
-            $query->where('item_type', $filters['item_type']);
-        }
-
-        if (isset($filters['only_billable']) && $filters['only_billable']) {
-            // Un documento es facturable si es un albarán (DLV/PDLV) en estado entregado/recibido
-            // y que aún NO ha sido facturado (no tiene sucesores).
-            $query->whereHas('documentType', function ($q) {
-                $q->whereIn('code', ['DLV', 'PDLV']);
-            })->whereHas('status', function ($q) {
-                $q->whereIn('key', ['delivered', 'received', 'delivered_partial']);
-            })->doesntHave('successors');
-        }
+        if (isset($filters['operation'])) { $query->where('operation', $filters['operation']); }
+        if (isset($filters['status_key'])) { $query->whereHas('status', fn ($q) => $q->where('key', $filters['status_key'])); }
+        if (isset($filters['document_type_code'])) { $query->whereHas('documentType', fn ($q) => $q->where('code', $filters['document_type_code'])); }
 
         $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
 
@@ -75,59 +46,42 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function show(int $id): Document
     {
         $document = EloquentDocument::with(self::RELATIONS)->withSum('payments', 'amount')->findOrFail($id);
-
         return DocumentMapper::toDomain($document);
     }
 
     public function create(Document $entity): Document
     {
         return DB::transaction(function () use ($entity) {
-            $documentType = $this->resolveDocumentType($entity->getDocumentTypeCode());
-            $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
+            $documentType = $this->statusService->resolveTypeByCode($entity->getDocumentTypeCode());
+            $operation = $this->statusService->determineOperation($documentType);
+            $statusKey = $entity->getStatusKey() ?? 'draft';
+            $statusId = $this->statusService->resolveStatusId($documentType, $statusKey);
 
-            // Resolve Status ID from payload status_key (or default to 'draft' if missing inside entity payload) -> check via relations
-            $statusKey = $entity->toPrimitives()['status_key'] ?? 'draft';
-            $documentStatus = $documentType->statuses()->where('key', $statusKey)->first();
-            if (! $documentStatus) {
-                throw new \InvalidArgumentException("Status '{$statusKey}' is not valid for document type '{$documentType->name}'");
-            }
+            // Enrich snapshots
+            [$partnerSnapshot, $billingSnapshot] = $this->snapshotService->generateSnapshots($entity->getPartnerId());
 
+            // Prepare Initial Entity State
+            $entity = $entity
+                ->assignType($documentType->id, $operation)
+                ->assignStatus($statusId, $statusKey)
+                ->withPartnerSnapshots($partnerSnapshot, $billingSnapshot);
+
+            // Apply Intelligent Numbering (Service returns updated entity)
+            $entity = $this->numberingService->applyNumbering($entity);
+
+            // Persist
             $primitives = $entity->toPrimitives();
-            $primitives['document_type_id'] = $documentType->id;
-            $primitives['operation'] = $operation;
-            $primitives['document_status_id'] = $documentStatus->id;
-
-            // Partner snapshots
-            [$partnerSnapshot, $billingSnapshot] = $this->resolvePartnerSnapshots($entity->getPartnerId());
-            $primitives['partner_snapshot'] = $partnerSnapshot;
-            $primitives['billing_snapshot'] = $billingSnapshot;
-
-            // Numbering (Deferred if draft)
-            [$series, $number, $numberSerie] = $this->resolveNumbering($entity->getCompanyId(), $documentType->id, $entity->getNumberSeriesId(), $operation, $statusKey);
-
-            // Architectural improvement: Sync external_reference to number_serie for purchases
-            if ($operation === 'purchase' && ! empty($primitives['external_reference'])) {
-                $numberSerie = $primitives['external_reference'];
-            }
-
-            $primitives['series'] = $series;
-            $primitives['number'] = $number;
-            $primitives['number_serie'] = $numberSerie;
-
-            // Remove internal entity fields not present in DB
             unset($primitives['status_key'], $primitives['parent_ids']);
-
             $eloquentDocument = EloquentDocument::create($primitives);
 
-            // Sync parent documents (traceability)
-            if (! empty($entity->toPrimitives()['parent_ids'])) {
-                $eloquentDocument->predecessors()->sync($entity->toPrimitives()['parent_ids']);
+            // Relations
+            if (! empty($entity->getParentIds())) {
+                $eloquentDocument->predecessors()->sync($entity->getParentIds());
             }
 
-            // Process lines, taxes, and totals
-            $rawLines = $entity->getRawLines() ?? [];
-            if (! empty($rawLines)) {
-                $this->lineProcessor->processLines($eloquentDocument, $rawLines);
+            // Lines
+            if (! empty($entity->getRawLines())) {
+                $this->lineProcessor->processLines($eloquentDocument, $entity->getRawLines());
             }
 
             return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
@@ -138,57 +92,63 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     {
         return DB::transaction(function () use ($entity) {
             $eloquentDocument = EloquentDocument::findOrFail($entity->getId());
+            
+            // Capture the series ID from the DTO entity as it might be new
+            $originalSeriesId = $entity->getNumberSeriesId();
 
-            // Update header fields
-            $primitives = array_filter($entity->toPrimitives(), fn ($value) => ! is_null($value));
-            unset($primitives['document_type_id'], $primitives['operation'], $primitives['company_id'], $primitives['parent_ids']);
-
-            if (isset($primitives['status_key'])) {
-                $documentType = $eloquentDocument->documentType;
-                $documentStatus = $documentType->statuses()->where('key', $primitives['status_key'])->first();
-                if (! $documentStatus) {
-                    throw new \InvalidArgumentException("Status '{$primitives['status_key']}' is not valid for document type '{$documentType->name}'");
-                }
-                $primitives['document_status_id'] = $documentStatus->id;
-
-                // Defer numbering logic: if moving to a non-draft status and doesn't have a number, assign it now
-                if ($primitives['status_key'] !== 'draft' && is_null($eloquentDocument->number)) {
-                    $operation = strtolower($documentType->module) === 'sales' ? 'sale' : 'purchase';
-                    $seriesIdToUse = $primitives['number_series_id'] ?? $eloquentDocument->number_series_id;
-
-                    if (! $seriesIdToUse) {
-                        $defaultSeries = $documentType->numberSeries()
-                            ->where('company_id', $eloquentDocument->company_id)
-                            ->first();
-                        $seriesIdToUse = $defaultSeries?->id;
-                    }
-
-                    if ($seriesIdToUse) {
-                        [$series, $number, $numberSerie] = $this->resolveNumbering($eloquentDocument->company_id, $eloquentDocument->document_type_id, $seriesIdToUse, $operation, $primitives['status_key']);
-                        $primitives['number_series_id'] = $seriesIdToUse;
-                        $primitives['series'] = $series;
-                        $primitives['number'] = $number;
-                        $primitives['number_serie'] = $numberSerie;
-                    }
-                }
-
-                unset($primitives['status_key']);
+            // Re-assign status if provided in request
+            if ($entity->getStatusKey()) {
+                $statusId = $this->statusService->resolveStatusId($eloquentDocument->documentType, $entity->getStatusKey());
+                $entity = $entity->assignStatus($statusId, $entity->getStatusKey());
+            } else {
+                // Ensure entity has current DB status for numbering logic
+                $entity = $entity->assignStatus($eloquentDocument->document_status_id, $eloquentDocument->status->key);
             }
 
-            // Architectural improvement: Sync external_reference to number_serie for purchases on update
-            $finalOperation = $primitives['operation'] ?? $eloquentDocument->operation;
-            $finalExternalRef = $primitives['external_reference'] ?? $eloquentDocument->external_reference;
-            if ($finalOperation === 'purchase' && ! empty($finalExternalRef)) {
-                $primitives['number_serie'] = $finalExternalRef;
+            // Ensure operation is synced for numbering logic
+            $entity = $entity->assignType($eloquentDocument->document_type_id, $eloquentDocument->operation);
+
+            // RE-APPLY series ID from DTO explicitly before numbering
+            // This is key: we ignore what was in the DB if the entity (DTO) has a series ID
+            if ($originalSeriesId) {
+                $entity = $entity->withNumbering(
+                    $entity->getSeries(),
+                    $entity->getNumber(),
+                    $entity->getNumberSerie(),
+                    $originalSeriesId
+                );
             }
 
-            $eloquentDocument->update($primitives);
+            // Apply Intelligent Numbering/Sync
+            $entity = $this->numberingService->applyNumbering($entity);
 
-            // Re-sync lines if provided
-            $rawLines = $entity->getRawLines();
-            if (! is_null($rawLines)) {
+            // Primitives for update
+            $primitives = $entity->toPrimitives();
+            
+            // For update, we want to be more selective to avoid overwriting with nulls,
+            // EXCEPT for number_series_id which we want to force if it came from the DTO.
+            $updatePayload = array_filter($primitives, fn ($v) => ! is_null($v));
+            
+            // Ensure numbering fields are present if the entity has them
+            if ($entity->getNumber()) {
+                $updatePayload['number'] = $entity->getNumber();
+                $updatePayload['series'] = $entity->getSeries();
+                $updatePayload['number_serie'] = $entity->getNumberSerie();
+                $updatePayload['number_series_id'] = $entity->getNumberSeriesId();
+            }
+
+            // FORCE number_series_id if it's set in the entity, even if no number was generated yet
+            if ($entity->getNumberSeriesId()) {
+                $updatePayload['number_series_id'] = $entity->getNumberSeriesId();
+            }
+
+            unset($updatePayload['document_type_id'], $updatePayload['operation'], $updatePayload['company_id'], $updatePayload['parent_ids']);
+
+            $eloquentDocument->update($updatePayload);
+
+            if (! is_null($entity->getRawLines())) {
                 $this->lineProcessor->clearExistingLines($eloquentDocument);
-                $this->lineProcessor->processLines($eloquentDocument, $rawLines);
+                $this->lineProcessor->processLines($eloquentDocument, $entity->getRawLines());
             }
 
             return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
@@ -202,15 +162,12 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function hasChildren(int $id): bool
     {
-        $document = EloquentDocument::findOrFail($id);
-
-        return $document->successors()->exists();
+        return EloquentDocument::findOrFail($id)->successors()->exists();
     }
 
     public function addLink(int $parentId, int $childId, string $relationType = 'conversion', ?array $meta = null): void
     {
-        $parent = EloquentDocument::findOrFail($parentId);
-        $parent->successors()->attach($childId, [
+        EloquentDocument::findOrFail($parentId)->successors()->attach($childId, [
             'relation_type' => $relationType,
             'meta' => $meta ? json_encode($meta) : null,
         ]);
@@ -219,56 +176,33 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function duplicate(Document $entity): Document
     {
         return DB::transaction(function () use ($entity) {
-            $originalEloquent = EloquentDocument::with(['lines.taxes', 'taxSummaries'])->findOrFail($entity->getId());
+            $original = EloquentDocument::with(['lines.taxes', 'taxSummaries'])->findOrFail($entity->getId());
 
-            // Clone the Eloquent model
-            $newEloquent = $originalEloquent->replicate([
-                'number',
-                'series',
-                'number_serie',
-                'issued_at',
-                'issued_by',
-                'cancelled_at',
-                'cancelled_by',
-                'external_reference',
-            ]);
+            $new = $original->replicate(['number', 'series', 'number_serie', 'issued_at', 'issued_by', 'cancelled_at', 'cancelled_by', 'external_reference']);
+            $new->issue_date = now();
+            $new->due_date = now()->addDays(30);
+            $new->year = now()->year;
+            $new->document_status_id = $this->statusService->resolveStatusId($original->documentType, 'draft');
+            $new->save();
 
-            // Reset mandatory fields
-            $newEloquent->issue_date = now();
-            $newEloquent->due_date = now()->addDays(30); // Default or logic-based
-            $newEloquent->year = now()->year;
-
-            // Resolve Draft Status for this document type
-            $documentType = $originalEloquent->documentType;
-            $draftStatus = $documentType->statuses()->where('key', 'draft')->first();
-            if ($draftStatus) {
-                $newEloquent->document_status_id = $draftStatus->id;
-            }
-
-            $newEloquent->save();
-
-            // Duplicate lines
-            foreach ($originalEloquent->lines as $originalLine) {
-                $newLine = $originalLine->replicate(['document_id', 'source_document_id', 'source_document_number']);
-                $newLine->document_id = $newEloquent->id;
+            foreach ($original->lines as $line) {
+                $newLine = $line->replicate(['document_id', 'source_document_id', 'source_document_number']);
+                $newLine->document_id = $new->id;
                 $newLine->save();
-
-                // Duplicate line taxes
-                foreach ($originalLine->taxes as $originalTax) {
-                    $newTax = $originalTax->replicate(['document_line_id']);
+                foreach ($line->taxes as $tax) {
+                    $newTax = $tax->replicate(['document_line_id']);
                     $newTax->document_line_id = $newLine->id;
                     $newTax->save();
                 }
             }
 
-            // Duplicate tax summaries
-            foreach ($originalEloquent->taxSummaries as $originalSummary) {
-                $newSummary = $originalSummary->replicate(['document_id']);
-                $newSummary->document_id = $newEloquent->id;
-                $newSummary->save();
+            foreach ($original->taxSummaries as $s) {
+                $newS = $s->replicate(['document_id']);
+                $newS->document_id = $new->id;
+                $newS->save();
             }
 
-            return DocumentMapper::toDomain($newEloquent->fresh(self::RELATIONS));
+            return DocumentMapper::toDomain($new->fresh(self::RELATIONS));
         });
     }
 }

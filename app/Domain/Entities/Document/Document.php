@@ -59,29 +59,28 @@ class Document
 
     /**
      * Factory method to create a new Document from a DTO.
-     * Business logic: The entity does NOT know about Eloquent.
      */
     public static function create(CreateDocumentData $data): self
     {
         return new self(
             id: null,
             company_id: $data->company_id,
-            document_type_id: null, // Resolved by repository from document_type_code
+            document_type_id: null,
             number_series_id: $data->number_series_id,
-            operation: null, // Resolved by repository from DocumentType module
+            operation: null,
             item_type: $data->item_type,
             partner_id: $data->partner_id,
             document_status_id: $data->document_status_id,
             issue_date: $data->issue_date,
             due_date: $data->due_date,
             year: $data->issue_date ? (int) date('Y', strtotime($data->issue_date)) : null,
-            series: null, // Resolved by repository from NumberSeries
-            number: null, // Resolved by repository from NumberSeries
-            number_serie: null, // Resolved by repository from NumberSeries
+            series: null,
+            number: null,
+            number_serie: null,
             external_reference: $data->external_reference,
             currency_id: $data->currency_id ?? 1,
             exchange_rate: $data->exchange_rate,
-            subtotal: 0, // Calculated by repository after processing lines
+            subtotal: 0,
             discount_total: 0,
             tax_total: 0,
             total: 0,
@@ -91,12 +90,12 @@ class Document
             cancelled_by: null,
             issued_at: $data->is_issued_flag ? now()->toDateTimeString() : null,
             cancelled_at: null,
-            partner_snapshot: null, // Resolved by repository
-            billing_snapshot: null, // Resolved by repository
+            partner_snapshot: null,
+            billing_snapshot: null,
             notes: $data->notes,
             document_type_name: null,
             document_type_code: $data->document_type_code,
-            status: null, // Resolved by repository
+            status: null,
             partner: null,
             lines: new Collection,
             taxSummaries: new Collection,
@@ -113,50 +112,137 @@ class Document
      */
     public function updateFrom(UpdateDocumentData $data): self
     {
+        return $this->copy([
+            'number_series_id' => $data->number_series_id ?? $this->number_series_id,
+            'item_type' => $data->item_type ?? $this->item_type,
+            'partner_id' => $data->partner_id ?? $this->partner_id,
+            'document_status_id' => $data->document_status_id ?? $this->document_status_id,
+            'issue_date' => $data->issue_date ?? $this->issue_date,
+            'due_date' => $data->due_date ?? $this->due_date,
+            'external_reference' => $data->external_reference ?? $this->external_reference,
+            'currency_id' => $data->currency_id ?? $this->currency_id,
+            'exchange_rate' => $data->exchange_rate ?? $this->exchange_rate,
+            'issued_by' => $data->issued_by ?? $this->issued_by,
+            'updated_by' => $data->updated_by ?? $this->updated_by,
+            'issued_at' => $data->issued_at ?? $this->issued_at,
+            'notes' => $data->notes ?? $this->notes,
+            'status_key' => $data->status_key,
+            'rawLines' => $data->lines,
+        ]);
+    }
+
+    /**
+     * Internal method to clone the entity with specific changes (Immutability Pattern).
+     */
+    private function copy(array $changes): self
+    {
         return new self(
-            id: $this->id,
+            id: array_key_exists('id', $changes) ? $changes['id'] : $this->id,
             company_id: $this->company_id,
-            document_type_id: $this->document_type_id,
-            number_series_id: $data->number_series_id ?? $this->number_series_id,
-            operation: $this->operation,
-            item_type: $data->item_type ?? $this->item_type,
-            partner_id: $data->partner_id ?? $this->partner_id,
-            document_status_id: $data->document_status_id ?? $this->document_status_id,
-            issue_date: $data->issue_date ?? $this->issue_date,
-            due_date: $data->due_date ?? $this->due_date,
+            document_type_id: array_key_exists('document_type_id', $changes) ? $changes['document_type_id'] : $this->document_type_id,
+            number_series_id: array_key_exists('number_series_id', $changes) ? $changes['number_series_id'] : $this->number_series_id,
+            operation: array_key_exists('operation', $changes) ? $changes['operation'] : $this->operation,
+            item_type: $this->item_type,
+            partner_id: $this->partner_id,
+            document_status_id: array_key_exists('document_status_id', $changes) ? $changes['document_status_id'] : $this->document_status_id,
+            issue_date: $this->issue_date,
+            due_date: $this->due_date,
             year: $this->year,
-            series: $this->series,
-            number: $this->number,
-            number_serie: $this->number_serie,
-            external_reference: $data->external_reference ?? $this->external_reference,
-            currency_id: $data->currency_id ?? $this->currency_id,
-            exchange_rate: $data->exchange_rate ?? $this->exchange_rate,
-            subtotal: $this->subtotal,
+            series: array_key_exists('series', $changes) ? $changes['series'] : $this->series,
+            number: array_key_exists('number', $changes) ? $changes['number'] : $this->number,
+            number_serie: array_key_exists('number_serie', $changes) ? $changes['number_serie'] : $this->number_serie,
+            external_reference: $this->external_reference,
+            currency_id: $this->currency_id,
+            exchange_rate: $this->exchange_rate,
+            subtotal: array_key_exists('subtotal', $changes) ? $changes['subtotal'] : $this->subtotal,
             discount_total: $this->discount_total,
-            tax_total: $this->tax_total,
-            total: $this->total,
+            tax_total: array_key_exists('tax_total', $changes) ? $changes['tax_total'] : $this->tax_total,
+            total: array_key_exists('total', $changes) ? $changes['total'] : $this->total,
             created_by: $this->created_by,
-            issued_by: $data->issued_by ?? $this->issued_by,
-            updated_by: $data->updated_by ?? $this->updated_by,
+            issued_by: $this->issued_by,
+            updated_by: $this->updated_by,
             cancelled_by: $this->cancelled_by,
-            issued_at: $data->issued_at ?? $this->issued_at,
+            issued_at: $this->issued_at,
             cancelled_at: $this->cancelled_at,
-            partner_snapshot: $this->partner_snapshot,
-            billing_snapshot: $this->billing_snapshot,
-            notes: $data->notes ?? $this->notes,
+            partner_snapshot: array_key_exists('partner_snapshot', $changes) ? $changes['partner_snapshot'] : $this->partner_snapshot,
+            billing_snapshot: array_key_exists('billing_snapshot', $changes) ? $changes['billing_snapshot'] : $this->billing_snapshot,
+            notes: $this->notes,
             document_type_name: $this->document_type_name,
             document_type_code: $this->document_type_code,
             status: $this->status,
+            total_paid: $this->total_paid,
             partner: $this->partner,
             lines: $this->lines,
             taxSummaries: $this->taxSummaries,
-            rawLines: $data->lines,
-            status_key: $data->status_key,
-            total_paid: $this->total_paid,
+            rawLines: $this->rawLines,
+            status_key: array_key_exists('status_key', $changes) ? $changes['status_key'] : $this->status_key,
             parent_ids: $this->parent_ids,
             predecessors: $this->predecessors,
             successors: $this->successors,
         );
+    }
+
+    /**
+     * Assigns document type and operation module.
+     */
+    public function assignType(int $typeId, string $operation): self
+    {
+        return $this->copy([
+            'document_type_id' => $typeId,
+            'operation' => $operation
+        ]);
+    }
+
+    /**
+     * Assigns current status.
+     */
+    public function assignStatus(int $statusId, ?string $statusKey = null): self
+    {
+        return $this->copy([
+            'document_status_id' => $statusId,
+            'status_key' => $statusKey ?? $this->status_key
+        ]);
+    }
+
+    /**
+     * Assigns official numbering and ensures the series ID is captured.
+     */
+    public function withNumbering(?string $series, ?int $number, ?string $numberSerie, ?int $numberSeriesId = null): self
+    {
+        // Business Rule: Avoid re-assigning if already has a number (unless it's the same)
+        if ($this->number !== null && $this->number !== $number && $number !== null) {
+            throw new \LogicException("Cannot re-assign numbering to a document that already has one: {$this->number_serie}");
+        }
+
+        return $this->copy([
+            'series' => $series,
+            'number' => $number,
+            'number_serie' => $numberSerie,
+            'number_series_id' => $numberSeriesId ?? $this->number_series_id,
+        ]);
+    }
+
+    /**
+     * Captures partner and billing snapshots.
+     */
+    public function withPartnerSnapshots(?array $partner, ?array $billing): self
+    {
+        return $this->copy([
+            'partner_snapshot' => $partner,
+            'billing_snapshot' => $billing
+        ]);
+    }
+
+    /**
+     * Updates financial totals.
+     */
+    public function withTotals(float $subtotal, float $taxTotal, float $total): self
+    {
+        return $this->copy([
+            'subtotal' => $subtotal,
+            'tax_total' => $taxTotal,
+            'total' => $total
+        ]);
     }
 
     public static function fromPrimitives(
@@ -250,222 +336,56 @@ class Document
 
     // --- Getters ---
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getCompanyId(): int
-    {
-        return $this->company_id;
-    }
-
-    public function getDocumentTypeId(): ?int
-    {
-        return $this->document_type_id;
-    }
-
-    public function getNumberSeriesId(): ?int
-    {
-        return $this->number_series_id;
-    }
-
-    public function getOperation(): ?string
-    {
-        return $this->operation;
-    }
-
-    public function getItemType(): ?string
-    {
-        return $this->item_type;
-    }
-
-    public function getPartnerId(): ?int
-    {
-        return $this->partner_id;
-    }
-
-    public function getDocumentStatusId(): ?int
-    {
-        return $this->document_status_id;
-    }
-
-    public function getIssueDate(): ?string
-    {
-        return $this->issue_date;
-    }
-
-    public function getDueDate(): ?string
-    {
-        return $this->due_date;
-    }
-
-    public function getYear(): ?int
-    {
-        return $this->year;
-    }
-
-    public function getSeries(): ?string
-    {
-        return $this->series;
-    }
-
-    public function getNumber(): ?int
-    {
-        return $this->number;
-    }
-
-    public function getNumberSerie(): ?string
-    {
-        return $this->number_serie;
-    }
-
-    public function getExternalReference(): ?string
-    {
-        return $this->external_reference;
-    }
-
-    public function getCurrencyId(): int
-    {
-        return $this->currency_id;
-    }
-
-    public function getExchangeRate(): float
-    {
-        return $this->exchange_rate;
-    }
-
-    public function getSubtotal(): float
-    {
-        return $this->subtotal;
-    }
-
-    public function getDiscountTotal(): float
-    {
-        return $this->discount_total;
-    }
-
-    public function getTaxTotal(): float
-    {
-        return $this->tax_total;
-    }
-
-    public function getTotal(): float
-    {
-        return $this->total;
-    }
-
-    public function getTotalPaid(): float
-    {
-        return $this->total_paid ?? 0.0;
-    }
-
-    public function getBalance(): float
-    {
-        return round($this->total - ($this->total_paid ?? 0), 2);
-    }
-
-    public function getCreatedBy(): int
-    {
-        return $this->created_by;
-    }
-
-    public function getIssuedBy(): ?int
-    {
-        return $this->issued_by;
-    }
-
-    public function getUpdatedBy(): ?int
-    {
-        return $this->updated_by;
-    }
-
-    public function getCancelledBy(): ?int
-    {
-        return $this->cancelled_by;
-    }
-
-    public function getIssuedAt(): ?string
-    {
-        return $this->issued_at;
-    }
-
-    public function getCancelledAt(): ?string
-    {
-        return $this->cancelled_at;
-    }
-
-    public function getPartnerSnapshot(): ?array
-    {
-        return $this->partner_snapshot;
-    }
-
-    public function getBillingSnapshot(): ?array
-    {
-        return $this->billing_snapshot;
-    }
-
-    public function getNotes(): ?string
-    {
-        return $this->notes;
-    }
-
-    public function getDocumentTypeName(): ?string
-    {
-        return $this->document_type_name;
-    }
-
-    public function getDocumentTypeCode(): ?string
-    {
-        return $this->document_type_code;
-    }
-
-    public function getStatus(): ?array
-    {
-        return $this->status;
-    }
-
-    public function getPartner(): ?\App\Domain\Entities\Partner\Partner
-    {
-        return $this->partner;
-    }
-
-    public function getLines(): Collection
-    {
-        return $this->lines;
-    }
-
-    public function getTaxSummaries(): Collection
-    {
-        return $this->taxSummaries;
-    }
-
-    public function getRawLines(): ?array
-    {
-        return $this->rawLines;
-    }
-
-    public function getParentIds(): array
-    {
-        return $this->parent_ids;
-    }
-
-    public function getPredecessors(): array
-    {
-        return $this->predecessors;
-    }
-
-    public function getSuccessors(): array
-    {
-        return $this->successors;
-    }
+    public function getId(): ?int { return $this->id; }
+    public function getCompanyId(): int { return $this->company_id; }
+    public function getDocumentTypeId(): ?int { return $this->document_type_id; }
+    public function getNumberSeriesId(): ?int { return $this->number_series_id; }
+    public function getOperation(): ?string { return $this->operation; }
+    public function getItemType(): ?string { return $this->item_type; }
+    public function getPartnerId(): ?int { return $this->partner_id; }
+    public function getDocumentStatusId(): ?int { return $this->document_status_id; }
+    public function getIssueDate(): ?string { return $this->issue_date; }
+    public function getDueDate(): ?string { return $this->due_date; }
+    public function getYear(): ?int { return $this->year; }
+    public function getSeries(): ?string { return $this->series; }
+    public function getNumber(): ?int { return $this->number; }
+    public function getNumberSerie(): ?string { return $this->number_serie; }
+    public function getExternalReference(): ?string { return $this->external_reference; }
+    public function getCurrencyId(): int { return $this->currency_id; }
+    public function getExchangeRate(): float { return $this->exchange_rate; }
+    public function getSubtotal(): float { return $this->subtotal; }
+    public function getDiscountTotal(): float { return $this->discount_total; }
+    public function getTaxTotal(): float { return $this->tax_total; }
+    public function getTotal(): float { return $this->total; }
+    public function getTotalPaid(): float { return $this->total_paid ?? 0.0; }
+    public function getBalance(): float { return round($this->total - ($this->total_paid ?? 0), 2); }
+    public function getCreatedBy(): int { return $this->created_by; }
+    public function getIssuedBy(): ?int { return $this->issued_by; }
+    public function getUpdatedBy(): ?int { return $this->updated_by; }
+    public function getCancelledBy(): ?int { return $this->cancelled_by; }
+    public function getIssuedAt(): ?string { return $this->issued_at; }
+    public function getCancelledAt(): ?string { return $this->cancelled_at; }
+    public function getPartnerSnapshot(): ?array { return $this->partner_snapshot; }
+    public function getBillingSnapshot(): ?array { return $this->billing_snapshot; }
+    public function getNotes(): ?string { return $this->notes; }
+    public function getDocumentTypeName(): ?string { return $this->document_type_name; }
+    public function getDocumentTypeCode(): ?string { return $this->document_type_code; }
+    public function getStatus(): ?array { return $this->status; }
+    public function getPartner(): ?\App\Domain\Entities\Partner\Partner { return $this->partner; }
+    public function getLines(): Collection { return $this->lines; }
+    public function getTaxSummaries(): Collection { return $this->taxSummaries; }
+    public function getRawLines(): ?array { return $this->rawLines; }
+    public function getStatusKey(): ?string { return $this->status_key; }
+    public function getParentIds(): array { return $this->parent_ids; }
+    public function getPredecessors(): array { return $this->predecessors; }
+    public function getSuccessors(): array { return $this->successors; }
 
     public function toArray(): array
     {
         return array_merge($this->toPrimitives(), [
             'id' => $this->id,
             'document_type_name' => $this->document_type_name,
-            'status' => $this->status, // Resolved metadata
+            'status' => $this->status,
             'total_paid' => $this->total_paid,
             'parent_ids' => $this->parent_ids,
             'predecessors' => $this->predecessors,
