@@ -8,6 +8,13 @@ use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Caso de Uso: Creación de Documentos (CRUD).
+ * 
+ * Propósito: Punto de entrada para la generación de cualquier documento nuevo.
+ * Coordina con el Repositorio, asigna numeración inteligente a través del Dominio 
+ * y asegura la captura de snapshots críticos del Partner y del sistema.
+ */
 class CreateDocumentUseCase
 {
     public function __construct(

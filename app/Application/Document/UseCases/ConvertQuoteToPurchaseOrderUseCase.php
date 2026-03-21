@@ -8,6 +8,12 @@ use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
+/**
+ * Caso de Uso Especializado: De Presupuesto a Pedido de Venta.
+ * 
+ * Propósito: Gestionar el flujo en ventas para transformar un Presupuesto aceptado (QUO) 
+ * en un Pedido de Venta oficial (PORD), asegurando la integridad del ciclo comercial.
+ */
 class ConvertQuoteToPurchaseOrderUseCase
 {
     public function __construct(

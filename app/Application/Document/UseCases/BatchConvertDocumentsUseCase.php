@@ -12,6 +12,13 @@ use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
+/**
+ * Caso de Uso: Facturación Agrupada (Batch Billing).
+ * 
+ * Propósito: Orquestar la consolidación de múltiples albaranes (DLV/PDLV) en una única factura (INV/PINV).
+ * Valida la consistencia entre los documentos (mismo partner, tipo de ítem y operación) y delega
+ * la validación de facturabilidad a la Entidad de Dominio.
+ */
 class BatchConvertDocumentsUseCase
 {
     public function __construct(
@@ -45,16 +52,12 @@ class BatchConvertDocumentsUseCase
             if ($source->getOperation() !== $operation) {
                 throw new InvalidArgumentException('No se pueden agrupar documentos de distintas operaciones (Venta vs Compra).');
             }
-            if (! in_array($source->getDocumentTypeCode(), ['DLV', 'PDLV'])) {
-                throw new InvalidArgumentException('Solo se pueden facturar de manera agrupada Albaranes.');
+
+            // Centralized Domain Validation
+            if (! $source->canBeInvoiced()) {
+                throw new InvalidArgumentException("El albarán #{$source->getId()} ({$source->getNumberSerie()}) no cumple los requisitos para ser facturado (Estado inválido, falta numeración o no hay líneas pendientes).");
             }
-            if (! in_array($source->getStatusKey(), ['delivered', 'received'])) {
-                throw new InvalidArgumentException("Alguno de los albaranes no está en estado 'Entregado/Recibido'. Estado actual: ".($source->getStatusKey() ?? 'N/A'));
             }
-            if ($operation === 'sale' && empty($source->getNumberSerie())) {
-                throw new InvalidArgumentException("El albarán #{$source->getId()} no tiene asignado un número de serie oficial y no puede ser facturado.");
-            }
-        }
 
         // ── Transacción ───────────────────────────────────────────────────
         return DB::transaction(function () use ($sources, $firstSource, $data, $itemType, $companyId, $partnerId) {

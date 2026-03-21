@@ -30,7 +30,7 @@ class Document
         private readonly float $discount_total,
         private readonly float $tax_total,
         private readonly float $total,
-        private readonly int $created_by,
+        private readonly ?int $created_by,
         private readonly ?int $issued_by,
         private readonly ?int $updated_by,
         private readonly ?int $cancelled_by,
@@ -571,5 +571,33 @@ class Document
         if (empty($this->company_id)) {
             throw new \InvalidArgumentException('Company ID is required.');
         }
+
+        if (empty($this->created_by) && $this->id === null) {
+            throw new \InvalidArgumentException('Created by user ID is required for new documents.');
+        }
+    }
+
+    /**
+     * Business Rule: Determines if the document is eligible for grouping into an invoice.
+     */
+    public function canBeInvoiced(): bool
+    {
+        // Must be a delivery note (Sale or Purchase)
+        if (! in_array($this->document_type_code, ['DLV', 'PDLV'])) {
+            return false;
+        }
+
+        // Must be in a final status (delivered or received)
+        if (! in_array($this->status_key, ['delivered', 'received'])) {
+            return false;
+        }
+
+        // MUST have an official series number (Sales only, for purchases external_reference is used)
+        if ($this->operation === 'sale' && empty($this->number_serie)) {
+            return false;
+        }
+
+        // Must have at least one line with pending quantity
+        return $this->lines->some(fn ($line) => (float) $line->getQuantity() > (float) $line->getProcessedQuantity());
     }
 }

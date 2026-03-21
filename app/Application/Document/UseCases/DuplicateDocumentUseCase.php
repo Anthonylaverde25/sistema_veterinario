@@ -5,6 +5,13 @@ namespace App\Application\Document\UseCases;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 
+/**
+ * Caso de Uso: Clonación de Documentos.
+ * 
+ * Propósito: Gestionar la duplicación de documentos existentes.
+ * Crea una nueva instancia en estado 'borrador' copiando líneas y configuraciones 
+ * para agilizar la creación de documentos similares o recurrentes.
+ */
 class DuplicateDocumentUseCase
 {
     public function __construct(

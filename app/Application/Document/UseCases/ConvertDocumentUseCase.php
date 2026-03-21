@@ -11,6 +11,12 @@ use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
+/**
+ * Caso de Uso: Conversión de Documentos 1-a-1.
+ * 
+ * Propósito: Gestionar la transformación directa entre tipos de documentos (ej. Pedido a Albarán).
+ * Controla el flujo de estados y mantiene la trazabilidad entre el documento origen y el destino.
+ */
 class ConvertDocumentUseCase
 {
     private const ALLOWED_SOURCES = ['DLV', 'PDLV', 'QUO', 'PQUO'];
