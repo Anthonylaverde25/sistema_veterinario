@@ -2,12 +2,12 @@
 
 namespace App\Domain\Interfaces\Document;
 
-use App\Domain\Entities\Payment\Payment;
+use App\Domain\Entities\Payment\DocumentPayment;
 use Illuminate\Support\Collection;
 
 interface PaymentRepositoryInterface
 {
-    public function create(Payment $payment): Payment;
+    public function create(DocumentPayment $payment): DocumentPayment;
 
     public function getByDocumentId(int $documentId): Collection;
 

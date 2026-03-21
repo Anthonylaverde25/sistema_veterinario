@@ -4,7 +4,7 @@ namespace App\Domain\Entities\Payment;
 
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
 
-class Payment
+class DocumentPayment
 {
     public function __construct(
         public readonly ?int $id,

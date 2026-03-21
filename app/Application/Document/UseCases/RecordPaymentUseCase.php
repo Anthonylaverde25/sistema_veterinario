@@ -3,7 +3,7 @@
 namespace App\Application\Document\UseCases;
 
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
-use App\Domain\Entities\Payment\Payment;
+use App\Domain\Entities\Payment\DocumentPayment as DocumentPaymentEntity;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -16,14 +16,14 @@ class RecordPaymentUseCase
         private readonly DocumentRepositoryInterface $documentRepository
     ) {}
 
-    public function execute(int $documentId, CreatePaymentData $data): Payment
+    public function execute(int $documentId, CreatePaymentData $data): DocumentPaymentEntity
     {
         return DB::transaction(function () use ($documentId, $data) {
             $document = $this->documentRepository->show($documentId);
-            $companyId = $document->toPrimitives()['company_id'];
+            $companyId = $document->getCompanyId();
 
             // 1. Create the payment record
-            $payment = Payment::create(
+            $payment = DocumentPaymentEntity::create(
                 $documentId,
                 $companyId,
                 Auth::id(),
@@ -34,9 +34,9 @@ class RecordPaymentUseCase
 
             // 2. Recalculate balances and update status
             $totalPaid = $this->paymentRepository->getTotalPaidByDocumentId($documentId);
-            $documentTotal = $document->toArray()['total'];
+            $documentTotal = $document->getTotal();
 
-            $newStatusKey = $this->determineNewStatus($document->toPrimitives()['operation'], $totalPaid, $documentTotal);
+            $newStatusKey = $this->determineNewStatus($document->getOperation(), $totalPaid, $documentTotal);
 
             if ($newStatusKey) {
                 // Update document status using the DTO and the existing entity

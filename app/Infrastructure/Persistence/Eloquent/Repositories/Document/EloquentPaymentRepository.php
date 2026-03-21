@@ -2,30 +2,30 @@
 
 namespace App\Infrastructure\Persistence\Eloquent\Repositories\Document;
 
-use App\Domain\Entities\Payment\Payment;
+use App\Domain\Entities\Payment\DocumentPayment as DocumentPaymentEntity;
 use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
-use App\Infrastructure\Persistence\Mappers\Payment\PaymentMapper;
-use App\Models\DocumentPayment;
+use App\Infrastructure\Persistence\Mappers\Payment\DocumentPaymentMapper;
+use App\Models\DocumentPayment as DocumentPaymentModel;
 use Illuminate\Support\Collection;
 
 class EloquentPaymentRepository implements PaymentRepositoryInterface
 {
-    public function create(Payment $payment): Payment
+    public function create(DocumentPaymentEntity $payment): DocumentPaymentEntity
     {
-        $model = DocumentPayment::create(PaymentMapper::toPersistence($payment));
+        $model = DocumentPaymentModel::create(DocumentPaymentMapper::toPersistence($payment));
 
-        return PaymentMapper::toDomain($model);
+        return DocumentPaymentMapper::toDomain($model);
     }
 
     public function getByDocumentId(int $documentId): Collection
     {
-        return DocumentPayment::where('document_id', $documentId)
+        return DocumentPaymentModel::where('document_id', $documentId)
             ->get()
-            ->map(fn ($model) => PaymentMapper::toDomain($model));
+            ->map(fn ($model) => DocumentPaymentMapper::toDomain($model));
     }
 
     public function getTotalPaidByDocumentId(int $documentId): float
     {
-        return (float) DocumentPayment::where('document_id', $documentId)->sum('amount');
+        return (float) DocumentPaymentModel::where('document_id', $documentId)->sum('amount');
     }
 }
