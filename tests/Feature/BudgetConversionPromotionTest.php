@@ -18,6 +18,7 @@ class BudgetConversionPromotionTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -43,7 +44,7 @@ class BudgetConversionPromotionTest extends TestCase
             'cif' => null,
             'type' => 'company',
         ]);
-        
+
         PartnerRole::create([
             'partner_id' => $partner->id,
             'role' => 'prospect',
@@ -76,7 +77,7 @@ class BudgetConversionPromotionTest extends TestCase
             'company_id' => $this->company->id,
             'document_type_id' => $dlvType->id,
             'serie' => 'ALB-TEST',
-            'year' => (int)date('Y'),
+            'year' => (int) date('Y'),
             'current_number' => 0,
         ]);
 
@@ -94,8 +95,8 @@ class BudgetConversionPromotionTest extends TestCase
                     'state' => 'Madrid',
                     'postal_code' => '28013',
                     'country' => 'España',
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->postJson("/api/documents/{$budget->id}/convert", $payload);
@@ -105,7 +106,7 @@ class BudgetConversionPromotionTest extends TestCase
             dump($response->json());
         }
         $response->assertStatus(201);
-        
+
         // Verificar que el presupuesto origen ahora es 'converted'
         $budget->refresh();
         $this->assertEquals('converted', $budget->status->key);
@@ -139,7 +140,7 @@ class BudgetConversionPromotionTest extends TestCase
             'vat_number' => 'ESB87654321',
             'cif' => 'B87654321',
         ]);
-        
+
         PartnerRole::create([
             'partner_id' => $partner->id,
             'role' => 'client',
@@ -172,7 +173,7 @@ class BudgetConversionPromotionTest extends TestCase
             'company_id' => $this->company->id,
             'document_type_id' => $dlvType->id,
             'serie' => 'ALB-EXIST',
-            'year' => (int)date('Y'),
+            'year' => (int) date('Y'),
             'current_number' => 0,
         ]);
 
@@ -186,11 +187,11 @@ class BudgetConversionPromotionTest extends TestCase
 
         // 5. Aserciones
         $response->assertStatus(201);
-        
+
         // El partner debe mantener sus datos originales
         $partner->refresh();
         $this->assertEquals('ESB87654321', $partner->vat_number);
-        
+
         // Debe seguir siendo cliente
         $this->assertDatabaseHas('partner_roles', [
             'partner_id' => $partner->id,

@@ -21,7 +21,7 @@ class PromotePartnerToClientUseCase
         // 1. Obtener roles actuales
         $rolesCollection = $partner->getRoles();
         $currentRoles = [];
-        
+
         foreach ($rolesCollection as $role) {
             $roleKey = is_object($role) ? ($role->role ?? null) : ($role['role'] ?? null);
             if ($roleKey) {
@@ -33,7 +33,7 @@ class PromotePartnerToClientUseCase
 
         // 2. Preparar nuevas direcciones si se proporcionan
         $newAddresses = null;
-        if ($addressData && !empty($addressData['street'])) {
+        if ($addressData && ! empty($addressData['street'])) {
             $existingAddress = $partner->getAddresses()->where('default', true)->first();
             $newAddresses = [
                 [
@@ -44,14 +44,14 @@ class PromotePartnerToClientUseCase
                     'postal_code' => $addressData['postal_code'] ?? '',
                     'country' => $addressData['country'] ?? 'España',
                     'default' => true,
-                ]
+                ],
             ];
         }
 
         if ($isProspect) {
             // 3. Reemplazar 'prospect' por 'client'
-            $newRoles = array_values(array_filter($currentRoles, fn($r) => $r !== 'prospect'));
-            if (!in_array('client', $newRoles)) {
+            $newRoles = array_values(array_filter($currentRoles, fn ($r) => $r !== 'prospect'));
+            if (! in_array('client', $newRoles)) {
                 $newRoles[] = 'client';
             }
 
@@ -66,7 +66,7 @@ class PromotePartnerToClientUseCase
 
             // 5. Ejecutar actualización
             $this->repository->update($partner->updateFrom($updateData));
-        } else if ($vatNumber || $cif || $type || $newAddresses) {
+        } elseif ($vatNumber || $cif || $type || $newAddresses) {
             // Si ya no es prospecto pero se enviaron nuevos datos
             $updateData = new UpdatePartnerData(
                 vat_number: $vatNumber ?: $partner->getVatNumber(),

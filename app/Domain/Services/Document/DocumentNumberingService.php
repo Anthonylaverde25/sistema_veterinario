@@ -26,9 +26,9 @@ class DocumentNumberingService
         // - Es una operación de venta.
         // - El estado actual requiere numeración.
         // - El documento NO tiene un número ya asignado (Evitar re-asignación).
-        if ($numberSeriesId && 
-            $operation === 'sale' && 
-            in_array($statusKey, $statusesRequiringNumber) && 
+        if ($numberSeriesId &&
+            $operation === 'sale' &&
+            in_array($statusKey, $statusesRequiringNumber) &&
             ($document->getNumber() === null || $document->getNumberSeriesId() !== $numberSeriesId)
         ) {
             [$series, $number, $numberSerie] = $this->generateSequentialNumber(
@@ -69,7 +69,7 @@ class DocumentNumberingService
             $series = $seriesModel->serie;
             $year = $seriesModel->year;
 
-            $numberSerie = "{$series}-{$year}-" . str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+            $numberSerie = "{$series}-{$year}-".str_pad((string) $number, 6, '0', STR_PAD_LEFT);
 
             // Verificación de unicidad física
             while (EloquentDocument::where('company_id', $companyId)
@@ -79,7 +79,7 @@ class DocumentNumberingService
                 ->where('number', $number)
                 ->exists()) {
                 $number++;
-                $numberSerie = "{$series}-{$year}-" . str_pad((string) $number, 6, '0', STR_PAD_LEFT);
+                $numberSerie = "{$series}-{$year}-".str_pad((string) $number, 6, '0', STR_PAD_LEFT);
             }
 
             $seriesModel->update(['current_number' => $number]);

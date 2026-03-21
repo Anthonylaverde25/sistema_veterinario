@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('document_lines', function (Blueprint $table) {
             $table->decimal('processed_quantity', 15, 4)->default(0)->after('quantity')
                 ->comment('Cantidad de esta línea que ya ha sido convertida a un documento sucesor');
-            
+
             $table->foreignId('source_line_id')->nullable()->after('processed_quantity')
                 ->constrained('document_lines')
                 ->nullOnDelete()

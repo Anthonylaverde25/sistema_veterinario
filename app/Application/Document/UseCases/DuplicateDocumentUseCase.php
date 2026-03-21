@@ -18,7 +18,7 @@ class DuplicateDocumentUseCase
     public function execute(int $id): Document
     {
         $originalDocument = $this->repository->show($id);
-        
+
         return $this->repository->duplicate($originalDocument);
     }
 }

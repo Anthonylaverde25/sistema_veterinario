@@ -21,7 +21,14 @@ class DocumentCrudController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['operation', 'status', 'document_type_code', 'item_type']);
+        $filters = $request->only(['operation', 'status', 'document_type_code', 'item_type', 'only_billable']);
+
+        // Map frontend 'status' to backend 'status_key'
+        if (isset($filters['status'])) {
+            $filters['status_key'] = $filters['status'];
+            unset($filters['status']);
+        }
+
         $result = $this->documentService->index($filters);
 
         return (new DocumentCollection(collect($result['data'])))

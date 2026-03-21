@@ -27,9 +27,23 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     {
         $query = EloquentDocument::forActiveCompany()->withSum('payments', 'amount');
 
-        if (isset($filters['operation'])) { $query->where('operation', $filters['operation']); }
-        if (isset($filters['status_key'])) { $query->whereHas('status', fn ($q) => $q->where('key', $filters['status_key'])); }
-        if (isset($filters['document_type_code'])) { $query->whereHas('documentType', fn ($q) => $q->where('code', $filters['document_type_code'])); }
+        if (isset($filters['operation'])) {
+            $query->where('operation', $filters['operation']);
+        }
+        if (isset($filters['status_key'])) {
+            $query->whereHas('status', fn ($q) => $q->where('key', $filters['status_key']));
+        }
+        if (isset($filters['document_type_code'])) {
+            $query->whereHas('documentType', fn ($q) => $q->where('code', $filters['document_type_code']));
+        }
+
+        // Logic for 'only_billable' filter (Grouping Invoices)
+        if (isset($filters['only_billable']) && filter_var($filters['only_billable'], FILTER_VALIDATE_BOOLEAN)) {
+            $query->whereNotNull('number_serie')
+                ->whereHas('lines', function ($q) {
+                    $q->whereColumn('quantity', '>', 'processed_quantity');
+                });
+        }
 
         $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
 
@@ -46,6 +60,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function show(int $id): Document
     {
         $document = EloquentDocument::with(self::RELATIONS)->withSum('payments', 'amount')->findOrFail($id);
+
         return DocumentMapper::toDomain($document);
     }
 
@@ -53,6 +68,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     {
         return DB::transaction(function () use ($entity) {
             $documentType = $this->statusService->resolveTypeByCode($entity->getDocumentTypeCode());
+            /** @var \App\Models\DocumentType $documentType */
             $operation = $this->statusService->determineOperation($documentType);
             $statusKey = $entity->getStatusKey() ?? 'draft';
             $statusId = $this->statusService->resolveStatusId($documentType, $statusKey);
@@ -92,17 +108,22 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     {
         return DB::transaction(function () use ($entity) {
             $eloquentDocument = EloquentDocument::findOrFail($entity->getId());
-            
+
             // Capture the series ID from the DTO entity as it might be new
             $originalSeriesId = $entity->getNumberSeriesId();
 
+            /** @var \App\Models\DocumentType $docType */
+            $docType = $eloquentDocument->documentType;
+            /** @var \App\Models\DocumentStatus $status */
+            $status = $eloquentDocument->status;
+
             // Re-assign status if provided in request
             if ($entity->getStatusKey()) {
-                $statusId = $this->statusService->resolveStatusId($eloquentDocument->documentType, $entity->getStatusKey());
+                $statusId = $this->statusService->resolveStatusId($docType, $entity->getStatusKey());
                 $entity = $entity->assignStatus($statusId, $entity->getStatusKey());
             } else {
                 // Ensure entity has current DB status for numbering logic
-                $entity = $entity->assignStatus($eloquentDocument->document_status_id, $eloquentDocument->status->key);
+                $entity = $entity->assignStatus($eloquentDocument->document_status_id, $status->key);
             }
 
             // Ensure operation is synced for numbering logic
@@ -124,11 +145,11 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
             // Primitives for update
             $primitives = $entity->toPrimitives();
-            
+
             // For update, we want to be more selective to avoid overwriting with nulls,
             // EXCEPT for number_series_id which we want to force if it came from the DTO.
             $updatePayload = array_filter($primitives, fn ($v) => ! is_null($v));
-            
+
             // Ensure numbering fields are present if the entity has them
             if ($entity->getNumber()) {
                 $updatePayload['number'] = $entity->getNumber();
@@ -182,7 +203,9 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $new->issue_date = now();
             $new->due_date = now()->addDays(30);
             $new->year = now()->year;
-            $new->document_status_id = $this->statusService->resolveStatusId($original->documentType, 'draft');
+            /** @var \App\Models\DocumentType $docType */
+            $docType = $original->documentType;
+            $new->document_status_id = $this->statusService->resolveStatusId($docType, 'draft');
             $new->save();
 
             foreach ($original->lines as $line) {

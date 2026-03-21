@@ -2,11 +2,11 @@
 
 namespace App\Application\Document\UseCases;
 
+use App\Application\Document\DTOs\PartialConversionData;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
-use App\Application\Document\DTOs\PartialConversionData;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -46,7 +46,7 @@ class ConvertDocumentUseCase
 
         // ── Validaciones de negocio ───────────────────────────────────────
         if ($sourceStatus === 'converted') {
-            throw new InvalidArgumentException("Este documento ya ha sido convertido totalmente.");
+            throw new InvalidArgumentException('Este documento ya ha sido convertido totalmente.');
         }
 
         if (! in_array($sourceCode, self::ALLOWED_SOURCES)) {
@@ -79,7 +79,7 @@ class ConvertDocumentUseCase
 
             foreach ($source->getLines() as $sourceLine) {
                 $sourceLineId = $sourceLine->getId();
-                
+
                 // Buscar si el usuario envió una cantidad específica para esta línea
                 $requestedQty = null;
                 foreach ($data->lines as $reqLine) {
@@ -90,7 +90,7 @@ class ConvertDocumentUseCase
                 }
 
                 // Si no se envió cantidad para esta línea, ver si procesamos todo el pendiente o nada
-                // En conversiones parciales, si no viene en el mapa, es 0. 
+                // En conversiones parciales, si no viene en el mapa, es 0.
                 // En conversiones totales (array lines vacío), procesamos todo el pendiente.
                 if (empty($data->lines)) {
                     $qtyToProcess = $sourceLine->getPendingQuantity();
@@ -110,7 +110,7 @@ class ConvertDocumentUseCase
                         'quantity' => $qtyToProcess,
                         'unit_price' => $sourceLine->getUnitPrice(),
                         'discount_percentage' => $sourceLine->getDiscountPercentage(),
-                        'tax_ids' => $sourceLine->getTaxes()->map(fn($t) => $t->getTaxRateId())->filter()->values()->toArray(),
+                        'tax_ids' => $sourceLine->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                         'source_line_id' => $sourceLineId,
                         'source_document_id' => $source->getId(),
                     ];
@@ -127,7 +127,7 @@ class ConvertDocumentUseCase
             }
 
             if (empty($targetLines)) {
-                throw new InvalidArgumentException("No se han seleccionado cantidades para convertir.");
+                throw new InvalidArgumentException('No se han seleccionado cantidades para convertir.');
             }
 
             // 2. Crear documento destino
@@ -160,7 +160,7 @@ class ConvertDocumentUseCase
 
             // 3. Actualizar estado del documento origen
             $isDelivery = in_array($sourceCode, ['DLV', 'PDLV']);
-            
+
             if ($isDelivery) {
                 $finalStatus = 'invoiced';
                 $partialStatus = ($source->getOperation() === 'sale') ? 'partially_collected' : 'partially_paid';

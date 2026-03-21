@@ -48,8 +48,11 @@ class BatchConvertDocumentsUseCase
             if (! in_array($source->getDocumentTypeCode(), ['DLV', 'PDLV'])) {
                 throw new InvalidArgumentException('Solo se pueden facturar de manera agrupada Albaranes.');
             }
-            if (! in_array($source->getStatus()['key'], ['delivered', 'received'])) {
-                throw new InvalidArgumentException("Alguno de los albaranes no está en estado 'Entregado/Recibido'.");
+            if (! in_array($source->getStatusKey(), ['delivered', 'received'])) {
+                throw new InvalidArgumentException("Alguno de los albaranes no está en estado 'Entregado/Recibido'. Estado actual: ".($source->getStatusKey() ?? 'N/A'));
+            }
+            if ($operation === 'sale' && empty($source->getNumberSerie())) {
+                throw new InvalidArgumentException("El albarán #{$source->getId()} no tiene asignado un número de serie oficial y no puede ser facturado.");
             }
         }
 

@@ -5,12 +5,12 @@ namespace App\Application\Document\DTOs;
 class PartialConversionData
 {
     /**
-     * @param int $source_id ID del documento origen
-     * @param int $created_by ID del usuario
-     * @param int|null $number_series_id Serie para el nuevo documento
-     * @param string $status_key Estado del nuevo documento
-     * @param array $lines Array de ['source_line_id' => int, 'quantity' => float]
-     * @param array|null $partner_data Datos de formalización del partner
+     * @param  int  $source_id  ID del documento origen
+     * @param  int  $created_by  ID del usuario
+     * @param  int|null  $number_series_id  Serie para el nuevo documento
+     * @param  string  $status_key  Estado del nuevo documento
+     * @param  array  $lines  Array de ['source_line_id' => int, 'quantity' => float]
+     * @param  array|null  $partner_data  Datos de formalización del partner
      */
     public function __construct(
         public readonly int $source_id,

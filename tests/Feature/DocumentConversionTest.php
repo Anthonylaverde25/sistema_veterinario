@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\Document;
 use App\Models\DocumentLine;
 use App\Models\DocumentStatus;
@@ -10,7 +11,6 @@ use App\Models\DocumentType;
 use App\Models\NumberSeries;
 use App\Models\Partner;
 use App\Models\User;
-use App\Models\Currency;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,6 +19,7 @@ class DocumentConversionTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -47,9 +48,9 @@ class DocumentConversionTest extends TestCase
         // 1. Setup: Create a Quote with 2 lines
         $partner = Partner::factory()->create(['company_id' => $this->company->id]);
         Currency::factory()->create(['id' => 1]);
-        
+
         $approvedStatus = DocumentStatus::where('key', 'approved')->first();
-        
+
         $quote = Document::create([
             'company_id' => $this->company->id,
             'document_type_id' => DocumentType::where('code', 'QUO')->first()->id,
@@ -96,9 +97,9 @@ class DocumentConversionTest extends TestCase
             'lines' => [
                 [
                     'source_line_id' => $line1->id,
-                    'quantity' => 4
-                ]
-            ]
+                    'quantity' => 4,
+                ],
+            ],
         ];
 
         $response = $this->postJson("/api/documents/{$quote->id}/convert", $payload);
@@ -109,7 +110,7 @@ class DocumentConversionTest extends TestCase
 
         // 3. Assertions
         $response->assertStatus(201);
-        
+
         $this->assertDatabaseHas('documents', [
             'id' => $response->json('data.id'),
             'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
@@ -122,10 +123,10 @@ class DocumentConversionTest extends TestCase
         // Check source document status and line progress
         $quote->refresh();
         $this->assertEquals('partially_converted', $quote->status->key);
-        
+
         $line1->refresh();
         $this->assertEquals(4, $line1->processed_quantity);
-        
+
         $line2->refresh();
         $this->assertEquals(0, $line2->processed_quantity);
     }
@@ -136,7 +137,7 @@ class DocumentConversionTest extends TestCase
         // 1. Setup: Create a DLV with 2 lines
         $partner = Partner::factory()->create(['company_id' => $this->company->id]);
         Currency::factory()->create(['id' => 1]);
-        
+
         $delivery = Document::create([
             'company_id' => $this->company->id,
             'document_type_id' => DocumentType::where('code', 'DLV')->first()->id,
@@ -167,7 +168,7 @@ class DocumentConversionTest extends TestCase
         $payload = [
             'number_series_id' => $invoiceSeries->id,
             'status_key' => 'issued',
-            'lines' => [['source_line_id' => $line1->id, 'quantity' => 5]]
+            'lines' => [['source_line_id' => $line1->id, 'quantity' => 5]],
         ];
 
         $response = $this->postJson("/api/documents/{$delivery->id}/convert", $payload);
@@ -226,12 +227,12 @@ class DocumentConversionTest extends TestCase
 
         // 3. Assertions
         $response->assertStatus(201);
-        
+
         $delivery->refresh();
         $this->assertEquals('invoiced', $delivery->status->key);
-        
+
         $lines = $delivery->lines;
-        foreach($lines as $line) {
+        foreach ($lines as $line) {
             $this->assertEquals($line->quantity, $line->processed_quantity);
         }
     }

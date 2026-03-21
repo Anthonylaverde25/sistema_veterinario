@@ -189,7 +189,7 @@ class Document
     {
         return $this->copy([
             'document_type_id' => $typeId,
-            'operation' => $operation
+            'operation' => $operation,
         ]);
     }
 
@@ -200,7 +200,7 @@ class Document
     {
         return $this->copy([
             'document_status_id' => $statusId,
-            'status_key' => $statusKey ?? $this->status_key
+            'status_key' => $statusKey ?? $this->status_key,
         ]);
     }
 
@@ -229,7 +229,7 @@ class Document
     {
         return $this->copy([
             'partner_snapshot' => $partner,
-            'billing_snapshot' => $billing
+            'billing_snapshot' => $billing,
         ]);
     }
 
@@ -241,7 +241,7 @@ class Document
         return $this->copy([
             'subtotal' => $subtotal,
             'tax_total' => $taxTotal,
-            'total' => $total
+            'total' => $total,
         ]);
     }
 
@@ -336,49 +336,220 @@ class Document
 
     // --- Getters ---
 
-    public function getId(): ?int { return $this->id; }
-    public function getCompanyId(): int { return $this->company_id; }
-    public function getDocumentTypeId(): ?int { return $this->document_type_id; }
-    public function getNumberSeriesId(): ?int { return $this->number_series_id; }
-    public function getOperation(): ?string { return $this->operation; }
-    public function getItemType(): ?string { return $this->item_type; }
-    public function getPartnerId(): ?int { return $this->partner_id; }
-    public function getDocumentStatusId(): ?int { return $this->document_status_id; }
-    public function getIssueDate(): ?string { return $this->issue_date; }
-    public function getDueDate(): ?string { return $this->due_date; }
-    public function getYear(): ?int { return $this->year; }
-    public function getSeries(): ?string { return $this->series; }
-    public function getNumber(): ?int { return $this->number; }
-    public function getNumberSerie(): ?string { return $this->number_serie; }
-    public function getExternalReference(): ?string { return $this->external_reference; }
-    public function getCurrencyId(): int { return $this->currency_id; }
-    public function getExchangeRate(): float { return $this->exchange_rate; }
-    public function getSubtotal(): float { return $this->subtotal; }
-    public function getDiscountTotal(): float { return $this->discount_total; }
-    public function getTaxTotal(): float { return $this->tax_total; }
-    public function getTotal(): float { return $this->total; }
-    public function getTotalPaid(): float { return $this->total_paid ?? 0.0; }
-    public function getBalance(): float { return round($this->total - ($this->total_paid ?? 0), 2); }
-    public function getCreatedBy(): int { return $this->created_by; }
-    public function getIssuedBy(): ?int { return $this->issued_by; }
-    public function getUpdatedBy(): ?int { return $this->updated_by; }
-    public function getCancelledBy(): ?int { return $this->cancelled_by; }
-    public function getIssuedAt(): ?string { return $this->issued_at; }
-    public function getCancelledAt(): ?string { return $this->cancelled_at; }
-    public function getPartnerSnapshot(): ?array { return $this->partner_snapshot; }
-    public function getBillingSnapshot(): ?array { return $this->billing_snapshot; }
-    public function getNotes(): ?string { return $this->notes; }
-    public function getDocumentTypeName(): ?string { return $this->document_type_name; }
-    public function getDocumentTypeCode(): ?string { return $this->document_type_code; }
-    public function getStatus(): ?array { return $this->status; }
-    public function getPartner(): ?\App\Domain\Entities\Partner\Partner { return $this->partner; }
-    public function getLines(): Collection { return $this->lines; }
-    public function getTaxSummaries(): Collection { return $this->taxSummaries; }
-    public function getRawLines(): ?array { return $this->rawLines; }
-    public function getStatusKey(): ?string { return $this->status_key; }
-    public function getParentIds(): array { return $this->parent_ids; }
-    public function getPredecessors(): array { return $this->predecessors; }
-    public function getSuccessors(): array { return $this->successors; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getCompanyId(): int
+    {
+        return $this->company_id;
+    }
+
+    public function getDocumentTypeId(): ?int
+    {
+        return $this->document_type_id;
+    }
+
+    public function getNumberSeriesId(): ?int
+    {
+        return $this->number_series_id;
+    }
+
+    public function getOperation(): ?string
+    {
+        return $this->operation;
+    }
+
+    public function getItemType(): ?string
+    {
+        return $this->item_type;
+    }
+
+    public function getPartnerId(): ?int
+    {
+        return $this->partner_id;
+    }
+
+    public function getDocumentStatusId(): ?int
+    {
+        return $this->document_status_id;
+    }
+
+    public function getIssueDate(): ?string
+    {
+        return $this->issue_date;
+    }
+
+    public function getDueDate(): ?string
+    {
+        return $this->due_date;
+    }
+
+    public function getYear(): ?int
+    {
+        return $this->year;
+    }
+
+    public function getSeries(): ?string
+    {
+        return $this->series;
+    }
+
+    public function getNumber(): ?int
+    {
+        return $this->number;
+    }
+
+    public function getNumberSerie(): ?string
+    {
+        return $this->number_serie;
+    }
+
+    public function getExternalReference(): ?string
+    {
+        return $this->external_reference;
+    }
+
+    public function getCurrencyId(): int
+    {
+        return $this->currency_id;
+    }
+
+    public function getExchangeRate(): float
+    {
+        return $this->exchange_rate;
+    }
+
+    public function getSubtotal(): float
+    {
+        return $this->subtotal;
+    }
+
+    public function getDiscountTotal(): float
+    {
+        return $this->discount_total;
+    }
+
+    public function getTaxTotal(): float
+    {
+        return $this->tax_total;
+    }
+
+    public function getTotal(): float
+    {
+        return $this->total;
+    }
+
+    public function getTotalPaid(): float
+    {
+        return $this->total_paid ?? 0.0;
+    }
+
+    public function getBalance(): float
+    {
+        return round($this->total - ($this->total_paid ?? 0), 2);
+    }
+
+    public function getCreatedBy(): int
+    {
+        return $this->created_by;
+    }
+
+    public function getIssuedBy(): ?int
+    {
+        return $this->issued_by;
+    }
+
+    public function getUpdatedBy(): ?int
+    {
+        return $this->updated_by;
+    }
+
+    public function getCancelledBy(): ?int
+    {
+        return $this->cancelled_by;
+    }
+
+    public function getIssuedAt(): ?string
+    {
+        return $this->issued_at;
+    }
+
+    public function getCancelledAt(): ?string
+    {
+        return $this->cancelled_at;
+    }
+
+    public function getPartnerSnapshot(): ?array
+    {
+        return $this->partner_snapshot;
+    }
+
+    public function getBillingSnapshot(): ?array
+    {
+        return $this->billing_snapshot;
+    }
+
+    public function getNotes(): ?string
+    {
+        return $this->notes;
+    }
+
+    public function getDocumentTypeName(): ?string
+    {
+        return $this->document_type_name;
+    }
+
+    public function getDocumentTypeCode(): ?string
+    {
+        return $this->document_type_code;
+    }
+
+    public function getStatus(): ?array
+    {
+        return $this->status;
+    }
+
+    public function getPartner(): ?\App\Domain\Entities\Partner\Partner
+    {
+        return $this->partner;
+    }
+
+    public function getLines(): Collection
+    {
+        return $this->lines;
+    }
+
+    public function getTaxSummaries(): Collection
+    {
+        return $this->taxSummaries;
+    }
+
+    public function getRawLines(): ?array
+    {
+        return $this->rawLines;
+    }
+
+    public function getStatusKey(): ?string
+    {
+        return $this->status_key;
+    }
+
+    public function getParentIds(): array
+    {
+        return $this->parent_ids;
+    }
+
+    public function getPredecessors(): array
+    {
+        return $this->predecessors;
+    }
+
+    public function getSuccessors(): array
+    {
+        return $this->successors;
+    }
 
     public function toArray(): array
     {

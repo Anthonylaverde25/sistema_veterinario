@@ -17,6 +17,7 @@ class PartialFulfillmentTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -69,7 +70,7 @@ class PartialFulfillmentTest extends TestCase
             'company_id' => $this->company->id,
             'document_type_id' => $dlvType->id,
             'serie' => 'ALB-PARTIAL',
-            'year' => (int)date('Y'),
+            'year' => (int) date('Y'),
             'current_number' => 0,
         ]);
 
@@ -80,7 +81,7 @@ class PartialFulfillmentTest extends TestCase
             'lines' => [
                 ['source_line_id' => $lineA->id, 'quantity' => 4],
                 ['source_line_id' => $lineB->id, 'quantity' => 10],
-            ]
+            ],
         ];
 
         $response1 = $this->postJson("/api/documents/{$budget->id}/convert", $payload1);
@@ -99,7 +100,7 @@ class PartialFulfillmentTest extends TestCase
             'lines' => [
                 ['source_line_id' => $lineA->id, 'quantity' => 6],
                 ['source_line_id' => $lineB->id, 'quantity' => 10],
-            ]
+            ],
         ];
 
         $response2 = $this->postJson("/api/documents/{$budget->id}/convert", $payload2);
@@ -117,7 +118,7 @@ class PartialFulfillmentTest extends TestCase
             'status_key' => 'draft',
             'lines' => [
                 ['source_line_id' => $lineA->id, 'quantity' => 1],
-            ]
+            ],
         ];
 
         $response3 = $this->postJson("/api/documents/{$budget->id}/convert", $payload3);
