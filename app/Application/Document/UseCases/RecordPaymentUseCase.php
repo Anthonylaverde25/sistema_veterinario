@@ -9,11 +9,15 @@ use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+use App\Application\Document\DTOs\PartialConversionData;
+use App\Application\Document\UseCases\ConvertDocumentUseCase;
+
 class RecordPaymentUseCase
 {
     public function __construct(
         private readonly PaymentRepositoryInterface $paymentRepository,
-        private readonly DocumentRepositoryInterface $documentRepository
+        private readonly DocumentRepositoryInterface $documentRepository,
+        private readonly ConvertDocumentUseCase $convertDocumentUseCase
     ) {}
 
     public function execute(int $documentId, CreatePaymentData $data): DocumentPaymentEntity
@@ -22,7 +26,7 @@ class RecordPaymentUseCase
             $document = $this->documentRepository->show($documentId);
             $companyId = $document->getCompanyId();
             $totalAmount = (float) $data->amount;
-            
+
             $cascadedInvoicesInfo = [];
             $distributionPlan = [];
 
@@ -31,12 +35,13 @@ class RecordPaymentUseCase
                 $childInvoices = $this->getChildInvoicesWithBalance($documentId);
                 $tempRemaining = $totalAmount;
 
+                // 1.1. Primero pagar las facturas que ya existen
                 foreach ($childInvoices as $invoice) {
                     if ($tempRemaining <= 0) break;
-                    
+
                     $invoiceBalance = (float) $invoice->getBalance();
                     $amountToApply = min($tempRemaining, $invoiceBalance);
-                    
+
                     if ($amountToApply > 0) {
                         $cascadedInvoicesInfo[] = "#" . ($invoice->getNumberSerie() ?? $invoice->getId());
                         $distributionPlan[] = [
@@ -44,6 +49,42 @@ class RecordPaymentUseCase
                             'amount' => $amountToApply
                         ];
                         $tempRemaining -= $amountToApply;
+                    }
+                }
+
+                // 1.2. FACTURACIÓN PROACTIVA: Si sobra dinero y el albarán tiene líneas pendientes, facturar el resto.
+                if ($tempRemaining > 0) {
+                    $hasPendingLines = false;
+                    foreach ($document->getLines() as $line) {
+                        if ($line->getPendingQuantity() > 0) {
+                            $hasPendingLines = true;
+                            break;
+                        }
+                    }
+
+                    if ($hasPendingLines) {
+                        // Crear la factura final por lo que queda del albarán
+                        $conversionData = new PartialConversionData(
+                            source_id: $documentId,
+                            lines: [], // Vacío = todo lo pendiente
+                            status_key: 'issued', // Factura emitida
+                            created_by: Auth::id(),
+                        );
+
+                        $newInvoice = $this->convertDocumentUseCase->execute($conversionData);
+
+                        // Agregar esta nueva factura al plan de pagos
+                        $invoiceBalance = (float) $newInvoice->getBalance();
+                        $amountToApply = min($tempRemaining, $invoiceBalance);
+
+                        if ($amountToApply > 0) {
+                            $cascadedInvoicesInfo[] = "#" . ($newInvoice->getNumberSerie() ?? $newInvoice->getId());
+                            $distributionPlan[] = [
+                                'invoice' => $newInvoice,
+                                'amount' => $amountToApply
+                            ];
+                            $tempRemaining -= $amountToApply;
+                        }
                     }
                 }
             }
@@ -74,7 +115,7 @@ class RecordPaymentUseCase
             $mainPayment = $this->paymentRepository->create($payment);
             $this->updateDocumentStatus($document, $totalAmount);
 
-            // 4. Ejecutar Cascada Real hacia las facturas hijas según el plan
+            // 4. Ejecutar Cascada Real hacia las facturas hijas según el plan (viejas y nuevas)
             foreach ($distributionPlan as $item) {
                 /** @var \App\Domain\Entities\Document\Document $invoice */
                 $invoice = $item['invoice'];
@@ -102,7 +143,6 @@ class RecordPaymentUseCase
             return $mainPayment;
         });
     }
-
     private function getChildInvoicesWithBalance(int $parentId): array
     {
         // Usamos el modelo para buscar sucesores que sean facturas con sus pagos sumados
@@ -128,8 +168,7 @@ class RecordPaymentUseCase
         $documentTotal = $document->getTotal();
 
         $newStatusKey = $this->determineNewStatus(
-            $document->getDocumentTypeCode() ?? '',
-            $document->getOperation() ?? 'sale',
+            $document,
             $totalPaid,
             $documentTotal
         );
@@ -144,8 +183,12 @@ class RecordPaymentUseCase
         }
     }
 
-    private function determineNewStatus(string $typeCode, string $operation, float $totalPaid, float $documentTotal): ?string
+    private function determineNewStatus(\App\Domain\Entities\Document\Document $document, float $totalPaid, float $documentTotal): ?string
     {
+        $typeCode = $document->getDocumentTypeCode() ?? '';
+        $operation = $document->getOperation() ?? 'sale';
+        $currentStatus = $document->getStatus()['key'] ?? '';
+
         $epsilon = 0.00001;
         if ($totalPaid <= $epsilon) {
             return null;
@@ -155,6 +198,12 @@ class RecordPaymentUseCase
 
         // Protocolo Maestro: Albaranes (DLV/PDLV)
         if (in_array($typeCode, ['DLV', 'PDLV'])) {
+            // REGLA DE ORO: Si ya está Facturado, no retrocedemos el estado por un pago parcial.
+            // El ciclo logístico/fiscal ya se completó por conversión de líneas.
+            if ($currentStatus === 'invoiced') {
+                return 'invoiced';
+            }
+
             return $isFullPayment ? 'invoiced' : 'pending_invoice';
         }
 
