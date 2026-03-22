@@ -6,6 +6,7 @@ use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Enums\DocumentTypeCode;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,7 +36,7 @@ class CreateDocumentUseCase
                 $parentStatusKey = null;
 
                 // Definir el estado que debe tomar el padre dependiendo del tipo del documento hijo creado
-                if (in_array($newDocTypeCode, ['INV', 'PINV'])) {
+                if (in_array($newDocTypeCode, [DocumentTypeCode::INVOICE->value, DocumentTypeCode::PURCHASE_INVOICE->value], true)) {
                     $parentStatusKey = 'invoiced';
                 }
 

@@ -5,6 +5,7 @@ namespace App\Application\Document\UseCases;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Enums\DocumentTypeCode;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -32,7 +33,7 @@ class ConvertQuoteToPurchaseOrderUseCase
     {
         $source = $this->repository->show($sourceId);
 
-        if ($source->getDocumentTypeCode() !== 'QUO') {
+        if ($source->getDocumentTypeCode() !== DocumentTypeCode::QUOTE->value) {
             throw new InvalidArgumentException('Solo se pueden convertir presupuestos de venta (QUO).');
         }
 
@@ -50,7 +51,7 @@ class ConvertQuoteToPurchaseOrderUseCase
             // 2. Preparar el nuevo documento de compra (Pedido de Compra PORD)
             $purchaseOrderData = new CreateDocumentData(
                 company_id: $source->getCompanyId(),
-                document_type_code: 'PORD',
+                document_type_code: DocumentTypeCode::PURCHASE_ORDER->value,
                 partner_id: null, // Se deja en blanco para elegir el Proveedor
                 issue_date: now()->toDateString(),
                 lines: $lines,

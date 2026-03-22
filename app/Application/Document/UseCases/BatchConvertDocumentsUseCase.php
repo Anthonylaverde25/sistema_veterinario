@@ -8,6 +8,7 @@ use App\Application\Document\DTOs\BatchConvertDocumentsData;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Enums\DocumentTypeCode;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -84,7 +85,7 @@ class BatchConvertDocumentsUseCase
             }
 
             // 2. Determinar tipo de destino e serie
-            $targetTypeCode = $firstSource->getDocumentTypeCode() === 'DLV' ? 'INV' : 'PINV';
+            $targetTypeCode = $firstSource->getDocumentTypeCode() === DocumentTypeCode::DELIVERY_NOTE->value ? DocumentTypeCode::INVOICE->value : DocumentTypeCode::PURCHASE_INVOICE->value;
             $numberSeriesId = $data->number_series_id;
 
             if ($numberSeriesId === null && $data->status_key !== 'draft') {

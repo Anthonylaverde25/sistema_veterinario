@@ -3,10 +3,12 @@
 namespace App\Application\Document\UseCases;
 
 use App\Application\Document\DTOs\PartialConversionData;
+use App\Application\Document\UseCases\RecordPaymentUseCase;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Enums\DocumentTypeCode;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -19,20 +21,25 @@ use InvalidArgumentException;
  */
 class ConvertDocumentUseCase
 {
-    private const ALLOWED_SOURCES = ['DLV', 'PDLV', 'QUO', 'PQUO'];
+    private const ALLOWED_SOURCES = [
+        DocumentTypeCode::DELIVERY_NOTE->value,
+        DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
+        DocumentTypeCode::QUOTE->value,
+        DocumentTypeCode::PURCHASE_QUOTE->value,
+    ];
 
     private const TARGET_TYPE = [
-        'DLV' => 'INV',
-        'PDLV' => 'PINV',
-        'QUO' => 'DLV',
-        'PQUO' => 'PDLV',
+        DocumentTypeCode::DELIVERY_NOTE->value => DocumentTypeCode::INVOICE->value,
+        DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => DocumentTypeCode::PURCHASE_INVOICE->value,
+        DocumentTypeCode::QUOTE->value => DocumentTypeCode::DELIVERY_NOTE->value,
+        DocumentTypeCode::PURCHASE_QUOTE->value => DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
     ];
 
     private const REQUIRED_STATUS = [
-        'DLV' => 'delivered',
-        'PDLV' => 'received',
-        'QUO' => 'approved',
-        'PQUO' => 'approved',
+        DocumentTypeCode::DELIVERY_NOTE->value => 'delivered',
+        DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => 'received',
+        DocumentTypeCode::QUOTE->value => 'approved',
+        DocumentTypeCode::PURCHASE_QUOTE->value => 'approved',
     ];
 
     public function __construct(
@@ -60,7 +67,7 @@ class ConvertDocumentUseCase
         }
 
         $requiredStatus = self::REQUIRED_STATUS[$sourceCode];
-        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid'];
+        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid', 'pending_invoice'];
 
         if ($sourceStatus !== $requiredStatus && ! in_array($sourceStatus, $validPartialStatuses)) {
             throw new InvalidArgumentException("El documento debe estar en un estado que permita la conversión. Estado actual: '{$sourceStatus}'");
@@ -69,7 +76,7 @@ class ConvertDocumentUseCase
         return DB::transaction(function () use ($source, $sourceCode, $data) {
 
             // 0. PROMOCIÓN DE PARTNER
-            if ($data->partner_data && ($sourceCode === 'QUO' || $sourceCode === 'PQUO')) {
+            if ($data->partner_data && ($sourceCode === DocumentTypeCode::QUOTE->value || $sourceCode === DocumentTypeCode::PURCHASE_QUOTE->value)) {
                 $this->promotePartnerUseCase->execute(
                     $source->getPartnerId(),
                     $data->partner_data['vat_number'] ?? null,
@@ -164,13 +171,15 @@ class ConvertDocumentUseCase
 
             $newDocument = $this->createUseCase->execute($targetData);
 
-            // 3. Actualizar estado del documento origen
-            $isDelivery = in_array($sourceCode, ['DLV', 'PDLV']);
+            // 3. Actualizar estado del documento origen (Protocolo Maestro)
+            $isDelivery = in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true);
 
             if ($isDelivery) {
+                // Si es un Albarán, el flujo es: Entregado -> Pendiente de Facturar (si es parcial) -> Facturado (si es total)
                 $finalStatus = 'invoiced';
-                $partialStatus = ($source->getOperation() === 'sale') ? 'partially_collected' : 'partially_paid';
+                $partialStatus = 'pending_invoice';
             } else {
+                // Para presupuestos u otros pedidos
                 $finalStatus = 'converted';
                 $partialStatus = 'partially_converted';
             }

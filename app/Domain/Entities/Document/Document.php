@@ -4,6 +4,7 @@ namespace App\Domain\Entities\Document;
 
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
+use App\Enums\DocumentTypeCode;
 use Illuminate\Support\Collection;
 
 class Document
@@ -40,7 +41,7 @@ class Document
         private readonly ?array $billing_snapshot,
         private readonly ?string $notes,
         private readonly ?string $document_type_name,
-        private readonly ?string $document_type_code,
+        private readonly ?DocumentTypeCode $document_type_code,
         private readonly ?array $status, // {id, key, name, color, icon}
         private readonly ?float $total_paid = 0,
         private readonly ?\App\Domain\Entities\Partner\Partner $partner = null,
@@ -94,7 +95,7 @@ class Document
             billing_snapshot: null,
             notes: $data->notes,
             document_type_name: null,
-            document_type_code: $data->document_type_code,
+            document_type_code: $data->document_type_code ? DocumentTypeCode::tryFrom($data->document_type_code) : null,
             status: null,
             partner: null,
             lines: new Collection,
@@ -283,7 +284,7 @@ class Document
             billing_snapshot: $data['billing_snapshot'] ?? null,
             notes: $data['notes'] ?? null,
             document_type_name: $data['document_type_name'] ?? null,
-            document_type_code: $data['document_type_code'] ?? null,
+            document_type_code: (isset($data['document_type_code']) && is_string($data['document_type_code'])) ? DocumentTypeCode::tryFrom($data['document_type_code']) : null,
             status: $data['status'] ?? null,
             partner: $partner,
             lines: $lines ?? new Collection,
@@ -329,6 +330,7 @@ class Document
             'billing_snapshot' => $this->billing_snapshot,
             'notes' => $this->notes,
             'total_paid' => $this->total_paid,
+            'document_type_code' => $this->document_type_code?->value,
             'status_key' => $this->status_key,
             'parent_ids' => $this->parent_ids,
         ];
@@ -503,6 +505,11 @@ class Document
 
     public function getDocumentTypeCode(): ?string
     {
+        return $this->document_type_code?->value;
+    }
+
+    public function getDocumentTypeEnum(): ?DocumentTypeCode
+    {
         return $this->document_type_code;
     }
 
@@ -583,12 +590,13 @@ class Document
     public function canBeInvoiced(): bool
     {
         // Must be a delivery note (Sale or Purchase)
-        if (! in_array($this->document_type_code, ['DLV', 'PDLV'])) {
+        if (! in_array($this->document_type_code, [DocumentTypeCode::DELIVERY_NOTE, DocumentTypeCode::PURCHASE_DELIVERY_NOTE], true)) {
             return false;
         }
 
-        // Must be in a final status (delivered or received)
-        if (! in_array($this->status_key, ['delivered', 'received'])) {
+        // Must be in a valid status for invoicing
+        $billableStatuses = ['delivered', 'received', 'pending_invoice'];
+        if (! in_array($this->status_key, $billableStatuses)) {
             return false;
         }
 

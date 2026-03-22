@@ -27,6 +27,7 @@ class DocumentStatusSeeder extends Seeder
 
             // Logística: Albaranes (DLV / PDLV)
             ['key' => 'validated', 'name' => 'Validado', 'color' => 'info', 'icon' => 'clipboard-check', 'is_final' => false, 'sort_order' => 15],
+            ['key' => 'pending_invoice', 'name' => 'Pendiente de Facturar', 'color' => 'warning', 'icon' => 'file-clock', 'is_final' => false, 'sort_order' => 45],
             ['key' => 'shipped', 'name' => 'En Tránsito', 'color' => 'primary', 'icon' => 'truck', 'is_final' => false, 'sort_order' => 30],
             ['key' => 'delivered', 'name' => 'Entregado', 'color' => 'success', 'icon' => 'check-square', 'is_final' => true, 'sort_order' => 40],
             ['key' => 'received', 'name' => 'Recibido', 'color' => 'success', 'icon' => 'package-check', 'is_final' => true, 'sort_order' => 40],
@@ -54,42 +55,44 @@ class DocumentStatusSeeder extends Seeder
 
         // Asociaciones: Tipos de documento → estados permitidos
         $associations = [
-            // draft → approved → issued → collected
+            // draft ↔ validated → issued → collected
             'INV' => array_values(array_filter([
                 $statusIds['draft'] ?? null,
-                $statusIds['approved'] ?? null,
+                $statusIds['validated'] ?? null,
                 $statusIds['issued'] ?? null,
                 $statusIds['partially_collected'] ?? null,
                 $statusIds['collected'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
 
-            // draft → approved → issued → paid
+            // draft ↔ validated → issued → paid
             'PINV' => array_values(array_filter([
                 $statusIds['draft'] ?? null,
-                $statusIds['approved'] ?? null,
+                $statusIds['validated'] ?? null,
                 $statusIds['issued'] ?? null,
                 $statusIds['partially_paid'] ?? null,
                 $statusIds['paid'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
 
-            // draft → validated → (ready →) delivered → invoiced
+            // draft ↔ validated → delivered → pending_invoice → invoiced
             'DLV' => array_values(array_filter([
                 $statusIds['draft'] ?? null,
                 $statusIds['validated'] ?? null,
                 $statusIds['shipped'] ?? null,
                 $statusIds['delivered'] ?? null,
+                $statusIds['pending_invoice'] ?? null,
                 $statusIds['partially_collected'] ?? null,
                 $statusIds['invoiced'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
 
-            // draft → validated → delivered → invoiced
+            // draft ↔ validated → received → pending_invoice → invoiced
             'PDLV' => array_values(array_filter([
                 $statusIds['draft'] ?? null,
                 $statusIds['validated'] ?? null,
                 $statusIds['received'] ?? null,
+                $statusIds['pending_invoice'] ?? null,
                 $statusIds['partially_paid'] ?? null,
                 $statusIds['invoiced'] ?? null,
                 $statusIds['cancelled'] ?? null,

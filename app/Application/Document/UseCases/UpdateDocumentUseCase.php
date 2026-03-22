@@ -17,12 +17,14 @@ use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 class UpdateDocumentUseCase
 {
     /**
-     * Estados terminales donde el documento es completamente inmutable.
+     * Estados terminales o de ejecución donde el documento es inmutable para cambios críticos.
      * Solo se permiten acciones compensatorias (devoluciones, rectificativas).
      */
     private const IMMUTABLE_STATES = [
         'delivered',
+        'received',
         'issued',
+        'pending_invoice',
         'collected',
         'paid',
         'partially_collected',
@@ -33,8 +35,8 @@ class UpdateDocumentUseCase
     ];
 
     /**
-     * Estados donde solo se permite cambiar el status_key (ej. revertir a borrador)
-     * pero no modificar líneas, partner, ni importes.
+     * Estados de revisión donde solo se permite cambiar el status_key o campos no críticos,
+     * pero no modificar líneas ni partner.
      */
     private const STATUS_ONLY_STATES = [
         'validated',
