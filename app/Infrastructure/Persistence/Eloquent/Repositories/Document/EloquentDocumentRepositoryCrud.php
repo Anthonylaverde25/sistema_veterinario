@@ -59,7 +59,16 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
 
     public function show(int $id): Document
     {
-        $document = EloquentDocument::with(self::RELATIONS)->withSum('payments', 'amount')->findOrFail($id);
+        $document = EloquentDocument::with([
+            'lines.taxes', 
+            'lines.sourceDocument', 
+            'taxSummaries', 
+            'partner', 
+            'documentType', 
+            'status', 
+            'predecessors' => fn($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status']),
+            'successors' => fn($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status'])
+        ])->withSum('payments', 'amount')->findOrFail($id);
 
         return DocumentMapper::toDomain($document);
     }

@@ -49,8 +49,29 @@ class DocumentResource extends JsonResource
                 : null,
             'item_type' => $document->getItemType(),
             'total_paid' => $document->getTotalPaid(),
+            'invoiced_amount' => $this->calculateInvoicedAmount($document),
+            'pending_invoicing_amount' => round($document->getTotal() - $this->calculateInvoicedAmount($document), 2),
             'predecessors' => $document->getPredecessors(),
             'successors' => $document->getSuccessors(),
         ];
+    }
+
+    private function calculateInvoicedAmount(\App\Domain\Entities\Document\Document $document): float
+    {
+        // Solo aplica a Albaranes
+        if (! in_array($document->getDocumentTypeCode(), ['DLV', 'PDLV'])) {
+            return 0;
+        }
+
+        // Sumar el total de los sucesores que sean facturas
+        $total = 0;
+        foreach ($document->getSuccessors() as $successor) {
+            $typeCode = $successor['document_type_code'] ?? '';
+            if (in_array($typeCode, ['INV', 'PINV'])) {
+                $total += (float) ($successor['total'] ?? 0);
+            }
+        }
+
+        return round($total, 2);
     }
 }

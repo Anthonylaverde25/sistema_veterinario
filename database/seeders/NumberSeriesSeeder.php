@@ -14,46 +14,46 @@ class NumberSeriesSeeder extends Seeder
      */
     public function run(): void
     {
-        // Obtener todas las companies y types de documentos
         $companies = Company::all();
         $documentTypes = DocumentType::all();
-
         $currentYear = date('Y');
 
-        // Para cada empresa crear series de numeración
         foreach ($companies as $company) {
-            // Para tipos de documentos de ventas, crear series A, B, C
-            $salesTypes = $documentTypes->where('module', 'SALES');
+            foreach ($documentTypes as $docType) {
+                // Determinar el prefijo de la serie según el tipo de documento
+                $prefix = match ($docType->code) {
+                    // Ventas
+                    'INV' => 'INVV',
+                    'DLV' => 'ALBV',
+                    'QUO' => 'PREV',
+                    'TKT' => 'TICK',
+                    'CRN' => 'RECT',
+                    'SDLV' => 'DEVL',
+                    // Compras
+                    'PINV' => 'INVC',
+                    'PDLV' => 'ALBC',
+                    'PORD' => 'PEDC',
+                    'PRDLV' => 'DEVC',
+                    'PQUO' => 'PREC',
+                    default => 'GENR'
+                };
 
-            foreach ($salesTypes as $docType) {
-                // Serie A - Principal
+                // Serie Principal
                 NumberSeries::create([
                     'company_id' => $company->id,
                     'document_type_id' => $docType->id,
-                    'serie' => 'A',
+                    'serie' => $prefix,
                     'year' => $currentYear,
                     'current_number' => 0,
                     'terms' => 'Serie principal para '.$docType->name,
                 ]);
 
-                // Serie B - Secundaria (solo para algunos tipos)
-                if (in_array($docType->code, ['INV', 'QUO', 'ORD', 'TKT'])) {
-                    NumberSeries::create([
-                        'company_id' => $company->id,
-                        'document_type_id' => $docType->id,
-                        'serie' => 'B',
-                        'year' => $currentYear,
-                        'current_number' => 0,
-                        'terms' => 'Serie secundaria para '.$docType->name,
-                    ]);
-                }
-
-                // Serie C - Exportación (solo para facturas)
+                // Serie B - Solo para Facturas de Venta (Exportación o Especial)
                 if ($docType->code === 'INV') {
                     NumberSeries::create([
                         'company_id' => $company->id,
                         'document_type_id' => $docType->id,
-                        'serie' => 'C',
+                        'serie' => 'INVE',
                         'year' => $currentYear,
                         'current_number' => 0,
                         'terms' => 'Serie de exportación para '.$docType->name,
@@ -63,12 +63,6 @@ class NumberSeriesSeeder extends Seeder
         }
 
         $totalSeries = NumberSeries::count();
-        $this->command->info("✅ Se crearon {$totalSeries} series de numeración para {$companies->count()} empresas");
-
-        // Mostrar resumen por empresa
-        foreach ($companies as $company) {
-            $seriesCount = $company->numberSeries()->count();
-            $this->command->info("   📊 {$company->name}: {$seriesCount} series");
-        }
+        $this->command->info("✅ Se crearon {$totalSeries} series de numeración con prefijos específicos (ALBV, INVV, etc.)");
     }
 }

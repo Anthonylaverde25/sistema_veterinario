@@ -57,6 +57,10 @@ class DocumentMapper
                     'number_serie' => $parent->number_serie,
                     'issue_date' => $parent->issue_date?->format('Y-m-d'),
                     'document_type_name' => $parent->relationLoaded('documentType') ? $parent->documentType->name : null,
+                    'document_type_code' => $parent->relationLoaded('documentType') ? $parent->documentType->code : null,
+                    'total' => (float) $parent->total,
+                    'total_paid' => (float) ($parent->payments_sum_amount ?? 0),
+                    'balance' => round((float) $parent->total - (float) ($parent->payments_sum_amount ?? 0), 2),
                     'status' => $parent->relationLoaded('status') && $parent->status
                         ? [
                             'name' => $parent->status->name,
@@ -75,6 +79,10 @@ class DocumentMapper
                     'number_serie' => $child->number_serie,
                     'issue_date' => $child->issue_date?->format('Y-m-d'),
                     'document_type_name' => $child->relationLoaded('documentType') ? $child->documentType->name : null,
+                    'document_type_code' => $child->relationLoaded('documentType') ? $child->documentType->code : null,
+                    'total' => (float) $child->total,
+                    'total_paid' => (float) ($child->payments_sum_amount ?? 0),
+                    'balance' => round((float) $child->total - (float) ($child->payments_sum_amount ?? 0), 2),
                     'status' => $child->relationLoaded('status') && $child->status
                         ? [
                             'name' => $child->status->name,
