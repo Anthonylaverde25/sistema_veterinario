@@ -30,7 +30,7 @@ class ItemCrudController extends Controller
         $type = $request->query('type');
 
         $items = Item::forActiveCompany()
-            ->with('taxes.taxType')
+            ->with(['taxes.taxType', 'unit'])
             ->when($query, function ($q) use ($query) {
                 $q->where(function ($sub) use ($query) {
                     $sub->where('name', 'LIKE', "%{$query}%")
@@ -54,6 +54,11 @@ class ItemCrudController extends Controller
                     'sale_price' => $item->sale_price,
                     'purchase_price' => $item->purchase_price,
                     'description' => $item->description ?? '',
+                    'unit' => $item->unit ? [
+                        'id' => $item->unit->id,
+                        'code' => $item->unit->code,
+                        'name' => $item->unit->name,
+                    ] : null,
                     'tax_rates' => $item->taxes->map(function ($tax) {
                         return [
                             'id' => $tax->id,
