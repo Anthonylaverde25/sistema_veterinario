@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Persistence\Services;
 
 use App\Models\Document as EloquentDocument;
+use App\Models\Item;
 use App\Models\TaxRate;
 
 class DocumentLineProcessor
@@ -79,14 +80,30 @@ class DocumentLineProcessor
     {
         $quantity = (float) $lineData['quantity'];
         $unitPrice = (float) $lineData['unit_price'];
-        $discountPercentage = (float) ($lineData['discount_percentage'] ?? 0);
+        $discountPercentage = (float) ($lineData['discount_percent'] ?? $lineData['discount_percentage'] ?? 0);
 
         $lineSubtotal = $quantity * $unitPrice;
         $discountAmount = $lineSubtotal * ($discountPercentage / 100);
         $taxableBase = $lineSubtotal - $discountAmount;
 
+        // Capture Item Snapshot
+        $itemSnapshots = [];
+        if (isset($lineData['item_id'])) {
+            $item = Item::with(['unit', 'category'])->find($lineData['item_id']);
+            if ($item) {
+                $itemSnapshots = [
+                    'item_code' => $item->sku,
+                    'item_name' => $item->name,
+                    'unit_name' => $item->unit->name ?? null,
+                    'unit_short_name' => $item->unit->code ?? null,
+                    'category_name' => $item->category->name ?? null,
+                ];
+            }
+        }
+
         $eloquentLine = $eloquentDocument->lines()->create([
             'item_id' => $lineData['item_id'] ?? null,
+            'item_snapshots' => $itemSnapshots,
             'position' => $position,
             'name' => $lineData['name'],
             'description' => $lineData['description'] ?? null,

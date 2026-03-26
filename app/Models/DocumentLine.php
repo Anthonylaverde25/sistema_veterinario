@@ -14,6 +14,7 @@ class DocumentLine extends Model
     protected $fillable = [
         'document_id',
         'item_id',
+        'item_snapshots',
         'position',
         'name',
         'description',
@@ -42,6 +43,7 @@ class DocumentLine extends Model
             'tax_amount' => 'decimal:4',
             'line_total' => 'decimal:4',
             'meta' => 'json',
+            'item_snapshots' => 'array',
         ];
     }
 

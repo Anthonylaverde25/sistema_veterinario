@@ -13,7 +13,7 @@ class DocumentLine
         private readonly string $name,
         private readonly float $quantity,
         private readonly float $unit_price,
-        private readonly float $discount_percentage,
+        private readonly float $discount_percent,
         private readonly float $discount_amount,
         private readonly float $line_subtotal,
         private readonly float $tax_amount,
@@ -22,7 +22,8 @@ class DocumentLine
         private readonly float $processed_quantity = 0,
         private readonly ?int $source_line_id = null,
         private readonly ?int $source_document_id = null,
-        private readonly ?string $source_document_number = null
+        private readonly ?string $source_document_number = null,
+        private readonly array $item_snapshots = []
     ) {}
 
     public static function fromPrimitives(array $data, ?Collection $taxes = null): self
@@ -34,7 +35,7 @@ class DocumentLine
             name: $data['name'],
             quantity: (float) $data['quantity'],
             unit_price: (float) $data['unit_price'],
-            discount_percentage: (float) ($data['discount_percentage'] ?? 0),
+            discount_percent: (float) ($data['discount_percent'] ?? 0),
             discount_amount: (float) ($data['discount_amount'] ?? 0),
             line_subtotal: (float) $data['line_subtotal'],
             tax_amount: (float) $data['tax_amount'],
@@ -43,7 +44,8 @@ class DocumentLine
             processed_quantity: (float) ($data['processed_quantity'] ?? 0),
             source_line_id: isset($data['source_line_id']) ? (int) $data['source_line_id'] : null,
             source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
-            source_document_number: $data['source_document_number'] ?? null
+            source_document_number: $data['source_document_number'] ?? null,
+            item_snapshots: $data['item_snapshots'] ?? []
         );
     }
 
@@ -57,7 +59,7 @@ class DocumentLine
             'quantity' => $this->quantity,
             'processed_quantity' => $this->processed_quantity,
             'unit_price' => $this->unit_price,
-            'discount_percentage' => $this->discount_percentage,
+            'discount_percent' => $this->discount_percent,
             'discount_amount' => $this->discount_amount,
             'line_subtotal' => $this->line_subtotal,
             'tax_amount' => $this->tax_amount,
@@ -65,7 +67,20 @@ class DocumentLine
             'source_line_id' => $this->source_line_id,
             'source_document_id' => $this->source_document_id,
             'source_document_number' => $this->source_document_number,
+            'item_snapshots' => $this->item_snapshots,
+            // Virtual Fields for API / UI
+            'tax_base' => $this->line_subtotal,
+            'tax_labels' => $this->getTaxLabels(),
+            'item_code' => $this->item_snapshots['item_code'] ?? null,
+            'unit_name' => $this->item_snapshots['unit_name'] ?? null,
+            'unit_short_name' => $this->item_snapshots['unit_short_name'] ?? null,
+            'category_name' => $this->item_snapshots['category_name'] ?? null,
         ];
+    }
+
+    public function getTaxLabels(): string
+    {
+        return $this->taxes->map(fn ($tax) => $tax->getName())->implode(', ');
     }
 
     public function getProcessedQuantity(): float
@@ -113,9 +128,9 @@ class DocumentLine
         return $this->unit_price;
     }
 
-    public function getDiscountPercentage(): float
+    public function getDiscountPercent(): float
     {
-        return $this->discount_percentage;
+        return $this->discount_percent;
     }
 
     public function getDiscountAmount(): float
@@ -151,6 +166,11 @@ class DocumentLine
     public function getTaxes(): Collection
     {
         return $this->taxes;
+    }
+
+    public function getItemSnapshots(): array
+    {
+        return $this->item_snapshots;
     }
 
     public function toArray(): array
