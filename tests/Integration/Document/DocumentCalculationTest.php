@@ -19,10 +19,15 @@ class DocumentCalculationTest extends TestCase
     use RefreshDatabase;
 
     private DocumentRepositoryInterface $repository;
+
     private Company $company;
+
     private User $user;
+
     private Partner $partner;
+
     private TaxRate $tax21;
+
     private TaxRate $tax10;
 
     protected function setUp(): void
@@ -33,26 +38,26 @@ class DocumentCalculationTest extends TestCase
         // Setup basic data
         $this->company = Company::factory()->create();
         $this->user = User::factory()->create([
-            'active_company_id' => $this->company->id
+            'active_company_id' => $this->company->id,
         ]);
-        
+
         $this->partner = Partner::factory()->create(['company_id' => $this->company->id]);
-        
+
         $taxType = TaxType::create([
             'company_id' => $this->company->id,
             'name' => 'IVA',
             'code' => 'IVA',
             'description' => 'Impuesto sobre el Valor Añadido',
-            'operation' => 'add'
+            'operation' => 'add',
         ]);
-        
+
         $this->tax21 = TaxRate::create([
             'company_id' => $this->company->id,
             'tax_type_id' => $taxType->id,
             'name' => 'IVA 21%',
             'code' => 'IVA21',
             'percentage' => 21,
-            'is_active' => true
+            'is_active' => true,
         ]);
 
         $this->tax10 = TaxRate::create([
@@ -61,7 +66,7 @@ class DocumentCalculationTest extends TestCase
             'name' => 'IVA 10%',
             'code' => 'IVA10',
             'percentage' => 10,
-            'is_active' => true
+            'is_active' => true,
         ]);
 
         $docType = DocumentType::create([
@@ -69,9 +74,9 @@ class DocumentCalculationTest extends TestCase
             'name' => 'Factura de Venta',
             'code' => DocumentTypeCode::INVOICE->value,
             'description' => 'Factura de Venta Estándar',
-            'is_active' => true
+            'is_active' => true,
         ]);
-        
+
         // Create required status for the test
         $status = \App\Models\DocumentStatus::create([
             'company_id' => $this->company->id,
@@ -80,7 +85,7 @@ class DocumentCalculationTest extends TestCase
             'name' => 'Borrador',
             'is_active' => true,
             'color' => '#CCCCCC',
-            'icon' => 'file'
+            'icon' => 'file',
         ]);
 
         // Force clearing the status service cache if any, and ensure auth
@@ -102,8 +107,8 @@ class DocumentCalculationTest extends TestCase
                     'quantity' => 2,
                     'unit_price' => 50.00,
                     'tax_rates' => [$this->tax21->id],
-                    'discount_percent' => 0
-                ]
+                    'discount_percent' => 0,
+                ],
             ],
             created_by: $this->user->id
         );
@@ -114,7 +119,7 @@ class DocumentCalculationTest extends TestCase
         $this->assertEquals(21.00, $document->getTaxTotal());
         $this->assertEquals(121.00, $document->getTotal());
         $this->assertEquals(0.00, $document->getDiscountTotal());
-        
+
         // Check Tax Summary
         $this->assertCount(1, $document->getTaxSummaries());
         $summary = $document->getTaxSummaries()->first();
@@ -137,8 +142,8 @@ class DocumentCalculationTest extends TestCase
                     'quantity' => 1,
                     'unit_price' => 100.00,
                     'tax_rates' => [$this->tax10->id],
-                    'discount_percent' => 10 // 10% of 100 = 10.00 discount
-                ]
+                    'discount_percent' => 10, // 10% of 100 = 10.00 discount
+                ],
             ],
             created_by: $this->user->id
         );
@@ -150,7 +155,7 @@ class DocumentCalculationTest extends TestCase
         $this->assertEquals(10.00, $document->getDiscountTotal());
         $this->assertEquals(9.00, $document->getTaxTotal()); // 10% of 90
         $this->assertEquals(99.00, $document->getTotal());
-        
+
         // Check Tax Summary
         $summary = $document->getTaxSummaries()->first();
         $this->assertEquals(90.00, $summary->getBaseAmount());

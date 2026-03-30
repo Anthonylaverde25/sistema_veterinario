@@ -3,7 +3,6 @@
 namespace App\Application\Document\UseCases;
 
 use App\Application\Document\DTOs\PartialConversionData;
-use App\Application\Document\UseCases\RecordPaymentUseCase;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
@@ -15,7 +14,7 @@ use InvalidArgumentException;
 
 /**
  * Caso de Uso: Conversión de Documentos 1-a-1.
- * 
+ *
  * Propósito: Gestionar la transformación directa entre tipos de documentos (ej. Pedido a Albarán).
  * Controla el flujo de estados y mantiene la trazabilidad entre el documento origen y el destino.
  */

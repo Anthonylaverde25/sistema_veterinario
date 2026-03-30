@@ -49,7 +49,8 @@ class DocumentPaymentController extends Controller
             payment_date: $request->payment_date,
             payment_method_id: $request->payment_method_id,
             reference: $request->reference,
-            notes: $request->notes
+            notes: $request->notes,
+            allocations: $request->allocations
         );
 
         $payment = $this->recordPaymentUseCase->execute($id, $data);

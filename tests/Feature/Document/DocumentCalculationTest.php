@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Document;
 
+use App\Infrastructure\Persistence\Services\DocumentLineProcessor;
 use App\Models\Company;
 use App\Models\Document;
 use App\Models\DocumentType;
@@ -11,7 +12,6 @@ use App\Models\TaxRate;
 use App\Models\TaxType;
 use App\Models\Unit;
 use App\Models\User;
-use App\Infrastructure\Persistence\Services\DocumentLineProcessor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -34,7 +34,7 @@ class DocumentCalculationTest extends TestCase
         $partner = Partner::factory()->create(['company_id' => $company->id]);
         $documentType = DocumentType::where('code', 'INV')->first();
         $unit = Unit::where('company_id', $company->id)->first();
-        
+
         $item = Item::factory()->create([
             'company_id' => $company->id,
             'sku' => 'TEST-SKU-001',
@@ -45,7 +45,7 @@ class DocumentCalculationTest extends TestCase
         // 2. Setup Specific Tax Rates
         $iva21 = TaxRate::where('name', 'like', '%IVA 21%')->first();
         $re14 = TaxRate::where('name', 'like', '%RE 1.4%')->first();
-        
+
         // Ensure we have a withholding tax rate
         $withholdingType = TaxType::where('code', 'withholding')->first();
         $irpf15 = TaxRate::firstOrCreate([
@@ -102,11 +102,11 @@ class DocumentCalculationTest extends TestCase
                 'unit_price' => 200.00,
                 'discount_percent' => 0.0,
                 'tax_rates' => [$iva21->id, $irpf15->id],
-            ]
+            ],
         ];
 
         // 5. Execute Processor
-        $processor = new DocumentLineProcessor();
+        $processor = new DocumentLineProcessor;
         $processor->processLines($document, $rawLines);
 
         // 6. Refresh and Assert
@@ -140,10 +140,10 @@ class DocumentCalculationTest extends TestCase
         $this->assertNotNull($line1->item_snapshots);
         $this->assertEquals('TEST-SKU-001', $line1->item_snapshots['item_code']);
         $this->assertEquals('Original Item Name', $line1->item_snapshots['item_name']);
-        
+
         // Change the original item name in DB
         $item->update(['name' => 'NEW MALICIOUS NAME']);
-        
+
         // The snapshot MUST remain original
         $line1->refresh();
         $this->assertEquals('Original Item Name', $line1->item_snapshots['item_name'], 'Snapshot alterado tras cambio en el maestro de ítems');

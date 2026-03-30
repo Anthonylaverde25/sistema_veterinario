@@ -9,9 +9,9 @@ use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 
 /**
  * Caso de Uso: Actualización de Documentos (CRUD).
- * 
+ *
  * Propósito: Gestionar la edición de documentos existentes.
- * Permite la modificación de líneas y cabeceras, recalculando totales 
+ * Permite la modificación de líneas y cabeceras, recalculando totales
  * y sincronizando cambios con la capa de persistencia.
  */
 class UpdateDocumentUseCase

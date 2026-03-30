@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Infrastructure\Mappers;
 
+use App\Domain\Entities\Document\Document;
 use App\Infrastructure\Persistence\Mappers\Document\DocumentMapper;
 use App\Models\Document as EloquentDocument;
-use App\Domain\Entities\Document\Document;
-use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class DocumentMapperIntegrityTest extends TestCase
 {
@@ -47,7 +47,7 @@ class DocumentMapperIntegrityTest extends TestCase
         $this->assertEquals($eloquent->total, $domain->getTotal());
         $this->assertEquals($eloquent->external_reference, $domain->getExternalReference());
         $this->assertEquals($eloquent->created_by, $domain->getCreatedBy());
-        
+
         // Verificamos que los IDs de relaciones se mantengan
         $this->assertEquals($eloquent->partner_id, $domain->getPartnerId());
         $this->assertEquals($eloquent->document_type_id, $domain->getDocumentTypeId());
@@ -67,7 +67,7 @@ class DocumentMapperIntegrityTest extends TestCase
             'created_by' => $user->id,
         ]);
         $domain = DocumentMapper::toDomain($eloquent);
-        
+
         $primitives = $domain->toPrimitives();
 
         // Campos esenciales para la persistencia
@@ -75,7 +75,7 @@ class DocumentMapperIntegrityTest extends TestCase
         $this->assertArrayHasKey('operation', $primitives);
         $this->assertArrayHasKey('total', $primitives);
         $this->assertArrayHasKey('created_by', $primitives);
-        
+
         // Verificamos simetría
         $this->assertEquals($eloquent->created_by, $primitives['created_by']);
         $this->assertEquals($eloquent->company_id, $primitives['company_id']);

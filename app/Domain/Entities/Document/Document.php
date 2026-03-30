@@ -258,7 +258,7 @@ class Document
         $taxSummariesData = [];
 
         // First, recalculate each line to ensure they have correct internal totals/taxes
-        $recalculatedLines = $this->lines->map(fn($line) => $line->recalculate());
+        $recalculatedLines = $this->lines->map(fn ($line) => $line->recalculate());
 
         foreach ($recalculatedLines as $line) {
             $lineSubtotal = $line->getLineSubtotal();
@@ -619,7 +619,7 @@ class Document
     }
 
     /**
-     * Business Logic: Injects hydrated lines into the document and triggers 
+     * Business Logic: Injects hydrated lines into the document and triggers
      * the recalculation of all totals and tax summaries.
      */
     public function withHydratedLines(Collection $lines): self

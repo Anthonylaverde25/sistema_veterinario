@@ -179,7 +179,7 @@ class DocumentLine
             // Note: We use the tax rate ID to get the percentage from the tax entity
             $percentage = (float) $tax->getPercentage();
             $operation = $tax->getTaxOperation() ?? 'add';
-            
+
             $amount = round($base * ($percentage / 100), 2);
             $totalTax += ($operation === 'add') ? $amount : -$amount;
         }
@@ -201,9 +201,10 @@ class DocumentLine
     public function recalculate(): self
     {
         $taxableBase = $this->calculateTaxableBase();
-        
+
         $newTaxes = $this->taxes->map(function ($tax) use ($taxableBase) {
             $taxAmount = round($taxableBase * ($tax->getPercentage() / 100), 2);
+
             return $tax->withValues($taxableBase, $taxAmount);
         });
 

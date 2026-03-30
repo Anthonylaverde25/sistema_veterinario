@@ -10,19 +10,19 @@ use Illuminate\Support\Collection;
 
 /**
  * Domain Service: Hydrates raw line data into Domain Entities.
- * 
- * Purpose: Takes ID-based arrays from the UI/API and transforms them into 
+ *
+ * Purpose: Takes ID-based arrays from the UI/API and transforms them into
  * fully populated DocumentLine entities with prices, tax rates and snapshots.
  */
 class DocumentLineHydrator
 {
     /**
-     * @param array $rawLines Array of lines with item_id, quantity, etc.
+     * @param  array  $rawLines  Array of lines with item_id, quantity, etc.
      * @return Collection<DocumentLine>
      */
     public function hydrate(array $rawLines): Collection
     {
-        $hydratedLines = new Collection();
+        $hydratedLines = new Collection;
 
         foreach ($rawLines as $lineData) {
             $itemId = $lineData['item_id'] ?? null;
@@ -50,8 +50,8 @@ class DocumentLineHydrator
             }
 
             // 2. Hydrate Taxes
-            $taxes = new Collection();
-            if (!empty($taxIds)) {
+            $taxes = new Collection;
+            if (! empty($taxIds)) {
                 $taxRates = TaxRate::with('taxType')->whereIn('id', $taxIds)->get();
                 foreach ($taxRates as $rate) {
                     $taxes->push(DocumentLineTax::fromPrimitives([

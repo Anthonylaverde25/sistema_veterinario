@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Feature\Document;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class DocumentCalculationTest extends TestCase

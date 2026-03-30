@@ -62,14 +62,14 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
     public function show(int $id): Document
     {
         $document = EloquentDocument::with([
-            'lines.taxes', 
-            'lines.sourceDocument', 
-            'taxSummaries', 
-            'partner', 
-            'documentType', 
-            'status', 
-            'predecessors' => fn($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status']),
-            'successors' => fn($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status'])
+            'lines.taxes',
+            'lines.sourceDocument',
+            'taxSummaries',
+            'partner',
+            'documentType',
+            'status',
+            'predecessors' => fn ($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status']),
+            'successors' => fn ($q) => $q->withSum('payments', 'amount')->with(['documentType', 'status']),
         ])->withSum('payments', 'amount')->findOrFail($id);
 
         return DocumentMapper::toDomain($document);
@@ -184,7 +184,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             if (! is_null($entity->getRawLines())) {
                 $hydratedLines = $this->lineHydrator->hydrate($entity->getRawLines());
                 $entity = $entity->withHydratedLines($hydratedLines);
-                
+
                 // Merge recalculated totals into the update payload
                 $updatePayload['subtotal'] = $entity->getSubtotal();
                 $updatePayload['discount_total'] = $entity->getDiscountTotal();

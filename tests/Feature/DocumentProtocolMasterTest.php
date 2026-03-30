@@ -17,6 +17,7 @@ class DocumentProtocolMasterTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -77,7 +78,7 @@ class DocumentProtocolMasterTest extends TestCase
     {
         $type = DocumentType::where('code', 'DLV')->first();
         $partner = Partner::factory()->create(['company_id' => $this->company->id]);
-        
+
         // Crear serie para que pueda pasar a delivered (requiere numeración)
         NumberSeries::create([
             'company_id' => $this->company->id,
@@ -103,8 +104,8 @@ class DocumentProtocolMasterTest extends TestCase
             'lines' => [['name' => 'Item Editado', 'quantity' => 10, 'unit_price' => 500]],
         ];
         $response = $this->putJson("/api/documents/{$docId}", $updatePayload);
-        
-        $response->assertStatus(422); 
+
+        $response->assertStatus(422);
         $response->assertJsonFragment(['message' => "El documento (Albarán de Venta) no puede ser editado en estado 'delivered'. Utilice acciones compensatorias (Devolución, Factura Rectificativa) para realizar correcciones."]);
     }
 
@@ -159,7 +160,7 @@ class DocumentProtocolMasterTest extends TestCase
         $response->assertStatus(201); // Created
 
         // 4. VERIFICACIONES
-        
+
         // A. La Factura Hija debe estar COBRADA ($30 saldados)
         $this->assertDatabaseHas('documents', [
             'id' => $inv->id,
@@ -175,7 +176,7 @@ class DocumentProtocolMasterTest extends TestCase
             'document_id' => $dlv->id,
             'amount' => 20.00,
         ]);
-        
+
         // C. El estado del albarán debe ser Pendiente de Facturar (porque tiene un pago en reserva)
         $this->assertDatabaseHas('documents', [
             'id' => $dlv->id,
@@ -220,8 +221,8 @@ class DocumentProtocolMasterTest extends TestCase
             'created_by' => $this->user->id,
             'status_key' => 'issued',
             'lines' => [
-                ['source_line_id' => $dlv->lines()->first()->id, 'quantity' => 5]
-            ]
+                ['source_line_id' => $dlv->lines()->first()->id, 'quantity' => 5],
+            ],
         ];
 
         $response = $this->postJson("/api/documents/{$dlv->id}/convert", $convertPayload);

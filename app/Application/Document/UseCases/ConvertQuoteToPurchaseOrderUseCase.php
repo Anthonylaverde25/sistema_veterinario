@@ -11,8 +11,8 @@ use InvalidArgumentException;
 
 /**
  * Caso de Uso Especializado: De Presupuesto a Pedido de Venta.
- * 
- * Propósito: Gestionar el flujo en ventas para transformar un Presupuesto aceptado (QUO) 
+ *
+ * Propósito: Gestionar el flujo en ventas para transformar un Presupuesto aceptado (QUO)
  * en un Pedido de Venta oficial (PORD), asegurando la integridad del ciclo comercial.
  */
 class ConvertQuoteToPurchaseOrderUseCase

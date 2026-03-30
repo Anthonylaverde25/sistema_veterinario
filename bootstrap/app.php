@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (\App\Domain\Exceptions\DocumentImmutableException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'errors' => ['status' => [$e->getMessage()]]
+                'errors' => ['status' => [$e->getMessage()]],
             ], 422);
         });
     })->create();

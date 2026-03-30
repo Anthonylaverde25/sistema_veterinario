@@ -15,7 +15,7 @@ use InvalidArgumentException;
 
 /**
  * Caso de Uso: Facturación Agrupada (Batch Billing).
- * 
+ *
  * Propósito: Orquestar la consolidación de múltiples albaranes (DLV/PDLV) en una única factura (INV/PINV).
  * Valida la consistencia entre los documentos (mismo partner, tipo de ítem y operación) y delega
  * la validación de facturabilidad a la Entidad de Dominio.
@@ -58,7 +58,7 @@ class BatchConvertDocumentsUseCase
             if (! $source->canBeInvoiced()) {
                 throw new InvalidArgumentException("El albarán #{$source->getId()} ({$source->getNumberSerie()}) no cumple los requisitos para ser facturado (Estado inválido, falta numeración o no hay líneas pendientes).");
             }
-            }
+        }
 
         // ── Transacción ───────────────────────────────────────────────────
         return DB::transaction(function () use ($sources, $firstSource, $data, $itemType, $companyId, $partnerId) {

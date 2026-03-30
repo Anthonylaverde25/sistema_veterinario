@@ -8,7 +8,7 @@ use App\Models\Document as EloquentDocument;
 class DocumentLineProcessor
 {
     /**
-     * Persists already-calculated lines and tax summaries from the Domain Entity 
+     * Persists already-calculated lines and tax summaries from the Domain Entity
      * into the database. Totals are already in the Eloquent model at this point.
      */
     public function persistLines(EloquentDocument $eloquentDocument, Document $entity): void

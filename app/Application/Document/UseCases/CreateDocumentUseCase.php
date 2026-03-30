@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Caso de Uso: Creación de Documentos (CRUD).
- * 
+ *
  * Propósito: Punto de entrada para la generación de cualquier documento nuevo.
- * Coordina con el Repositorio, asigna numeración inteligente a través del Dominio 
+ * Coordina con el Repositorio, asigna numeración inteligente a través del Dominio
  * y asegura la captura de snapshots críticos del Partner y del sistema.
  */
 class CreateDocumentUseCase

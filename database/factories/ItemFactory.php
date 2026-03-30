@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Family;
-use App\Models\Item;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
