@@ -15,6 +15,7 @@ class Tenant extends Model
         'name',
         'domain',
         'frontend_url',
+        'pos_url',
         'db_host',
         'db_port',
         'db_database',
@@ -35,6 +36,7 @@ class Tenant extends Model
         static::saving(function (Tenant $tenant): void {
             $tenant->domain = self::normalizeIdentifier($tenant->domain);
             $tenant->frontend_url = self::normalizeIdentifier($tenant->frontend_url);
+            $tenant->pos_url = self::normalizeIdentifier($tenant->pos_url);
         });
 
         static::creating(function (Tenant $tenant): void {

@@ -122,7 +122,7 @@ class ConvertDocumentUseCase
                         'name' => $sourceLine->getName(),
                         'quantity' => $qtyToProcess,
                         'unit_price' => $sourceLine->getUnitPrice(),
-                        'discount_percentage' => $sourceLine->getDiscountPercentage(),
+                        'discount_percentage' => $sourceLine->getDiscountPercent(),
                         'tax_ids' => $sourceLine->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                         'source_line_id' => $sourceLineId,
                         'source_document_id' => $source->getId(),

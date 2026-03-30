@@ -73,7 +73,7 @@ class BatchConvertDocumentsUseCase
                         'name' => $line->getName(),
                         'quantity' => $line->getQuantity(),
                         'unit_price' => $line->getUnitPrice(),
-                        'discount_percentage' => $line->getDiscountPercentage(),
+                        'discount_percentage' => $line->getDiscountPercent(),
                         'tax_rates' => $line->getTaxes()
                             ->map(fn ($tax) => $tax->getTaxRateId())
                             ->filter()

@@ -63,6 +63,7 @@ class TenantResolverService
         $candidates = $this->getDomainCandidates($normalized);
 
         $tenant = $this->findTenantMatch('frontend_url', $candidates)
+            ?? $this->findTenantMatch('pos_url', $candidates)
             ?? $this->findTenantMatch('domain', $candidates);
 
         if ($tenant === null) {
