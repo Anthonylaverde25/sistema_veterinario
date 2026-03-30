@@ -4,6 +4,7 @@ namespace App\Infrastructure\Persistence\Eloquent\Repositories\Document;
 
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Domain\Services\Document\DocumentLineHydrator;
 use App\Domain\Services\Document\DocumentNumberingService;
 use App\Domain\Services\Document\DocumentStatusService;
 use App\Domain\Services\Document\PartnerSnapshotService;
@@ -20,7 +21,8 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
         private readonly DocumentLineProcessor $lineProcessor,
         private readonly PartnerSnapshotService $snapshotService,
         private readonly DocumentNumberingService $numberingService,
-        private readonly DocumentStatusService $statusService
+        private readonly DocumentStatusService $statusService,
+        private readonly DocumentLineHydrator $lineHydrator
     ) {}
 
     public function index(array $filters = []): array
@@ -94,6 +96,12 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             // Apply Intelligent Numbering (Service returns updated entity)
             $entity = $this->numberingService->applyNumbering($entity);
 
+            // NEW: Domain-Driven Calculations
+            if (! empty($entity->getRawLines())) {
+                $hydratedLines = $this->lineHydrator->hydrate($entity->getRawLines());
+                $entity = $entity->withHydratedLines($hydratedLines);
+            }
+
             // Persist
             $primitives = $entity->toPrimitives();
             unset($primitives['status_key'], $primitives['parent_ids']);
@@ -104,9 +112,9 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 $eloquentDocument->predecessors()->sync($entity->getParentIds());
             }
 
-            // Lines
-            if (! empty($entity->getRawLines())) {
-                $this->lineProcessor->processLines($eloquentDocument, $entity->getRawLines());
+            // Lines & Summaries (Now just persistence)
+            if (! $entity->getLines()->isEmpty()) {
+                $this->lineProcessor->persistLines($eloquentDocument, $entity);
             }
 
             return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
@@ -172,13 +180,25 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 $updatePayload['number_series_id'] = $entity->getNumberSeriesId();
             }
 
+            // NEW: Domain-Driven Calculations for Update
+            if (! is_null($entity->getRawLines())) {
+                $hydratedLines = $this->lineHydrator->hydrate($entity->getRawLines());
+                $entity = $entity->withHydratedLines($hydratedLines);
+                
+                // Merge recalculated totals into the update payload
+                $updatePayload['subtotal'] = $entity->getSubtotal();
+                $updatePayload['discount_total'] = $entity->getDiscountTotal();
+                $updatePayload['tax_total'] = $entity->getTaxTotal();
+                $updatePayload['total'] = $entity->getTotal();
+            }
+
             unset($updatePayload['document_type_id'], $updatePayload['operation'], $updatePayload['company_id'], $updatePayload['parent_ids']);
 
             $eloquentDocument->update($updatePayload);
 
             if (! is_null($entity->getRawLines())) {
                 $this->lineProcessor->clearExistingLines($eloquentDocument);
-                $this->lineProcessor->processLines($eloquentDocument, $entity->getRawLines());
+                $this->lineProcessor->persistLines($eloquentDocument, $entity);
             }
 
             return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));

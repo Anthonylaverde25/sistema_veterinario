@@ -135,22 +135,107 @@ class DocumentLine
 
     public function getDiscountAmount(): float
     {
-        return $this->discount_amount;
+        return $this->calculateDiscountAmount();
     }
 
     public function getLineSubtotal(): float
     {
-        return $this->line_subtotal;
+        return $this->calculateTaxableBase();
+    }
+
+    /**
+     * Business Logic: Calculates the subtotal without discounts (Qty * Price)
+     */
+    public function calculateGrossSubtotal(): float
+    {
+        return round($this->quantity * $this->unit_price, 2);
+    }
+
+    /**
+     * Business Logic: Calculates the discount amount based on percentage
+     */
+    public function calculateDiscountAmount(): float
+    {
+        return round($this->calculateGrossSubtotal() * ($this->discount_percent / 100), 2);
+    }
+
+    /**
+     * Business Logic: Calculates the taxable base (Gross - Discount)
+     */
+    public function calculateTaxableBase(): float
+    {
+        return $this->calculateGrossSubtotal() - $this->calculateDiscountAmount();
+    }
+
+    /**
+     * Business Logic: Calculates the accumulated tax amount from all associated taxes.
+     */
+    public function calculateTaxAmount(): float
+    {
+        $totalTax = 0;
+        $base = $this->calculateTaxableBase();
+
+        foreach ($this->taxes as $tax) {
+            // Note: We use the tax rate ID to get the percentage from the tax entity
+            $percentage = (float) $tax->getPercentage();
+            $operation = $tax->getTaxOperation() ?? 'add';
+            
+            $amount = round($base * ($percentage / 100), 2);
+            $totalTax += ($operation === 'add') ? $amount : -$amount;
+        }
+
+        return $totalTax;
+    }
+
+    /**
+     * Business Logic: Calculates the final line total (Taxable Base + Taxes)
+     */
+    public function calculateLineTotal(): float
+    {
+        return $this->calculateTaxableBase() + $this->calculateTaxAmount();
+    }
+
+    /**
+     * Business Logic: Returns a new instance with calculated taxes and totals.
+     */
+    public function recalculate(): self
+    {
+        $taxableBase = $this->calculateTaxableBase();
+        
+        $newTaxes = $this->taxes->map(function ($tax) use ($taxableBase) {
+            $taxAmount = round($taxableBase * ($tax->getPercentage() / 100), 2);
+            return $tax->withValues($taxableBase, $taxAmount);
+        });
+
+        return new self(
+            id: $this->id,
+            document_id: $this->document_id,
+            item_id: $this->item_id,
+            name: $this->name,
+            quantity: $this->quantity,
+            unit_price: $this->unit_price,
+            discount_percent: $this->discount_percent,
+            discount_amount: $this->calculateDiscountAmount(),
+            line_subtotal: $taxableBase,
+            tax_amount: $this->calculateTaxAmount(),
+            line_total: $this->calculateLineTotal(),
+            taxes: $newTaxes,
+            processed_quantity: $this->processed_quantity,
+            source_line_id: $this->source_line_id,
+            source_document_id: $this->source_document_id,
+            source_document_number: $this->source_document_number,
+            item_snapshots: $this->item_snapshots
+        );
     }
 
     public function getTaxAmount(): float
     {
-        return $this->tax_amount;
+        return $this->calculateTaxAmount();
     }
 
     public function getLineTotal(): float
     {
-        return $this->line_total;
+        return $this->calculateLineTotal();
     }
 
     public function getSourceDocumentId(): ?int

@@ -2,15 +2,65 @@
 
 namespace App\Infrastructure\Persistence\Services;
 
+use App\Domain\Entities\Document\Document;
 use App\Models\Document as EloquentDocument;
-use App\Models\Item;
-use App\Models\TaxRate;
 
 class DocumentLineProcessor
 {
     /**
-     * Process raw lines: create document_lines, document_line_taxes,
-     * document_tax_summaries, and update document totals.
+     * Persists already-calculated lines and tax summaries from the Domain Entity 
+     * into the database. Totals are already in the Eloquent model at this point.
+     */
+    public function persistLines(EloquentDocument $eloquentDocument, Document $entity): void
+    {
+        $position = 1;
+
+        // Persist Lines
+        foreach ($entity->getLines() as $line) {
+            $eloquentLine = $eloquentDocument->lines()->create([
+                'item_id' => $line->getItemId() ?? null,
+                'item_snapshots' => $line->getItemSnapshots(),
+                'position' => $position++,
+                'name' => $line->getName(),
+                'quantity' => $line->getQuantity(),
+                'unit_price' => $line->getUnitPrice(),
+                'discount_percent' => $line->getDiscountPercent(),
+                'discount_amount' => $line->getDiscountAmount(),
+                'line_subtotal' => $line->getLineSubtotal(),
+                'tax_amount' => $line->getTaxAmount(),
+                'line_total' => $line->getLineTotal(),
+                'source_line_id' => $line->getSourceLineId() ?? null,
+                'source_document_id' => $line->getSourceDocumentId() ?? null,
+            ]);
+
+            // Persist Line Taxes
+            foreach ($line->getTaxes() as $tax) {
+                $eloquentLine->taxes()->create([
+                    'tax_rate_id' => $tax->getTaxRateId(),
+                    'name' => $tax->getName(),
+                    'percentage' => $tax->getPercentage(),
+                    'tax_operation' => $tax->getTaxOperation(),
+                    'base_amount' => $tax->getBaseAmount(),
+                    'tax_amount' => $tax->getTaxAmount(),
+                ]);
+            }
+        }
+
+        // Persist Tax Summaries
+        foreach ($entity->getTaxSummaries() as $summary) {
+            $eloquentDocument->taxSummaries()->create([
+                'tax_rate_id' => $summary->getTaxRateId(),
+                'name' => $summary->getName(),
+                'rate' => $summary->getRate(),
+                'tax_operation' => $summary->getTaxOperation(),
+                'base_amount' => $summary->getBaseAmount(),
+                'tax_amount' => $summary->getTaxAmount(),
+            ]);
+        }
+    }
+
+    /**
+     * Process raw lines (Legacy support for update method until refactored)
      */
     public function processLines(EloquentDocument $eloquentDocument, array $rawLines): void
     {

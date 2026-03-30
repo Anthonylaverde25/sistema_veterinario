@@ -87,4 +87,21 @@ class DocumentLineTax
     {
         return $this->toPrimitives();
     }
+
+    /**
+     * Business Logic: Returns a new instance with calculated base and tax amounts.
+     */
+    public function withValues(float $baseAmount, float $taxAmount): self
+    {
+        return new self(
+            id: $this->id,
+            document_line_id: $this->document_line_id,
+            tax_rate_id: $this->tax_rate_id,
+            name: $this->name,
+            percentage: $this->percentage,
+            tax_operation: $this->tax_operation,
+            base_amount: round($baseAmount, 2),
+            tax_amount: round($taxAmount, 2)
+        );
+    }
 }

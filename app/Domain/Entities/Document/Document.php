@@ -156,7 +156,7 @@ class Document
             currency_id: $this->currency_id,
             exchange_rate: $this->exchange_rate,
             subtotal: array_key_exists('subtotal', $changes) ? $changes['subtotal'] : $this->subtotal,
-            discount_total: $this->discount_total,
+            discount_total: array_key_exists('discount_total', $changes) ? $changes['discount_total'] : $this->discount_total,
             tax_total: array_key_exists('tax_total', $changes) ? $changes['tax_total'] : $this->tax_total,
             total: array_key_exists('total', $changes) ? $changes['total'] : $this->total,
             created_by: $this->created_by,
@@ -173,9 +173,9 @@ class Document
             status: $this->status,
             total_paid: $this->total_paid,
             partner: $this->partner,
-            lines: $this->lines,
-            taxSummaries: $this->taxSummaries,
-            rawLines: $this->rawLines,
+            lines: array_key_exists('lines', $changes) ? $changes['lines'] : $this->lines,
+            taxSummaries: array_key_exists('taxSummaries', $changes) ? $changes['taxSummaries'] : $this->taxSummaries,
+            rawLines: array_key_exists('rawLines', $changes) ? $changes['rawLines'] : $this->rawLines,
             status_key: array_key_exists('status_key', $changes) ? $changes['status_key'] : $this->status_key,
             parent_ids: $this->parent_ids,
             predecessors: $this->predecessors,
@@ -243,6 +243,66 @@ class Document
             'subtotal' => $subtotal,
             'tax_total' => $taxTotal,
             'total' => $total,
+        ]);
+    }
+
+    /**
+     * Business Logic: Orchestrates the calculation of all line and document totals.
+     * Generates tax summaries and returns a new immutable instance with updated values.
+     */
+    public function recalculateTotals(): self
+    {
+        $subtotal = 0;
+        $discountTotal = 0;
+        $taxTotal = 0;
+        $taxSummariesData = [];
+
+        // First, recalculate each line to ensure they have correct internal totals/taxes
+        $recalculatedLines = $this->lines->map(fn($line) => $line->recalculate());
+
+        foreach ($recalculatedLines as $line) {
+            $lineSubtotal = $line->getLineSubtotal();
+            $lineDiscount = $line->getDiscountAmount();
+            $lineTax = $line->getTaxAmount();
+
+            $subtotal += $lineSubtotal;
+            $discountTotal += $lineDiscount;
+            $taxTotal += $lineTax;
+
+            // Group Taxes for Summary
+            foreach ($line->getTaxes() as $tax) {
+                $rateId = $tax->getTaxRateId();
+                $taxAmount = $tax->getTaxAmount();
+
+                if (! isset($taxSummariesData[$rateId])) {
+                    $taxSummariesData[$rateId] = [
+                        'document_id' => $this->id ?? 0,
+                        'tax_rate_id' => $rateId,
+                        'name' => $tax->getName(),
+                        'rate' => $tax->getPercentage(),
+                        'tax_operation' => $tax->getTaxOperation(),
+                        'base_amount' => $lineSubtotal,
+                        'tax_amount' => $taxAmount,
+                    ];
+                } else {
+                    $taxSummariesData[$rateId]['base_amount'] += $lineSubtotal;
+                    $taxSummariesData[$rateId]['tax_amount'] += $taxAmount;
+                }
+            }
+        }
+
+        $taxSummaries = new Collection(array_map(
+            fn ($data) => DocumentTaxSummary::fromPrimitives($data),
+            array_values($taxSummariesData)
+        ));
+
+        return $this->copy([
+            'lines' => $recalculatedLines, // Update the collection with calculated lines
+            'subtotal' => round($subtotal, 2),
+            'discount_total' => round($discountTotal, 2),
+            'tax_total' => round($taxTotal, 2),
+            'total' => round($subtotal + $taxTotal, 2),
+            'taxSummaries' => $taxSummaries,
         ]);
     }
 
@@ -556,6 +616,17 @@ class Document
     public function getSuccessors(): array
     {
         return $this->successors;
+    }
+
+    /**
+     * Business Logic: Injects hydrated lines into the document and triggers 
+     * the recalculation of all totals and tax summaries.
+     */
+    public function withHydratedLines(Collection $lines): self
+    {
+        return $this->copy([
+            'lines' => $lines,
+        ])->recalculateTotals();
     }
 
     public function toArray(): array
