@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\PosAuthController;
 use Illuminate\Support\Facades\Route;
+
+// Pos Auth
+Route::get('pos/auth/launch-token', [PosAuthController::class, 'generateLaunchToken'])->name('pos.auth.launch-token');
 
 // Logout (requires authentication)
 Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
