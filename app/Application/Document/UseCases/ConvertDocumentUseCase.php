@@ -45,6 +45,7 @@ class ConvertDocumentUseCase
         private readonly DocumentRepositoryInterface $repository,
         private readonly CreateDocumentUseCase $createUseCase,
         private readonly \App\Application\Partner\UseCases\PromotePartnerToClientUseCase $promotePartnerUseCase,
+        private readonly \App\Domain\Interfaces\Document\PaymentRepositoryInterface $paymentRepository,
     ) {}
 
     /**
@@ -170,7 +171,12 @@ class ConvertDocumentUseCase
 
             $newDocument = $this->createUseCase->execute($targetData);
 
-            // 3. Actualizar estado del documento origen (Protocolo Maestro)
+            // 3. Herencia de Pagos (Albarán -> Factura)
+            if (in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true)) {
+                $this->inheritPaymentsFromSource($source, $newDocument);
+            }
+
+            // 4. Actualizar estado del documento origen (Protocolo Maestro)
             $isDelivery = in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true);
 
             if ($isDelivery) {
@@ -186,7 +192,54 @@ class ConvertDocumentUseCase
             $newStatus = $allLinesConverted ? $finalStatus : $partialStatus;
             $this->repository->update($source->updateFrom(new UpdateDocumentData(status_key: $newStatus)));
 
-            return $newDocument;
+            // Recargar el documento destino para que incluya los pagos heredados en el retorno
+            return $this->repository->show($newDocument->getId());
         });
+    }
+
+    /**
+     * Lógica de Herencia de Pagos: "Succiona" los abonos del origen hacia el destino.
+     */
+    private function inheritPaymentsFromSource(Document $source, Document $target): void
+    {
+        $sourceTotalPaid = (float) $source->getTotalPaid();
+        if ($sourceTotalPaid <= 0) {
+            return;
+        }
+
+        // Calcular cuánto del pago del origen ya ha sido consumido por otros sucesores (facturas previas)
+        $alreadyInherited = collect($source->getSuccessors())
+            ->filter(fn($child) => in_array($child['document_type_code'], [DocumentTypeCode::INVOICE->value, DocumentTypeCode::PURCHASE_INVOICE->value]))
+            ->sum('total_paid');
+
+        $availableToInherit = max(0, $sourceTotalPaid - $alreadyInherited);
+
+        if ($availableToInherit > 0) {
+            // Heredamos el máximo posible: o el total de la factura o el saldo disponible del padre
+            $amountToInherit = min($target->getTotal(), $availableToInherit);
+
+            if ($amountToInherit > 0) {
+                $paymentData = new \App\Domain\Entities\Payment\DTOs\CreatePaymentData(
+                    amount: $amountToInherit,
+                    payment_date: now()->toDateString(),
+                    payment_method_id: null, // Compensación interna
+                    reference: "Compensación automática desde Albarán #" . ($source->getNumberSerie() ?? $source->getId()),
+                    notes: "Pago heredado del documento origen durante la certificación por líneas."
+                );
+
+                $payment = \App\Domain\Entities\Payment\DocumentPayment::create(
+                    $target->getId(),
+                    $target->getCompanyId(),
+                    auth()->id() ?? 1,
+                    $paymentData
+                );
+
+                $this->paymentRepository->create($payment);
+
+                // IMPORTANTE: Al heredar el pago, la factura podría cambiar su propio estado (ej: a Pagada)
+                // Esto se maneja en el RecordPaymentUseCase, pero aquí como es interno, 
+                // el reload final en execute() ya traerá el balance y estado correcto.
+            }
+        }
     }
 }

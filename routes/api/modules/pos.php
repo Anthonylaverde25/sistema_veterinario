@@ -1,0 +1,10 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Pos\PosItemController;
+use App\Http\Controllers\Api\V1\Pos\PosCheckoutController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('pos')->group(function () {
+    Route::get('catalog', [PosItemController::class, 'index'])->name('pos.catalog.index');
+    Route::post('checkout', [PosCheckoutController::class, 'store'])->name('pos.checkout.store');
+});

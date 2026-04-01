@@ -18,6 +18,7 @@ enum DocumentTypeCode: string
     case DELIVERY_NOTE = 'DLV';     // Albarán de Venta
     case INVOICE = 'INV';           // Factura de Venta
     case CREDIT_NOTE = 'CN';        // Factura Rectificativa (Venta)
+    case TICKET = 'TKT';            // Ticket / Comprobante Simplificado (POS)
 
     // Compras (Purchases)
     case PURCHASE_QUOTE = 'PQUO';   // Presupuesto de Compra

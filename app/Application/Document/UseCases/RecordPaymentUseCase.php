@@ -78,8 +78,11 @@ class RecordPaymentUseCase
                     }
                 }
 
-                // 2.2. FACTURACIÓN PROACTIVA: Si sobra dinero y el albarán tiene líneas pendientes, facturar el resto.
-                if ($tempRemaining > 0) {
+                // 2.2. FACTURACIÓN PROACTIVA: SOLO si el pago completa el 100% del Albarán
+                $totalPaidAfterThis = (float) $this->paymentRepository->getTotalPaidByDocumentId($documentId) + $totalAmount;
+                $isFullPaymentNow = round($totalPaidAfterThis, 2) >= round($document->getTotal(), 2);
+
+                if ($isFullPaymentNow && $tempRemaining > 0) {
                     $hasPendingLines = false;
                     foreach ($document->getLines() as $line) {
                         if ($line->getPendingQuantity() > 0) {
