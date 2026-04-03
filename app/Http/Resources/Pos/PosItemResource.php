@@ -2,31 +2,50 @@
 
 namespace App\Http\Resources\Pos;
 
+use App\Domain\Entities\Item\Item;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @property Item $resource
+ */
 class PosItemResource extends JsonResource
 {
+    /**
+     * @param Request $request
+     * @return array<string, mixed>
+     */
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'sku' => $this->sku,
-            'name' => $this->name,
-            'image' => $this->image,
-            'sale_price' => (float) $this->sale_price,
-            'category_id' => $this->category_id,
-            'category_name' => $this->category?->name,
-            'unit_id' => $this->unit_id,
-            'unit_name' => $this->unit?->name,
-            'total_stock' => (float) $this->total_stock,
-            'taxes' => $this->taxes->map(function ($tax) {
+            'id' => $this->resource->getId(),
+            'sku' => $this->resource->getSku(),
+            'name' => $this->resource->getName(),
+            'image' => $this->resource->getImage(),
+            'sale_price' => $this->resource->getSalePrice(),
+            'category_id' => $this->resource->getCategoryId(),
+            'category_name' => $this->resource->getCategoryName(),
+            'unit_id' => $this->resource->getUnitId(),
+            'unit_name' => $this->resource->getUnitName(),
+            'total_stock' => $this->resource->getTotalStock(),
+            'taxes' => array_map(function ($tax) {
+                // Asumimos que $tax puede ser una entidad TaxRate o un array
+                // Dependiendo de cómo se haya hidratado la entidad Item
+                if (is_array($tax)) {
+                    return [
+                        'id' => $tax['id'],
+                        'name' => $tax['name'],
+                        'rate' => (float) $tax['rate'],
+                    ];
+                }
+                
+                // Si es un objeto (Entidad TaxRate)
                 return [
-                    'id' => $tax->id,
-                    'name' => $tax->name,
-                    'rate' => (float) $tax->rate,
+                    'id' => method_exists($tax, 'getId') ? $tax->getId() : $tax->id,
+                    'name' => method_exists($tax, 'getName') ? $tax->getName() : $tax->name,
+                    'rate' => (float) (method_exists($tax, 'getRate') ? $tax->getRate() : $tax->rate),
                 ];
-            }),
+            }, $this->resource->getTaxRates()),
         ];
     }
 }

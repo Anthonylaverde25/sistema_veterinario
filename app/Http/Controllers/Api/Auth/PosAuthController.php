@@ -2,82 +2,53 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Application\Pos\UseCases\AuthenticatePosWithTokenUseCase;
+use App\Application\Pos\UseCases\GeneratePosLaunchTokenUseCase;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Auth\AuthResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 class PosAuthController extends Controller
 {
+    public function __construct(
+        private readonly GeneratePosLaunchTokenUseCase $generateTokenUseCase,
+        private readonly AuthenticatePosWithTokenUseCase $authenticateUseCase
+    ) {}
+
     /**
      * Generar un token de lanzamiento de un solo uso para la sesión POS.
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function generateLaunchToken(Request $request)
+    public function generateLaunchToken(Request $request): JsonResponse
     {
-        $user = $request->user();
-
-        // 1. Crear código de lanzamiento opaco y seguro
-        $launchToken = Str::random(32);
-
-        // 2. Generar el nuevo token de Sanctum para la sesión del POS
-        $posToken = $user->createToken('pos-session')->plainTextToken;
-
-        // 3. Almacenar el token Sanctum en Cache, usando el $launchToken como llave
-        // Tiene un TTL (Time to Live) de 60 segundos
-        Cache::put("pos_lt:{$launchToken}", [
-            'token' => $posToken,
-            'user_id' => $user->id,
-        ], 60);
+        $result = $this->generateTokenUseCase->execute($request->user());
 
         return response()->json([
-            'data' => [
-                'launch_token' => $launchToken,
-                'expires_in' => 60,
-            ],
+            'data' => $result,
         ]);
     }
 
     /**
      * Autenticar al POS usando el token de lanzamiento.
      *
-     * @return AuthResource|\Illuminate\Http\JsonResponse
+     * @return AuthResource|JsonResponse
      */
-    public function authenticateWithToken(Request $request)
+    public function authenticateWithToken(Request $request): AuthResource|JsonResponse
     {
         $request->validate([
             'launch_token' => 'required|string',
         ]);
 
-        $launchToken = $request->input('launch_token');
-        $cacheKey = "pos_lt:{$launchToken}";
+        $result = $this->authenticateUseCase->execute($request->input('launch_token'));
 
-        // Pull: lee el valor y lo elimina atómicamente de la cache
-        $tokenData = Cache::pull($cacheKey);
-
-        if (! $tokenData) {
+        if (! $result) {
             return response()->json([
                 'message' => 'Token de lanzamiento inválido, consumido o expirado.',
             ], 401);
         }
 
-        // Recuperar el usuario (el POS AuthResource requiere un user domain entity)
-        $userModel = \App\Models\User::find($tokenData['user_id']);
-
-        if (! $userModel) {
-            return response()->json([
-                'message' => 'Usuario no encontrado asociado al token.',
-            ], 404);
-        }
-
-        // Convertir al domain entity como lo espera AuthResource
-        $userEntity = $userModel->toEntity();
-
-        return new AuthResource([
-            'user' => $userEntity,
-            'token' => $tokenData['token'],
-        ]);
+        return new AuthResource($result);
     }
 }

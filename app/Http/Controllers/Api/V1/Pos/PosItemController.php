@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Pos;
 
-use App\Application\UseCases\Pos\GetPosCatalogUseCase;
+use App\Application\Pos\UseCases\GetPosCatalogUseCase;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Pos\PosItemResource;
 use Illuminate\Http\Request;

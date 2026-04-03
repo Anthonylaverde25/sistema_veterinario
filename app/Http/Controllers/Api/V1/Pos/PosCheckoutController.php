@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Pos;
 
-use App\Application\UseCases\Pos\ProcessPosCheckoutUseCase;
+use App\Application\Pos\UseCases\ProcessPosCheckoutUseCase;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\StorePosTicketRequest;
 use App\Http\Resources\Document\DocumentResource;

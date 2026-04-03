@@ -77,6 +77,35 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
         return EloquentItem::findOrFail($id)->delete();
     }
 
+    /**
+     * @param array $ids
+     * @return array<Item>
+     */
+    public function findManyByIds(array $ids): array
+    {
+        $items = EloquentItem::whereIn('id', $ids)
+            ->with($this->relations)
+            ->get();
+
+        return $items->map(fn (EloquentItem $m) => ItemMapper::toDomain($m))->toArray();
+    }
+
+    /**
+     * @param int $companyId
+     * @return array<Item>
+     */
+    public function getPosCatalog(int $companyId): array
+    {
+        $items = EloquentItem::query()
+            ->where('company_id', $companyId)
+            ->where('type', 'physical')
+            ->where('is_active', true)
+            ->with($this->relations)
+            ->get();
+
+        return $items->map(fn (EloquentItem $m) => ItemMapper::toDomain($m))->toArray();
+    }
+
     private function syncTaxes(EloquentItem $model, ?array $taxIds): void
     {
         if ($taxIds === null) {

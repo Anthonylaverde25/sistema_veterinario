@@ -15,4 +15,16 @@ interface ItemRepositoryInterface
     public function show(int $id): ?Item;
 
     public function index(): array;
+
+    /**
+     * @param array $ids
+     * @return array<Item>
+     */
+    public function findManyByIds(array $ids): array;
+
+    /**
+     * @param int $companyId
+     * @return array<Item>
+     */
+    public function getPosCatalog(int $companyId): array;
 }
