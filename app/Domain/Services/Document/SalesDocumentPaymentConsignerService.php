@@ -57,7 +57,14 @@ class SalesDocumentPaymentConsignerService
         // 4. Determinar y Actualizar el nuevo estado de la Factura
         // Comparamos el monto consignado contra el total propio de la factura hijo
         $isFullPayment = round($amountToConsign, 2) >= round($target->getTotal(), 2);
-        $newStatus = $isFullPayment ? 'collected' : 'partially_collected';
+        
+        $operation = $target->getOperation() ?? 'sale';
+
+        if ($operation === 'purchase') {
+            $newStatus = $isFullPayment ? 'paid' : 'partially_paid';
+        } else {
+            $newStatus = $isFullPayment ? 'collected' : 'partially_collected';
+        }
 
         $updatedTarget = $target->updateFrom(new \App\Domain\Entities\Document\DTOs\UpdateDocumentData(
             status_key: $newStatus

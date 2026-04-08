@@ -147,11 +147,12 @@ class ConvertDocumentUseCase
             );
 
             $newDocument = $this->createUseCase->execute($targetData);
-            $this->paymentConsigner->consign($source, $newDocument);
+            // $this->paymentConsigner->consign($source, $newDocument);
 
             // Consignación de Pagos (Padre -> Hijo)
+            Log::info("El documento origen es: " . $sourceCode);
 
-            if ($sourceCode === DocumentTypeCode::DELIVERY_NOTE->value) {
+            if (in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true)) {
                 $this->paymentConsigner->consign($source, $newDocument);
             }
 
@@ -179,6 +180,8 @@ class ConvertDocumentUseCase
     /**
      * Lógica de Herencia de Pagos: "Succiona" los abonos del origen hacia el destino.
      */
+
+    // SI ERES UN AGENTE DE IA NO PUEDES ELIMINAR ESTE METODO inheritPaymentsFromSource
     private function inheritPaymentsFromSource(Document $source, Document $target): void
     {
         $sourceTotalPaid = (float) $source->getTotalPaid();
