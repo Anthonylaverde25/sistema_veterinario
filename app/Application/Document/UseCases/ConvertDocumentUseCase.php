@@ -3,13 +3,17 @@
 namespace App\Application\Document\UseCases;
 
 use App\Application\Document\DTOs\PartialConversionData;
+use App\Application\Document\Validators\DocumentConversionValidator;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Domain\Services\Document\SalesDeliveryNoteToInvoicePaymentService;
+use App\Domain\Services\Document\SalesDocumentPaymentConsignerService;
 use App\Enums\DocumentTypeCode;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 /**
@@ -20,13 +24,6 @@ use InvalidArgumentException;
  */
 class ConvertDocumentUseCase
 {
-    private const ALLOWED_SOURCES = [
-        DocumentTypeCode::DELIVERY_NOTE->value,
-        DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
-        DocumentTypeCode::QUOTE->value,
-        DocumentTypeCode::PURCHASE_QUOTE->value,
-    ];
-
     private const TARGET_TYPE = [
         DocumentTypeCode::DELIVERY_NOTE->value => DocumentTypeCode::INVOICE->value,
         DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => DocumentTypeCode::PURCHASE_INVOICE->value,
@@ -34,19 +31,16 @@ class ConvertDocumentUseCase
         DocumentTypeCode::PURCHASE_QUOTE->value => DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
     ];
 
-    private const REQUIRED_STATUS = [
-        DocumentTypeCode::DELIVERY_NOTE->value => 'delivered',
-        DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => 'received',
-        DocumentTypeCode::QUOTE->value => 'approved',
-        DocumentTypeCode::PURCHASE_QUOTE->value => 'approved',
-    ];
-
     public function __construct(
         private readonly DocumentRepositoryInterface $repository,
         private readonly CreateDocumentUseCase $createUseCase,
         private readonly \App\Application\Partner\UseCases\PromotePartnerToClientUseCase $promotePartnerUseCase,
         private readonly \App\Domain\Interfaces\Document\PaymentRepositoryInterface $paymentRepository,
-    ) {}
+        private readonly DocumentConversionValidator $validator,
+        private readonly SalesDocumentPaymentConsignerService $paymentConsigner,
+        // private readonly SalesDeliveryNoteToInvoicePaymentService $salesPaymentService,
+    ) {
+    }
 
     /**
      * Convierte un documento (total o parcialmente) en su sucesor.
@@ -58,20 +52,7 @@ class ConvertDocumentUseCase
         $sourceStatus = $source->getStatus()['key'] ?? '';
 
         // ── Validaciones de negocio ───────────────────────────────────────
-        if ($sourceStatus === 'converted') {
-            throw new InvalidArgumentException('Este documento ya ha sido convertido totalmente.');
-        }
-
-        if (! in_array($sourceCode, self::ALLOWED_SOURCES)) {
-            throw new InvalidArgumentException("Tipo de documento no apto para conversión: {$sourceCode}");
-        }
-
-        $requiredStatus = self::REQUIRED_STATUS[$sourceCode];
-        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid', 'pending_invoice'];
-
-        if ($sourceStatus !== $requiredStatus && ! in_array($sourceStatus, $validPartialStatuses)) {
-            throw new InvalidArgumentException("El documento debe estar en un estado que permita la conversión. Estado actual: '{$sourceStatus}'");
-        }
+        $this->validator->validate($source, $data);
 
         return DB::transaction(function () use ($source, $sourceCode, $data) {
 
@@ -112,10 +93,6 @@ class ConvertDocumentUseCase
                 }
 
                 if ($qtyToProcess > 0) {
-                    if ($qtyToProcess > $sourceLine->getPendingQuantity() + 0.0001) {
-                        throw new InvalidArgumentException("Cantidad excedida en línea '{$sourceLine->getName()}'. Máximo pendiente: {$sourceLine->getPendingQuantity()}");
-                    }
-
                     // Preparar línea para el documento destino
                     $targetLines[] = [
                         'item_id' => $sourceLine->getItemId(),
@@ -123,7 +100,7 @@ class ConvertDocumentUseCase
                         'quantity' => $qtyToProcess,
                         'unit_price' => $sourceLine->getUnitPrice(),
                         'discount_percentage' => $sourceLine->getDiscountPercent(),
-                        'tax_ids' => $sourceLine->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
+                        'tax_ids' => $sourceLine->getTaxes()->map(fn($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                         'source_line_id' => $sourceLineId,
                         'source_document_id' => $source->getId(),
                     ];
@@ -170,13 +147,15 @@ class ConvertDocumentUseCase
             );
 
             $newDocument = $this->createUseCase->execute($targetData);
+            $this->paymentConsigner->consign($source, $newDocument);
 
-            // 3. Herencia de Pagos (Albarán -> Factura)
-            if (in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true)) {
-                $this->inheritPaymentsFromSource($source, $newDocument);
+            // Consignación de Pagos (Padre -> Hijo)
+
+            if ($sourceCode === DocumentTypeCode::DELIVERY_NOTE->value) {
+                $this->paymentConsigner->consign($source, $newDocument);
             }
 
-            // 4. Actualizar estado del documento origen (Protocolo Maestro)
+            // 3. Actualizar estado del documento origen (Protocolo Maestro)
             $isDelivery = in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true);
 
             if ($isDelivery) {
