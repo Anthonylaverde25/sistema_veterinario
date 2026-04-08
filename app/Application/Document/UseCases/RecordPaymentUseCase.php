@@ -16,7 +16,8 @@ class RecordPaymentUseCase
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository,
         private readonly ConvertDocumentUseCase $convertDocumentUseCase
-    ) {}
+    ) {
+    }
 
     public function execute(int $documentId, CreatePaymentData $data): DocumentPaymentEntity
     {
@@ -30,7 +31,7 @@ class RecordPaymentUseCase
             $tempRemaining = $totalAmount;
 
             // 1. CASO MANUAL (El usuario envió alocaciones específicas)
-            if (! empty($data->allocations)) {
+            if (!empty($data->allocations)) {
                 foreach ($data->allocations as $alloc) {
                     if ($tempRemaining <= 0) {
                         break;
@@ -50,7 +51,7 @@ class RecordPaymentUseCase
                             'amount' => $amountToApply,
                         ];
 
-                        $cascadedInvoicesInfo[] = '#'.($childInvoice->getNumberSerie() ?? $childInvoice->getId()).' (M)';
+                        $cascadedInvoicesInfo[] = '#' . ($childInvoice->getNumberSerie() ?? $childInvoice->getId()) . ' (M)';
                         $tempRemaining -= $amountToApply;
                     }
                 }
@@ -69,7 +70,7 @@ class RecordPaymentUseCase
                     $amountToApply = min($tempRemaining, $invoiceBalance);
 
                     if ($amountToApply > 0) {
-                        $cascadedInvoicesInfo[] = '#'.($invoice->getNumberSerie() ?? $invoice->getId());
+                        $cascadedInvoicesInfo[] = '#' . ($invoice->getNumberSerie() ?? $invoice->getId());
                         $distributionPlan[] = [
                             'invoice' => $invoice,
                             'amount' => $amountToApply,
@@ -79,50 +80,50 @@ class RecordPaymentUseCase
                 }
 
                 // 2.2. FACTURACIÓN PROACTIVA: SOLO si el pago completa el 100% del Albarán
-                $totalPaidAfterThis = (float) $this->paymentRepository->getTotalPaidByDocumentId($documentId) + $totalAmount;
-                $isFullPaymentNow = round($totalPaidAfterThis, 2) >= round($document->getTotal(), 2);
+                // $totalPaidAfterThis = (float) $this->paymentRepository->getTotalPaidByDocumentId($documentId) + $totalAmount;
+                // $isFullPaymentNow = round($totalPaidAfterThis, 2) >= round($document->getTotal(), 2);
 
-                if ($isFullPaymentNow && $tempRemaining > 0) {
-                    $hasPendingLines = false;
-                    foreach ($document->getLines() as $line) {
-                        if ($line->getPendingQuantity() > 0) {
-                            $hasPendingLines = true;
-                            break;
-                        }
-                    }
+                // if ($isFullPaymentNow && $tempRemaining > 0) {
+                //     $hasPendingLines = false;
+                //     foreach ($document->getLines() as $line) {
+                //         if ($line->getPendingQuantity() > 0) {
+                //             $hasPendingLines = true;
+                //             break;
+                //         }
+                //     }
 
-                    if ($hasPendingLines) {
-                        // Crear la factura final por lo que queda del albarán
-                        $conversionData = new PartialConversionData(
-                            source_id: $documentId,
-                            lines: [], // Vacío = todo lo pendiente
-                            status_key: 'issued', // Factura emitida
-                            created_by: Auth::id(),
-                        );
+                //     if ($hasPendingLines) {
+                //         // Crear la factura final por lo que queda del albarán
+                //         $conversionData = new PartialConversionData(
+                //             source_id: $documentId,
+                //             lines: [], // Vacío = todo lo pendiente
+                //             status_key: 'issued', // Factura emitida
+                //             created_by: Auth::id(),
+                //         );
 
-                        $newInvoice = $this->convertDocumentUseCase->execute($conversionData);
+                //         $newInvoice = $this->convertDocumentUseCase->execute($conversionData);
 
-                        // Agregar esta nueva factura al plan de pagos
-                        $invoiceBalance = (float) $newInvoice->getBalance();
-                        $amountToApply = min($tempRemaining, $invoiceBalance);
+                //         // Agregar esta nueva factura al plan de pagos
+                //         $invoiceBalance = (float) $newInvoice->getBalance();
+                //         $amountToApply = min($tempRemaining, $invoiceBalance);
 
-                        if ($amountToApply > 0) {
-                            $cascadedInvoicesInfo[] = '#'.($newInvoice->getNumberSerie() ?? $newInvoice->getId());
-                            $distributionPlan[] = [
-                                'invoice' => $newInvoice,
-                                'amount' => $amountToApply,
-                            ];
-                            $tempRemaining -= $amountToApply;
-                        }
-                    }
-                }
+                //         if ($amountToApply > 0) {
+                //             $cascadedInvoicesInfo[] = '#'.($newInvoice->getNumberSerie() ?? $newInvoice->getId());
+                //             $distributionPlan[] = [
+                //                 'invoice' => $newInvoice,
+                //                 'amount' => $amountToApply,
+                //             ];
+                //             $tempRemaining -= $amountToApply;
+                //         }
+                //     }
+                // }
             }
 
             // 3. Construir Nota de Trazabilidad para el Albarán
             $finalNotes = $data->notes ?? '';
-            if (! empty($cascadedInvoicesInfo)) {
-                $traceabilityNote = '[Concilió: '.implode(', ', $cascadedInvoicesInfo).']';
-                $finalNotes = empty($finalNotes) ? $traceabilityNote : $finalNotes.' '.$traceabilityNote;
+            if (!empty($cascadedInvoicesInfo)) {
+                $traceabilityNote = '[Concilió: ' . implode(', ', $cascadedInvoicesInfo) . ']';
+                $finalNotes = empty($finalNotes) ? $traceabilityNote : $finalNotes . ' ' . $traceabilityNote;
             }
 
             // 4. Registrar el pago completo en el documento de origen (Albarán)
@@ -154,7 +155,7 @@ class RecordPaymentUseCase
                     payment_date: $data->payment_date,
                     payment_method_id: $data->payment_method_id,
                     reference: "Cascada desde Albarán #{$document->getNumberSerie()}: {$data->reference}",
-                    notes: 'Pago distribuido '.(! empty($data->allocations) ? 'manualmente' : 'automáticamente').' desde el documento de origen.'
+                    notes: 'Pago distribuido ' . (!empty($data->allocations) ? 'manualmente' : 'automáticamente') . ' desde el documento de origen.'
                 );
 
                 $invoicePayment = DocumentPaymentEntity::create(
@@ -176,19 +177,19 @@ class RecordPaymentUseCase
     {
         /** @var \App\Models\Document|null $parent */
         $parent = \App\Models\Document::find($parentId);
-        if (! $parent) {
+        if (!$parent) {
             return [];
         }
 
         /** @var \Illuminate\Database\Eloquent\Collection<\App\Models\Document> $successors */
         $successors = $parent->successors()
             ->withSum('payments', 'amount')
-            ->whereHas('documentType', fn ($q) => $q->whereIn('code', ['INV', 'PINV']))
+            ->whereHas('documentType', fn($q) => $q->whereIn('code', ['INV', 'PINV']))
             ->get();
 
         return $successors
-            ->map(fn (\Illuminate\Database\Eloquent\Model $doc) => \App\Infrastructure\Persistence\Mappers\Document\DocumentMapper::toDomain($doc))
-            ->filter(fn ($doc) => $doc->getBalance() > 0)
+            ->map(fn(\Illuminate\Database\Eloquent\Model $doc) => \App\Infrastructure\Persistence\Mappers\Document\DocumentMapper::toDomain($doc))
+            ->filter(fn($doc) => $doc->getBalance() > 0)
             ->toArray();
     }
 
@@ -231,7 +232,8 @@ class RecordPaymentUseCase
                 return 'invoiced';
             }
 
-            return $isFullPayment ? 'invoiced' : 'pending_invoice';
+            // return $isFullPayment ? 'invoiced' : 'pending_invoice';
+            return 'pending_invoice';
         }
 
         if ($isFullPayment) {
