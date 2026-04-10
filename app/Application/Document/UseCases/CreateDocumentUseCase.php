@@ -6,6 +6,7 @@ use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Events\DocumentCreated;
 use App\Enums\DocumentTypeCode;
 use Illuminate\Support\Facades\DB;
 
@@ -50,6 +51,9 @@ class CreateDocumentUseCase
                     }
                 }
             }
+
+            // 3. Disparar evento de creación para broadcasting en tiempo real
+            event(new DocumentCreated($createdDocument));
 
             return $createdDocument;
         });

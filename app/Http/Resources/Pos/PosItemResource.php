@@ -43,7 +43,7 @@ class PosItemResource extends JsonResource
                 return [
                     'id' => method_exists($tax, 'getId') ? $tax->getId() : $tax->id,
                     'name' => method_exists($tax, 'getName') ? $tax->getName() : $tax->name,
-                    'rate' => (float) (method_exists($tax, 'getRate') ? $tax->getRate() : $tax->rate),
+                    'rate' => (float) (method_exists($tax, 'getPercentage') ? $tax->getPercentage() : ($tax->percentage ?? 0)),
                 ];
             }, $this->resource->getTaxRates()),
         ];
