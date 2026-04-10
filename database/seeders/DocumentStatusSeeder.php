@@ -126,6 +126,13 @@ class DocumentStatusSeeder extends Seeder
                 $statusIds['converted'] ?? null,
                 $statusIds['cancelled'] ?? null,
             ])),
+            'TKT' => array_values(array_filter([
+                $statusIds['draft'] ?? null,
+                $statusIds['issued'] ?? null,
+                $statusIds['collected'] ?? null,
+                $statusIds['invoiced'] ?? null,
+                $statusIds['cancelled'] ?? null,
+            ])),
         ];
 
         $documentTypes = DocumentType::all();

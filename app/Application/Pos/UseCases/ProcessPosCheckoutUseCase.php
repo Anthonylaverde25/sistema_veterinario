@@ -2,6 +2,8 @@
 
 namespace App\Application\Pos\UseCases;
 
+use App\Application\Document\UseCases\RecordPaymentUseCase;
+use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
 use App\Application\Document\Services\DocumentService;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
@@ -13,7 +15,8 @@ class ProcessPosCheckoutUseCase
 {
     public function __construct(
         private readonly DocumentService $documentService,
-        private readonly ItemRepositoryInterface $itemRepository
+        private readonly ItemRepositoryInterface $itemRepository,
+        private readonly RecordPaymentUseCase $recordPaymentUseCase
     ) {}
 
     public function execute(array $data): Document
@@ -67,6 +70,19 @@ class ProcessPosCheckoutUseCase
         );
 
         // 5. Crear el documento usando el motor central del ERP
-        return $this->documentService->create($documentData);
+        $document = $this->documentService->create($documentData);
+
+        // 6. Registrar el pago automático para el Ticket del POS
+        $paymentData = new CreatePaymentData(
+            amount: $document->getTotal(),
+            payment_date: now()->toDateString(),
+            payment_method_id: $data['payment_method_id'],
+            reference: 'POS Ticket Payment',
+            notes: 'Cobro automático desde terminal POS.'
+        );
+
+        $this->recordPaymentUseCase->execute($document->getId(), $paymentData);
+
+        return $document;
     }
 }

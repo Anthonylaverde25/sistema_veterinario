@@ -154,12 +154,20 @@ class ConvertDocumentUseCase
             // Consignación de Pagos (Padre -> Hijo)
             Log::info("El documento origen es: " . $sourceCode);
 
-            if (in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true)) {
+            if (in_array($sourceCode, [
+                DocumentTypeCode::DELIVERY_NOTE->value, 
+                DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
+                DocumentTypeCode::TICKET->value
+            ], true)) {
                 $this->paymentConsigner->consign($source, $newDocument);
             }
 
             // 3. Actualizar estado del documento origen (Protocolo Maestro)
-            $isDelivery = in_array($sourceCode, [DocumentTypeCode::DELIVERY_NOTE->value, DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value], true);
+            $isDelivery = in_array($sourceCode, [
+                DocumentTypeCode::DELIVERY_NOTE->value, 
+                DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
+                DocumentTypeCode::TICKET->value
+            ], true);
 
             if ($isDelivery) {
                 // Si es un Albarán, el flujo es: Entregado -> Pendiente de Facturar (si es parcial) -> Facturado (si es total)

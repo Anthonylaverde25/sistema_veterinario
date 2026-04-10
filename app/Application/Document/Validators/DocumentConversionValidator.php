@@ -48,7 +48,7 @@ class DocumentConversionValidator
 
         // 3. Regla: Estado actual permitido
         $requiredStatus = self::REQUIRED_STATUS[$sourceCode] ?? null;
-        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid', 'pending_invoice'];
+        $validPartialStatuses = ['partially_converted', 'partially_collected', 'partially_paid', 'pending_invoice', 'collected'];
 
         if ($sourceStatus !== $requiredStatus && ! in_array($sourceStatus, $validPartialStatuses)) {
             throw new InvalidArgumentException("El documento debe estar en un estado que permita la conversión. Estado actual: '{$sourceStatus}'");
