@@ -53,12 +53,13 @@ class ProcessPosCheckoutUseCase
         // 4. Preparar el DTO para el servicio de documentos
         $documentData = new CreateDocumentData(
             company_id: $companyId,
-            document_type_code: DocumentTypeCode::TICKET->value,
+            document_type_code: $data['document_type_code'] ?? DocumentTypeCode::TICKET->value,
             item_type: 'product',
-            partner_id: null,
+            partner_id: $data['partner_id'] ?? null,
             issue_date: now()->format('Y-m-d'),
             lines: $lines,
             created_by: $user->id,
+            number_series_id: $data['number_series_id'] ?? null,
             status_key: 'issued',
             is_issued_flag: true,
             notes: $data['notes'] ?? 'POS Transaction',

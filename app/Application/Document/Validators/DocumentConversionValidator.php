@@ -2,6 +2,7 @@
 
 namespace App\Application\Document\Validators;
 
+use App\Application\Document\DTOs\PartialConversionData;
 use App\Domain\Entities\Document\Document;
 use App\Enums\DocumentTypeCode;
 use InvalidArgumentException;
@@ -16,6 +17,7 @@ class DocumentConversionValidator
         DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
         DocumentTypeCode::QUOTE->value,
         DocumentTypeCode::PURCHASE_QUOTE->value,
+        DocumentTypeCode::TICKET->value,
     ];
 
     private const REQUIRED_STATUS = [
@@ -23,12 +25,13 @@ class DocumentConversionValidator
         DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => 'received',
         DocumentTypeCode::QUOTE->value => 'approved',
         DocumentTypeCode::PURCHASE_QUOTE->value => 'approved',
+        DocumentTypeCode::TICKET->value => 'issued',
     ];
 
     /**
      * Valida si el documento origen y los datos de conversión son aptos para proceder.
      */
-    public function validate(\App\Domain\Entities\Document\Document $source, \App\Application\Document\DTOs\PartialConversionData $data): void
+    public function validate(Document $source, PartialConversionData $data): void
     {
         $sourceCode = $source->getDocumentTypeCode();
         $sourceStatus = $source->getStatus()['key'] ?? '';

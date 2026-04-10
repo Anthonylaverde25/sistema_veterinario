@@ -29,6 +29,8 @@ class ConvertDocumentUseCase
         DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value => DocumentTypeCode::PURCHASE_INVOICE->value,
         DocumentTypeCode::QUOTE->value => DocumentTypeCode::DELIVERY_NOTE->value,
         DocumentTypeCode::PURCHASE_QUOTE->value => DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
+        DocumentTypeCode::TICKET->value => DocumentTypeCode::INVOICE->value,
+
     ];
 
     public function __construct(
@@ -136,7 +138,7 @@ class ConvertDocumentUseCase
                 company_id: $source->getCompanyId(),
                 document_type_code: $targetTypeCode,
                 item_type: $source->getItemType(),
-                partner_id: $source->getPartnerId(),
+                partner_id: $data->partner_id ?? $source->getPartnerId(),
                 issue_date: now()->toDateString(),
                 lines: $targetLines,
                 created_by: $data->created_by,

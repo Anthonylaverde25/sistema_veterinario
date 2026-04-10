@@ -21,6 +21,9 @@ class StorePosTicketRequest extends FormRequest
             'items.*.discount_percent' => 'nullable|numeric|min:0|max:100',
             'payment_method_id' => 'required|integer|exists:payment_methods,id',
             'notes' => 'nullable|string|max:500',
+            'number_series_id' => 'nullable|integer',
+            'document_type_code' => 'nullable|string',
+            'partner_id' => 'nullable|integer|exists:partners,id',
         ];
     }
 }
