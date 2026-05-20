@@ -41,8 +41,7 @@ class ConvertDocumentUseCase
         private readonly DocumentConversionValidator $validator,
         private readonly SalesDocumentPaymentConsignerService $paymentConsigner,
         // private readonly SalesDeliveryNoteToInvoicePaymentService $salesPaymentService,
-    ) {
-    }
+    ) {}
 
     /**
      * Convierte un documento (total o parcialmente) en su sucesor.
@@ -102,7 +101,7 @@ class ConvertDocumentUseCase
                         'quantity' => $qtyToProcess,
                         'unit_price' => $sourceLine->getUnitPrice(),
                         'discount_percentage' => $sourceLine->getDiscountPercent(),
-                        'tax_ids' => $sourceLine->getTaxes()->map(fn($t) => $t->getTaxRateId())->filter()->values()->toArray(),
+                        'tax_ids' => $sourceLine->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                         'source_line_id' => $sourceLineId,
                         'source_document_id' => $source->getId(),
                     ];
@@ -152,21 +151,21 @@ class ConvertDocumentUseCase
             // $this->paymentConsigner->consign($source, $newDocument);
 
             // Consignación de Pagos (Padre -> Hijo)
-            Log::info("El documento origen es: " . $sourceCode);
+            Log::info('El documento origen es: '.$sourceCode);
 
             if (in_array($sourceCode, [
-                DocumentTypeCode::DELIVERY_NOTE->value, 
+                DocumentTypeCode::DELIVERY_NOTE->value,
                 DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
-                DocumentTypeCode::TICKET->value
+                DocumentTypeCode::TICKET->value,
             ], true)) {
                 $this->paymentConsigner->consign($source, $newDocument);
             }
 
             // 3. Actualizar estado del documento origen (Protocolo Maestro)
             $isDelivery = in_array($sourceCode, [
-                DocumentTypeCode::DELIVERY_NOTE->value, 
+                DocumentTypeCode::DELIVERY_NOTE->value,
                 DocumentTypeCode::PURCHASE_DELIVERY_NOTE->value,
-                DocumentTypeCode::TICKET->value
+                DocumentTypeCode::TICKET->value,
             ], true);
 
             if ($isDelivery) {
@@ -201,7 +200,7 @@ class ConvertDocumentUseCase
 
         // Calcular cuánto del pago del origen ya ha sido consumido por otros sucesores (facturas previas)
         $alreadyInherited = collect($source->getSuccessors())
-            ->filter(fn($child) => in_array($child['document_type_code'], [DocumentTypeCode::INVOICE->value, DocumentTypeCode::PURCHASE_INVOICE->value]))
+            ->filter(fn ($child) => in_array($child['document_type_code'], [DocumentTypeCode::INVOICE->value, DocumentTypeCode::PURCHASE_INVOICE->value]))
             ->sum('total_paid');
 
         $availableToInherit = max(0, $sourceTotalPaid - $alreadyInherited);
@@ -215,8 +214,8 @@ class ConvertDocumentUseCase
                     amount: $amountToInherit,
                     payment_date: now()->toDateString(),
                     payment_method_id: null, // Compensación interna
-                    reference: "Compensación automática desde Albarán #" . ($source->getNumberSerie() ?? $source->getId()),
-                    notes: "Pago heredado del documento origen durante la certificación por líneas."
+                    reference: 'Compensación automática desde Albarán #'.($source->getNumberSerie() ?? $source->getId()),
+                    notes: 'Pago heredado del documento origen durante la certificación por líneas.'
                 );
 
                 $payment = \App\Domain\Entities\Payment\DocumentPayment::create(
@@ -229,7 +228,7 @@ class ConvertDocumentUseCase
                 $this->paymentRepository->create($payment);
 
                 // IMPORTANTE: Al heredar el pago, la factura podría cambiar su propio estado (ej: a Pagada)
-                // Esto se maneja en el RecordPaymentUseCase, pero aquí como es interno, 
+                // Esto se maneja en el RecordPaymentUseCase, pero aquí como es interno,
                 // el reload final en execute() ya traerá el balance y estado correcto.
             }
         }

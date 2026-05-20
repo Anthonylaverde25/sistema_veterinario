@@ -12,8 +12,8 @@ class PosItemController extends Controller
     public function index(Request $request, GetPosCatalogUseCase $useCase)
     {
         $companyId = $request->user()->active_company_id;
-        
-        if (!$companyId) {
+
+        if (! $companyId) {
             return response()->json(['message' => 'No active company found'], 400);
         }
 

@@ -2,8 +2,6 @@
 
 namespace App\Events;
 
-use App\Domain\Entities\Document\DocumentEntity;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -15,7 +13,9 @@ class DocumentCreated implements ShouldBroadcastNow
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $documentId;
+
     public $documentTypeCode;
+
     public $companyId;
 
     /**
@@ -39,7 +39,7 @@ class DocumentCreated implements ShouldBroadcastNow
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('company.' . $this->companyId),
+            new PrivateChannel('company.'.$this->companyId),
         ];
     }
 

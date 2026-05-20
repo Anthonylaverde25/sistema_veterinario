@@ -12,7 +12,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class PosItemResource extends JsonResource
 {
     /**
-     * @param Request $request
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -38,7 +37,7 @@ class PosItemResource extends JsonResource
                         'rate' => (float) $tax['rate'],
                     ];
                 }
-                
+
                 // Si es un objeto (Entidad TaxRate)
                 return [
                     'id' => method_exists($tax, 'getId') ? $tax->getId() : $tax->id,

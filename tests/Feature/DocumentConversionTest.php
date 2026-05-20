@@ -176,7 +176,7 @@ class DocumentConversionTest extends TestCase
         // 3. Assertions
         $response->assertStatus(201);
         $delivery->refresh();
-        $this->assertEquals('partially_collected', $delivery->status->key);
+        $this->assertEquals('pending_invoice', $delivery->status->key);
     }
 
     /** @test */
@@ -235,5 +235,92 @@ class DocumentConversionTest extends TestCase
         foreach ($lines as $line) {
             $this->assertEquals($line->quantity, $line->processed_quantity);
         }
+    }
+
+    /** @test */
+    public function it_transfers_payments_when_converting_a_ticket_to_invoice()
+    {
+        // 1. Setup: Create a POS Ticket (TKT)
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        Currency::factory()->create(['id' => 1]);
+
+        $paymentMethod = \App\Models\PaymentMethod::create([
+            'company_id' => $this->company->id,
+            'name' => 'Cash',
+            'type' => 'cash',
+        ]);
+
+        $ticket = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'TKT')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => DocumentStatus::where('key', 'issued')->first()->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+        ]);
+        $ticket->refresh();
+
+        DocumentLine::create([
+            'document_id' => $ticket->id,
+            'name' => 'POS Item',
+            'quantity' => 1,
+            'unit_price' => 50,
+            'line_subtotal' => 50,
+            'line_taxable_base' => 50,
+            'line_total' => 50,
+        ]);
+
+        // Record a payment for the Ticket (as POS Checkout does)
+        $ticket->payments()->create([
+            'company_id' => $this->company->id,
+            'amount' => 50.00,
+            'payment_date' => now()->toDateString(),
+            'payment_method_id' => $paymentMethod->id,
+            'reference' => 'POS Ticket Payment',
+            'notes' => 'Cobro automático desde terminal POS.',
+            'created_by' => $this->user->id,
+        ]);
+
+        // Verify the payment exists on the ticket
+        $this->assertEquals(50.00, $ticket->payments()->sum('amount'));
+
+        // 2. Action: Convert the ticket to Invoice (INV)
+        $invoiceSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'INV')->first()->id,
+            'serie' => 'FAC',
+            'year' => 2024,
+            'current_number' => 0,
+        ]);
+
+        $payload = [
+            'number_series_id' => $invoiceSeries->id,
+            'status_key' => 'issued',
+        ];
+
+        $response = $this->postJson("/api/documents/{$ticket->id}/convert", $payload);
+
+        // 3. Assertions
+        $response->assertStatus(201);
+
+        // Ticket origin should be 'invoiced'
+        $ticket->refresh();
+        $this->assertEquals('invoiced', $ticket->status->key);
+
+        // The Invoice should be created and marked as 'collected' (paid)
+        $invoiceId = $response->json('data.id');
+        $invoice = Document::findOrFail($invoiceId);
+        $this->assertEquals('collected', $invoice->status->key);
+
+        // Verify database: the payment has been transferred to the invoice, NOT duplicated
+        $this->assertDatabaseCount('document_payments', 1);
+        $this->assertDatabaseHas('document_payments', [
+            'document_id' => $invoiceId,
+            'amount' => 50.00,
+        ]);
+
+        // The ticket should now have 0 payments in database
+        $this->assertEquals(0, $ticket->payments()->count());
     }
 }

@@ -18,8 +18,6 @@ class PosAuthController extends Controller
 
     /**
      * Generar un token de lanzamiento de un solo uso para la sesión POS.
-     *
-     * @return JsonResponse
      */
     public function generateLaunchToken(Request $request): JsonResponse
     {
@@ -32,8 +30,6 @@ class PosAuthController extends Controller
 
     /**
      * Autenticar al POS usando el token de lanzamiento.
-     *
-     * @return AuthResource|JsonResponse
      */
     public function authenticateWithToken(Request $request): AuthResource|JsonResponse
     {

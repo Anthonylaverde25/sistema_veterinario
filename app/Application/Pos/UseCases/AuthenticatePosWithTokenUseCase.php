@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Cache;
 class AuthenticatePosWithTokenUseCase
 {
     /**
-     * @param string $launchToken
      * @return array{user: UserEntity, token: string}|null
      */
     public function execute(string $launchToken): ?array

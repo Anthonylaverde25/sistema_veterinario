@@ -16,8 +16,7 @@ class SalesDeliveryNoteToInvoicePaymentService
     public function __construct(
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository
-    ) {
-    }
+    ) {}
 
     /**
      * Punto de entrada para heredar pagos en el flujo de ventas.
@@ -26,8 +25,6 @@ class SalesDeliveryNoteToInvoicePaymentService
     {
         $sourcePayments = $this->paymentRepository->getByDocumentId($source->getId());
         $sourceTotal = $source->getTotal();
-
-
 
         Log::info("SalesConversion: Procesando pagos de Albarán #{$source->getId()} hacia Factura #{$target->getId()}");
 

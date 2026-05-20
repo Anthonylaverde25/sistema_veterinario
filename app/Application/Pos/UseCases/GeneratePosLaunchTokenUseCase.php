@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 class GeneratePosLaunchTokenUseCase
 {
     /**
-     * @param UserModel $user
      * @return array{launch_token: string, expires_in: int}
      */
     public function execute(UserModel $user): array

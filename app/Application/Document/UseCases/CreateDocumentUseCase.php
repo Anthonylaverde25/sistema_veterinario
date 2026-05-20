@@ -6,8 +6,8 @@ use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
-use App\Events\DocumentCreated;
 use App\Enums\DocumentTypeCode;
+use App\Events\DocumentCreated;
 use Illuminate\Support\Facades\DB;
 
 /**

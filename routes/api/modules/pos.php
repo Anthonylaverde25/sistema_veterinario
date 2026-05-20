@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Pos\PosItemController;
 use App\Http\Controllers\Api\V1\Pos\PosCheckoutController;
+use App\Http\Controllers\Api\V1\Pos\PosItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pos')->group(function () {

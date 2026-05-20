@@ -16,8 +16,7 @@ class RecordPaymentUseCase
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository,
         private readonly ConvertDocumentUseCase $convertDocumentUseCase
-    ) {
-    }
+    ) {}
 
     public function execute(int $documentId, CreatePaymentData $data): DocumentPaymentEntity
     {
@@ -31,7 +30,7 @@ class RecordPaymentUseCase
             $tempRemaining = $totalAmount;
 
             // 1. CASO MANUAL (El usuario envió alocaciones específicas)
-            if (!empty($data->allocations)) {
+            if (! empty($data->allocations)) {
                 foreach ($data->allocations as $alloc) {
                     if ($tempRemaining <= 0) {
                         break;
@@ -51,7 +50,7 @@ class RecordPaymentUseCase
                             'amount' => $amountToApply,
                         ];
 
-                        $cascadedInvoicesInfo[] = '#' . ($childInvoice->getNumberSerie() ?? $childInvoice->getId()) . ' (M)';
+                        $cascadedInvoicesInfo[] = '#'.($childInvoice->getNumberSerie() ?? $childInvoice->getId()).' (M)';
                         $tempRemaining -= $amountToApply;
                     }
                 }
@@ -70,7 +69,7 @@ class RecordPaymentUseCase
                     $amountToApply = min($tempRemaining, $invoiceBalance);
 
                     if ($amountToApply > 0) {
-                        $cascadedInvoicesInfo[] = '#' . ($invoice->getNumberSerie() ?? $invoice->getId());
+                        $cascadedInvoicesInfo[] = '#'.($invoice->getNumberSerie() ?? $invoice->getId());
                         $distributionPlan[] = [
                             'invoice' => $invoice,
                             'amount' => $amountToApply,
@@ -121,14 +120,14 @@ class RecordPaymentUseCase
 
             // 3. Construir Nota de Trazabilidad para el Albarán
             $finalNotes = $data->notes ?? '';
-            if (!empty($cascadedInvoicesInfo)) {
-                $traceabilityNote = '[Concilió: ' . implode(', ', $cascadedInvoicesInfo) . ']';
-                $finalNotes = empty($finalNotes) ? $traceabilityNote : $finalNotes . ' ' . $traceabilityNote;
+            if (! empty($cascadedInvoicesInfo)) {
+                $traceabilityNote = '[Concilió: '.implode(', ', $cascadedInvoicesInfo).']';
+                $finalNotes = empty($finalNotes) ? $traceabilityNote : $finalNotes.' '.$traceabilityNote;
             }
 
             // 4. Registrar el pago completo en el documento de origen (Albarán)
             $finalPaymentData = new CreatePaymentData(
-                amount: $totalAmount,
+                amount: $tempRemaining,
                 payment_date: $data->payment_date,
                 payment_method_id: $data->payment_method_id,
                 reference: $data->reference,
@@ -143,7 +142,7 @@ class RecordPaymentUseCase
             );
 
             $mainPayment = $this->paymentRepository->create($payment);
-            $this->updateDocumentStatus($document, $totalAmount);
+            $this->updateDocumentStatus($document, $tempRemaining);
 
             // 5. Ejecutar Distribución hacia los documentos de destino (Cascada o Manual)
             foreach ($distributionPlan as $item) {
@@ -155,7 +154,7 @@ class RecordPaymentUseCase
                     payment_date: $data->payment_date,
                     payment_method_id: $data->payment_method_id,
                     reference: "Cascada desde Albarán #{$document->getNumberSerie()}: {$data->reference}",
-                    notes: 'Pago distribuido ' . (!empty($data->allocations) ? 'manualmente' : 'automáticamente') . ' desde el documento de origen.'
+                    notes: 'Pago distribuido '.(! empty($data->allocations) ? 'manualmente' : 'automáticamente').' desde el documento de origen.'
                 );
 
                 $invoicePayment = DocumentPaymentEntity::create(
@@ -177,19 +176,19 @@ class RecordPaymentUseCase
     {
         /** @var \App\Models\Document|null $parent */
         $parent = \App\Models\Document::find($parentId);
-        if (!$parent) {
+        if (! $parent) {
             return [];
         }
 
         /** @var \Illuminate\Database\Eloquent\Collection<\App\Models\Document> $successors */
         $successors = $parent->successors()
             ->withSum('payments', 'amount')
-            ->whereHas('documentType', fn($q) => $q->whereIn('code', ['INV', 'PINV']))
+            ->whereHas('documentType', fn ($q) => $q->whereIn('code', ['INV', 'PINV']))
             ->get();
 
         return $successors
-            ->map(fn(\Illuminate\Database\Eloquent\Model $doc) => \App\Infrastructure\Persistence\Mappers\Document\DocumentMapper::toDomain($doc))
-            ->filter(fn($doc) => $doc->getBalance() > 0)
+            ->map(fn (\Illuminate\Database\Eloquent\Model $doc) => \App\Infrastructure\Persistence\Mappers\Document\DocumentMapper::toDomain($doc))
+            ->filter(fn ($doc) => $doc->getBalance() > 0)
             ->toArray();
     }
 

@@ -12,8 +12,7 @@ class DocumentPaymentInheritanceService
     public function __construct(
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository
-    ) {
-    }
+    ) {}
 
     /**
      * Cáscara vacía para la futura lógica de herencia de pagos.
@@ -22,7 +21,6 @@ class DocumentPaymentInheritanceService
     {
 
         Log::info("DocumentPaymentInheritanceService: Iniciando vinculación entre Origen #{$source->getId()} y Destino #{$target->getId()}");
-
 
     }
 }

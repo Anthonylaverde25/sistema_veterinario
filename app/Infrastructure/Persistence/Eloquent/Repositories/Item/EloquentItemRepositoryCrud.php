@@ -78,7 +78,6 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
     }
 
     /**
-     * @param array $ids
      * @return array<Item>
      */
     public function findManyByIds(array $ids): array
@@ -91,7 +90,6 @@ class EloquentItemRepositoryCrud implements ItemRepositoryInterface
     }
 
     /**
-     * @param int $companyId
      * @return array<Item>
      */
     public function getPosCatalog(int $companyId): array

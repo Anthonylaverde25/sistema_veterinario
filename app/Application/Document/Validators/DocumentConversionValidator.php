@@ -70,7 +70,7 @@ class DocumentConversionValidator
 
         // 5. Regla: Obligatoriedad de Serie si se va a emitir la factura directamente
         if ($data->number_series_id === null && $data->status_key !== 'draft') {
-            // Nota: Aquí el caso de uso intenta buscar una por defecto, 
+            // Nota: Aquí el caso de uso intenta buscar una por defecto,
             // pero si no hay serie configurada para el tipo destino, CreateDocumentUseCase fallará.
         }
     }

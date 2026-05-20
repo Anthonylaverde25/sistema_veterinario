@@ -23,11 +23,11 @@ class PosCheckoutController extends Controller
                 ->additional(['message' => 'Ticket created successfully'])
                 ->response()
                 ->setStatusCode(201);
-                
+
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Error processing POS checkout',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }

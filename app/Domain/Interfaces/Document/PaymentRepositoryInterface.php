@@ -12,4 +12,6 @@ interface PaymentRepositoryInterface
     public function getByDocumentId(int $documentId): Collection;
 
     public function getTotalPaidByDocumentId(int $documentId): float;
+
+    public function reassociatePayments(int $sourceDocumentId, int $targetDocumentId): void;
 }

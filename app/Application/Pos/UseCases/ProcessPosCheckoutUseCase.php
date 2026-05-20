@@ -2,11 +2,11 @@
 
 namespace App\Application\Pos\UseCases;
 
-use App\Application\Document\UseCases\RecordPaymentUseCase;
-use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
 use App\Application\Document\Services\DocumentService;
+use App\Application\Document\UseCases\RecordPaymentUseCase;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
+use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
 use App\Domain\Interfaces\Item\ItemRepositoryInterface;
 use App\Enums\DocumentTypeCode;
 use App\Events\DocumentCreated;
@@ -18,8 +18,7 @@ class ProcessPosCheckoutUseCase
         private readonly DocumentService $documentService,
         private readonly ItemRepositoryInterface $itemRepository,
         private readonly RecordPaymentUseCase $recordPaymentUseCase
-    ) {
-    }
+    ) {}
 
     public function execute(array $data): Document
     {
@@ -31,14 +30,14 @@ class ProcessPosCheckoutUseCase
 
         // 2. Cargar todas las entidades de ítem en una sola consulta
         $items = $this->itemRepository->findManyByIds($itemIds);
-        $itemsMap = collect($items)->keyBy(fn($item) => $item->getId());
+        $itemsMap = collect($items)->keyBy(fn ($item) => $item->getId());
 
         // 3. Mapear líneas del carrito al formato de documentos usando las entidades cargadas
         $lines = array_map(function ($cartItem) use ($itemsMap) {
             $itemId = $cartItem['item_id'];
             $itemEntity = $itemsMap->get($itemId);
 
-            if (!$itemEntity) {
+            if (! $itemEntity) {
                 throw new \InvalidArgumentException("Item ID {$itemId} not found in catalog.");
             }
 
@@ -68,7 +67,7 @@ class ProcessPosCheckoutUseCase
             status_key: 'issued',
             is_issued_flag: true,
             notes: $data['notes'] ?? 'POS Transaction',
-            external_reference: 'POS-' . time(),
+            external_reference: 'POS-'.time(),
         );
 
         // 5. Crear el documento usando el motor central del ERP
