@@ -92,7 +92,7 @@ class Partner
             purchaseTaxes: $this->purchaseTaxes,
             rawRoles: $data->roles ?? null,
             rawAddresses: $data->addresses ?? null,
-            rawContacts: null,
+            rawContacts: $data->contacts ?? null,
             rawBankAccounts: $data->bankAccounts ?? null,
             rawSaleTaxIds: $data->sale_tax_ids ?? null,
             rawPurchaseTaxIds: $data->purchase_tax_ids ?? null,
