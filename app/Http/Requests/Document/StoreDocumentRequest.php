@@ -13,13 +13,21 @@ class StoreDocumentRequest extends FormRequest
 
     public function rules(): array
     {
+        $statusKey = $this->input('status_key');
+        $dueDateRule = 'nullable|date';
+
+        // Enforce that the due date cannot be earlier than the issue date for non-draft documents
+        if ($statusKey !== 'draft') {
+            $dueDateRule .= '|after_or_equal:issue_date';
+        }
+
         return [
             'document_type_code' => 'required|string|exists:document_types,code',
             'item_type' => 'nullable|string|in:product,service',
             'partner_id' => 'required|exists:partners,id',
             'number_series_id' => 'nullable|exists:number_series,id',
             'issue_date' => 'required|date',
-            'due_date' => 'nullable|date|after_or_equal:issue_date',
+            'due_date' => $dueDateRule,
             'number' => 'nullable|string',
             'external_reference' => 'nullable|string',
             'status_key' => 'nullable|string', // Validated in business logic / repository depending on document_type

@@ -13,11 +13,46 @@ class UpdateDocumentRequest extends FormRequest
 
     public function rules(): array
     {
+        $statusKey = $this->input('status_key');
+        $issueDate = $this->input('issue_date');
+
+        // Resolve document ID if needed to look up database values
+        $documentRoute = $this->route('document') ?? $this->route('id');
+        $documentId = $documentRoute instanceof \Illuminate\Database\Eloquent\Model
+            ? $documentRoute->getKey()
+            : $documentRoute;
+
+        if ($documentId) {
+            // Retrieve database record to fill missing fields in request
+            $dbRecord = \DB::table('documents')
+                ->leftJoin('document_statuses', 'documents.document_status_id', '=', 'document_statuses.id')
+                ->where('documents.id', $documentId)
+                ->select('documents.issue_date', 'documents.due_date', 'document_statuses.key as status_key')
+                ->first();
+            if ($dbRecord) {
+                if ($statusKey === null) {
+                    $statusKey = $dbRecord->status_key;
+                }
+                if ($issueDate === null) {
+                    $issueDate = $dbRecord->issue_date;
+                }
+                if (! $this->has('due_date') && $dbRecord->due_date !== null) {
+                    $this->merge(['due_date' => $dbRecord->due_date]);
+                }
+            }
+        }
+
+        $dueDateRule = 'nullable|date';
+        // Enforce that the due date cannot be earlier than the issue date for non-draft documents
+        if ($statusKey !== 'draft' && $issueDate) {
+            $dueDateRule .= '|after_or_equal:'.$issueDate;
+        }
+
         return [
             'item_type' => 'nullable|string|in:product,service',
             'partner_id' => 'nullable|exists:partners,id',
             'issue_date' => 'nullable|date',
-            'due_date' => 'nullable|date|after_or_equal:issue_date',
+            'due_date' => $dueDateRule,
             'status_key' => 'nullable|string',
             'external_reference' => 'nullable|string',
             'notes' => 'nullable|string',

@@ -172,4 +172,83 @@ class DocumentCrudTest extends TestCase
             'tax_amount' => 94.5,
         ]);
     }
+
+    public function test_due_date_validation_rules()
+    {
+        $documentType = DocumentType::factory()->create([
+            'code' => 'INV',
+            'module' => 'sales',
+        ]);
+
+        $draftStatus = \App\Models\DocumentStatus::where('key', 'draft')->first();
+        $issuedStatus = \App\Models\DocumentStatus::where('key', 'issued')->first();
+        $documentType->statuses()->sync([$draftStatus->id, $issuedStatus->id]);
+
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        $partner->addresses()->create([
+            'address' => 'Test Street 123',
+            'city' => 'Test City',
+            'country' => 'Test Country',
+            'is_primary' => true,
+        ]);
+
+        $numberSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $documentType->id,
+            'serie' => 'F2024',
+            'year' => 2024,
+            'current_number' => 10,
+        ]);
+
+        \App\Models\Currency::factory()->create(['id' => 1]);
+
+        // Base payload with invalid dates (due date earlier than issue date)
+        $invalidPayload = [
+            'document_type_code' => 'INV',
+            'partner_id' => $partner->id,
+            'issue_date' => '2026-05-21',
+            'due_date' => '2026-05-20', // earlier than issue_date
+            'number_series_id' => $numberSeries->id,
+            'currency_id' => 1,
+            'exchange_rate' => 1.0,
+            'status_key' => 'issued', // non-draft status
+            'notes' => 'Test due date validation',
+            'lines' => [
+                [
+                    'name' => 'Consulting Services',
+                    'quantity' => 1,
+                    'unit_price' => 100.00,
+                ],
+            ],
+        ];
+
+        // 1. Creating an issued document with invalid due date should fail validation (422)
+        $response = $this->postJson('/api/documents', $invalidPayload);
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['due_date']);
+
+        // 2. Creating a draft document with invalid due date should succeed (201)
+        $draftPayload = $invalidPayload;
+        $draftPayload['status_key'] = 'draft';
+        $response = $this->postJson('/api/documents', $draftPayload);
+        $response->assertStatus(201);
+        $documentId = $response->json('data.id');
+
+        // 3. Updating a draft document to keep invalid due date but setting status to 'issued' should fail validation (422)
+        $updatePayload = [
+            'status_key' => 'issued',
+            // issue_date and due_date are not sent, but will be resolved from DB
+        ];
+        $response = $this->putJson("/api/documents/{$documentId}", $updatePayload);
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['due_date']);
+
+        // 4. Updating a draft document to have valid due date and setting status to 'issued' should succeed (200)
+        $validUpdatePayload = [
+            'status_key' => 'issued',
+            'due_date' => '2026-05-25', // valid due date
+        ];
+        $response = $this->putJson("/api/documents/{$documentId}", $validUpdatePayload);
+        $response->assertStatus(200);
+    }
 }
