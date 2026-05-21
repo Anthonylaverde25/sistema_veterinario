@@ -63,8 +63,9 @@ class ItemCrudController extends Controller
                         return [
                             'id' => $tax->id,
                             'name' => $tax->name,
-                            'rate' => (float) $tax->rate,
+                            'rate' => (float) $tax->percentage,
                             'tax_type_id' => $tax->tax_type_id,
+                            'tax_type_code' => $tax->taxType?->code,
                             'operation' => $tax->taxType?->operation?->value ?? 'add',
                         ];
                     }),
