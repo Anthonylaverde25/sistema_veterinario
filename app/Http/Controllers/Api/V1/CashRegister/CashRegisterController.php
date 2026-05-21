@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\CashRegister;
 use App\Application\CashRegister\UseCases\CloseCashRegisterUseCase;
 use App\Application\CashRegister\UseCases\OpenCashRegisterUseCase;
 use App\Application\CashRegister\UseCases\RecordManualMovementUseCase;
+use App\Application\CashRegister\UseCases\ToggleMovementCheckedUseCase;
 use App\Domain\Entities\CashRegister\DTOs\CloseSessionData;
 use App\Domain\Entities\CashRegister\DTOs\CreateMovementData;
 use App\Domain\Entities\CashRegister\DTOs\OpenSessionData;
@@ -14,6 +15,7 @@ use App\Http\Requests\CashRegister\CloseSessionRequest;
 use App\Http\Requests\CashRegister\OpenSessionRequest;
 use App\Http\Requests\CashRegister\RecordMovementRequest;
 use App\Http\Requests\CashRegister\StoreCashRegisterRequest;
+use App\Http\Requests\CashRegister\ToggleMovementCheckedRequest;
 use App\Models\CashRegister as CashRegisterModel;
 use App\Models\CashRegisterSession as CashRegisterSessionModel;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +27,8 @@ class CashRegisterController extends Controller
         private readonly CashRegisterRepositoryInterface $cashRegisterRepository,
         private readonly OpenCashRegisterUseCase $openUseCase,
         private readonly CloseCashRegisterUseCase $closeUseCase,
-        private readonly RecordManualMovementUseCase $movementUseCase
+        private readonly RecordManualMovementUseCase $movementUseCase,
+        private readonly ToggleMovementCheckedUseCase $toggleCheckedUseCase
     ) {}
 
     public function index(): JsonResponse
@@ -100,35 +103,97 @@ class CashRegisterController extends Controller
             ]);
         }
 
-        // Obtener el modelo Eloquent para estadísticas
+        // Fetch Eloquent session model to calculate stats
         $sessionModel = CashRegisterSessionModel::with(['cashRegister', 'movements.paymentMethod'])->find($activeSession->id);
+        assert($sessionModel instanceof CashRegisterSessionModel);
 
         $inflows = (float) $sessionModel->movements()->where('direction', 'in')->sum('amount');
         $outflows = (float) $sessionModel->movements()->where('direction', 'out')->sum('amount');
 
         $calculatedBalance = $activeSession->opening_balance + $inflows - $outflows;
+        $balance = $calculatedBalance - $activeSession->opening_balance;
+        $balancePercentage = $activeSession->opening_balance > 0
+            ? ($balance / $activeSession->opening_balance) * 100
+            : 0.0;
 
-        $movementsSummary = $sessionModel->movements->map(fn ($m) => [
-            'id' => $m->id,
-            'amount' => (float) $m->amount,
-            'direction' => $m->direction,
-            'type' => $m->type,
-            'payment_id' => $m->payment_id,
-            'payment_method' => $m->paymentMethod ? $m->paymentMethod->name : null,
-            'notes' => $m->notes,
-            'created_at' => $m->created_at->format('Y-m-d H:i:s'),
-        ]);
+        /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\CashRegisterMovement> $movements */
+        $movements = $sessionModel->movements;
+
+        $pendingApprovals = $movements->where('checked', false)->count();
+
+        // Calculate flow and liquidity analytics grouped by hour
+        $hourlyData = [];
+        $openedAt = $sessionModel->opened_at;
+        $openingHour = $openedAt->format('H:00');
+        $hourlyData[$openingHour] = [
+            'name' => $openingHour,
+            'ingresos' => 0.0,
+            'egresos' => 0.0,
+        ];
+
+        foreach ($movements as $m) {
+            $hour = $m->created_at->format('H:00');
+            if (! isset($hourlyData[$hour])) {
+                $hourlyData[$hour] = [
+                    'name' => $hour,
+                    'ingresos' => 0.0,
+                    'egresos' => 0.0,
+                ];
+            }
+            if ($m->direction === 'in') {
+                $hourlyData[$hour]['ingresos'] += (float) $m->amount;
+            } elseif ($m->direction === 'out') {
+                $hourlyData[$hour]['egresos'] += (float) $m->amount;
+            }
+        }
+
+        ksort($hourlyData);
+
+        $runningBalance = (float) $activeSession->opening_balance;
+        $analytics = [];
+        foreach ($hourlyData as $data) {
+            $runningBalance += $data['ingresos'] - $data['egresos'];
+            $analytics[] = [
+                'name' => $data['name'],
+                'ingresos' => $data['ingresos'],
+                'egresos' => $data['egresos'],
+                'saldo_neto' => $runningBalance,
+            ];
+        }
+
+        $movementsSummary = $movements->map(function (\App\Models\CashRegisterMovement $m) {
+            $paymentMethod = $m->paymentMethod;
+
+            return [
+                'id' => $m->id,
+                'amount' => (float) $m->amount,
+                'direction' => $m->direction,
+                'type' => $m->type,
+                'payment_id' => $m->payment_id,
+                'payment_method' => ($paymentMethod instanceof \App\Models\PaymentMethod) ? $paymentMethod->name : null,
+                'notes' => $m->notes,
+                'created_at' => $m->created_at->format('Y-m-d H:i:s'),
+                'checked' => (bool) $m->checked,
+            ];
+        });
+
+        $cashRegister = $sessionModel->cashRegister;
+        assert($cashRegister instanceof \App\Models\CashRegister);
 
         return response()->json([
             'active' => true,
             'data' => [
                 'session' => $activeSession->toPrimitives(),
-                'cash_register_name' => $sessionModel->cashRegister->name,
+                'cash_register_name' => $cashRegister->name,
                 'summary' => [
                     'opening_balance' => $activeSession->opening_balance,
                     'total_inflows' => $inflows,
                     'total_outflows' => $outflows,
                     'calculated_balance' => $calculatedBalance,
+                    'balance' => $balance,
+                    'balance_percentage' => $balancePercentage,
+                    'pending_approvals' => $pendingApprovals,
+                    'analytics' => $analytics,
                 ],
                 'movements' => $movementsSummary,
             ],
@@ -157,5 +222,15 @@ class CashRegisterController extends Controller
             'message' => 'Movement recorded successfully',
             'data' => $movement->toPrimitives(),
         ], 201);
+    }
+
+    public function toggleChecked(ToggleMovementCheckedRequest $request, int $id): JsonResponse
+    {
+        $movement = $this->toggleCheckedUseCase->execute($id);
+
+        return response()->json([
+            'message' => 'Estado de verificación del movimiento actualizado',
+            'data' => $movement->toPrimitives(),
+        ]);
     }
 }

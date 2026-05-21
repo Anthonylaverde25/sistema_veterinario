@@ -19,10 +19,12 @@ class CashRegisterMovement extends Model
         'payment_method_id',
         'notes',
         'created_by',
+        'checked',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'checked' => 'boolean',
     ];
 
     public function session(): BelongsTo

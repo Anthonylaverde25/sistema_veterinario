@@ -102,4 +102,26 @@ class EloquentCashRegisterRepository implements CashRegisterRepositoryInterface
             ->where('status', 'open')
             ->exists();
     }
+
+    public function hasUncheckedMovements(int $sessionId): bool
+    {
+        return CashRegisterMovementModel::where('cash_register_session_id', $sessionId)
+            ->where('checked', false)
+            ->exists();
+    }
+
+    public function findMovement(int $id): ?CashRegisterMovementEntity
+    {
+        $model = CashRegisterMovementModel::find($id);
+
+        return $model ? CashRegisterMovementMapper::toDomain($model) : null;
+    }
+
+    public function updateMovement(CashRegisterMovementEntity $movement): CashRegisterMovementEntity
+    {
+        $model = CashRegisterMovementModel::findOrFail($movement->id);
+        $model->update(CashRegisterMovementMapper::toPersistence($movement));
+
+        return CashRegisterMovementMapper::toDomain($model);
+    }
 }

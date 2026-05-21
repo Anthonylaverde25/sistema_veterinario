@@ -10,4 +10,5 @@ Route::prefix('cash-registers')->group(function () {
     Route::post('/sessions/open', [CashRegisterController::class, 'openSession'])->name('cash-registers.sessions.open');
     Route::post('/sessions/close', [CashRegisterController::class, 'closeSession'])->name('cash-registers.sessions.close');
     Route::post('/movements', [CashRegisterController::class, 'recordMovement'])->name('cash-registers.movements.record');
+    Route::patch('/movements/{id}/toggle-checked', [CashRegisterController::class, 'toggleChecked'])->name('cash-registers.movements.toggle-checked');
 });

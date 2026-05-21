@@ -122,12 +122,18 @@ class CashRegisterTest extends TestCase
             'cash_register_id' => $this->register->id,
         ])->assertStatus(201);
 
-        $this->postJson(route('cash-registers.movements.record'), [
+        $movementResponse = $this->postJson(route('cash-registers.movements.record'), [
             'amount' => 325.25,
             'type' => 'deposit',
             'payment_method_id' => $this->paymentMethod->id,
             'notes' => 'Fondo final para próximo turno',
-        ])->assertStatus(201);
+        ]);
+        $movementResponse->assertStatus(201);
+        $movementId = $movementResponse->json('data.id');
+
+        // Toggle checked to allow closing
+        $this->patchJson(route('cash-registers.movements.toggle-checked', ['id' => $movementId]))
+            ->assertStatus(200);
 
         $this->postJson(route('cash-registers.sessions.close'), [
             'notes' => 'Cierre con saldo final para reapertura',
@@ -139,6 +145,43 @@ class CashRegisterTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonPath('data.opening_balance', 325.25);
+    }
+
+    /** @test */
+    public function it_cannot_close_session_if_there_are_unchecked_movements()
+    {
+        // 1. Open register
+        $this->postJson(route('cash-registers.sessions.open'), [
+            'cash_register_id' => $this->register->id,
+        ])->assertStatus(201);
+
+        // 2. Record movement (will be checked = false by default)
+        $response = $this->postJson(route('cash-registers.movements.record'), [
+            'amount' => 50.00,
+            'type' => 'deposit',
+            'payment_method_id' => $this->paymentMethod->id,
+            'notes' => 'Test movement',
+        ]);
+        $response->assertStatus(201);
+        $movementId = $response->json('data.id');
+
+        // 3. Try to close session (should fail)
+        $responseClose = $this->postJson(route('cash-registers.sessions.close'), [
+            'notes' => 'Try to close with unchecked',
+        ]);
+        $responseClose->assertStatus(422)
+            ->assertJsonValidationErrors('cash_register')
+            ->assertJsonPath('message', 'No se puede cerrar la sesión de caja porque existen movimientos sin verificar.');
+
+        // 4. Toggle checked via API
+        $this->patchJson(route('cash-registers.movements.toggle-checked', ['id' => $movementId]))
+            ->assertStatus(200)
+            ->assertJsonPath('data.checked', true);
+
+        // 5. Close session (should now succeed)
+        $this->postJson(route('cash-registers.sessions.close'), [
+            'notes' => 'Close after verification',
+        ])->assertStatus(200);
     }
 
     /** @test */

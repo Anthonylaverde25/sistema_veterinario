@@ -27,4 +27,10 @@ interface CashRegisterRepositoryInterface
     public function listRegistersByCompany(int $companyId): array;
 
     public function hasActiveSessionOnRegister(int $registerId): bool;
+
+    public function hasUncheckedMovements(int $sessionId): bool;
+
+    public function findMovement(int $id): ?CashRegisterMovement;
+
+    public function updateMovement(CashRegisterMovement $movement): CashRegisterMovement;
 }

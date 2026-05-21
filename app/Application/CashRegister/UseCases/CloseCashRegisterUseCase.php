@@ -20,7 +20,12 @@ class CloseCashRegisterUseCase
             throw new CashRegisterClosedException('No tiene ninguna sesión de caja activa abierta para cerrar.');
         }
 
-        // 2. Calculate closing balance from real movements to avoid client-side drift
+        // 2. Validar que todos los movimientos estén verificados
+        if ($this->cashRegisterRepository->hasUncheckedMovements($activeSession->id)) {
+            throw new \App\Domain\Exceptions\UncheckedMovementsException;
+        }
+
+        // 3. Calculate closing balance from real movements to avoid client-side drift
         $closingBalanceReal = $this->cashRegisterRepository->calculateSessionBalance(
             sessionId: $activeSession->id,
             openingBalance: $activeSession->opening_balance

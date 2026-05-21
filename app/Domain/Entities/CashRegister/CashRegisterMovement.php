@@ -13,7 +13,8 @@ class CashRegisterMovement
         public readonly ?int $payment_id,
         public readonly ?int $payment_method_id,
         public readonly ?string $notes,
-        public readonly int $created_by
+        public readonly int $created_by,
+        public readonly bool $checked = false
     ) {}
 
     public static function fromPrimitives(array $data): self
@@ -27,7 +28,8 @@ class CashRegisterMovement
             payment_id: $data['payment_id'] ?? null,
             payment_method_id: $data['payment_method_id'] ?? null,
             notes: $data['notes'] ?? null,
-            created_by: $data['created_by']
+            created_by: $data['created_by'],
+            checked: (bool) ($data['checked'] ?? false)
         );
     }
 
@@ -43,6 +45,7 @@ class CashRegisterMovement
             'payment_method_id' => $this->payment_method_id,
             'notes' => $this->notes,
             'created_by' => $this->created_by,
+            'checked' => $this->checked,
         ];
     }
 }

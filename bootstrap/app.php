@@ -42,4 +42,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => ['cash_register' => [$e->getMessage()]],
             ], 422);
         });
+
+        $exceptions->render(function (\App\Domain\Exceptions\UncheckedMovementsException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => ['cash_register' => [$e->getMessage()]],
+            ], 422);
+        });
     })->create();

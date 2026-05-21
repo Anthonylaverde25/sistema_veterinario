@@ -19,6 +19,7 @@ class CashRegisterMovementMapper
             'payment_method_id' => $model->payment_method_id,
             'notes' => $model->notes,
             'created_by' => $model->created_by,
+            'checked' => (bool) $model->checked,
         ]);
     }
 
