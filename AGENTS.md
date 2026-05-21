@@ -51,5 +51,5 @@ Before finishing any task, the following tools MUST be executed:
 ---
 
 ## 🛠 Skills & Workflows
-- **Skill:** [laravel-doctor](file:///Users/anthonylaverde/Desktop/erp_anthony_daniel/.agents/skills/laravel-doctor/SKILL.md)
-- **Skill:** [laravel-db-reset](file:///Users/anthonylaverde/Desktop/erp_anthony_daniel/.agents/skills/laravel-db-reset/SKILL.md)
+- **Skill:** [laravel-doctor](file:///Users/danielmiranda/Develoment/Proyecto_DA/ERP-FINAL/.agents/skills/laravel-doctor/SKILL.md)
+- **Skill:** [laravel-db-reset](file:///Users/danielmiranda/Develoment/Proyecto_DA/ERP-FINAL/.agents/skills/laravel-db-reset/SKILL.md)

@@ -6,6 +6,7 @@ use App\Application\Auth\UseCases\service\AuthService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\Auth\AuthResource;
+use App\Http\Resources\Users\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,6 +24,16 @@ class AuthController extends Controller
         $result = $this->authService->login($request->validated());
 
         return new AuthResource($result);
+    }
+
+    /**
+     * Get the authenticated user profile
+     */
+    public function me(Request $request): UserResource
+    {
+        $user = $this->authService->me($request);
+
+        return new UserResource($user);
     }
 
     /**

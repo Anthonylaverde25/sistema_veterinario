@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Route;
 // Pos Auth
 Route::get('pos/auth/launch-token', [PosAuthController::class, 'generateLaunchToken'])->name('pos.auth.launch-token');
 
-// Logout (requires authentication)
+// Authenticated session (requires authentication)
+Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
 Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
 // Users module

@@ -42,6 +42,7 @@ class UserResource extends JsonResource
             'observations' => $user->getObservations(),
             'email_verified_at' => $user->getEmailVerifiedAt(),
             'role_id' => $user->getRoleId(),
+            'active_company_id' => $user->getActiveCompanyId(),
             'active_company' => $user->getActiveCompany() ? new CompanyResource($user->getActiveCompany()) : null,
             'companies' => $user->getCompanies(),
         ];
