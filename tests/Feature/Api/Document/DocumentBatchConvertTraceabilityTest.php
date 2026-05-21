@@ -71,6 +71,20 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
         $this->invType->statuses()->attach([$this->statusIssued->id]);
 
         $this->currency = Currency::factory()->create(['id' => 1]);
+
+        // Crear caja registradora con sesión activa para el usuario de prueba
+        $register = \App\Models\CashRegister::create([
+            'company_id' => $this->company->id,
+            'name' => 'Default Register',
+            'status' => 'active',
+        ]);
+        \App\Models\CashRegisterSession::create([
+            'cash_register_id' => $register->id,
+            'opened_by_id' => $this->user->id,
+            'opened_at' => now()->format('Y-m-d H:i:s'),
+            'opening_balance' => 0,
+            'status' => 'open',
+        ]);
     }
 
     public function test_batch_convert_preserves_line_traceability(): void

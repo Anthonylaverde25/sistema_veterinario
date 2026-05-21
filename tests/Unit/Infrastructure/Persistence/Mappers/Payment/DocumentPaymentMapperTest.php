@@ -2,13 +2,13 @@
 
 namespace Tests\Unit\Infrastructure\Persistence\Mappers\Payment;
 
-use App\Domain\Entities\Payment\Payment;
-use App\Infrastructure\Persistence\Mappers\Payment\PaymentMapper;
-use App\Models\DocumentPayment;
+use App\Domain\Entities\Payment\DocumentPayment;
+use App\Infrastructure\Persistence\Mappers\Payment\DocumentPaymentMapper;
+use App\Models\DocumentPayment as DocumentPaymentModel;
 use Mockery;
 use PHPUnit\Framework\TestCase;
 
-class PaymentMapperTest extends TestCase
+class DocumentPaymentMapperTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -25,7 +25,7 @@ class PaymentMapperTest extends TestCase
         $created_by = 5;
         $created_at = '2024-03-12 10:00:00';
 
-        $model = Mockery::mock(DocumentPayment::class);
+        $model = Mockery::mock(DocumentPaymentModel::class);
         $model->shouldReceive('getAttribute')->with('id')->andReturn($id);
         $model->shouldReceive('getAttribute')->with('document_id')->andReturn($document_id);
         $model->shouldReceive('getAttribute')->with('company_id')->andReturn($company_id);
@@ -37,7 +37,7 @@ class PaymentMapperTest extends TestCase
         $model->shouldReceive('getAttribute')->with('created_by')->andReturn($created_by);
         $model->shouldReceive('getAttribute')->with('created_at')->andReturn(new \DateTime($created_at));
 
-        $entity = PaymentMapper::toDomain($model);
+        $entity = DocumentPaymentMapper::toDomain($model);
 
         $this->assertEquals($id, $entity->id);
         $this->assertEquals($document_id, $entity->document_id);
@@ -50,7 +50,7 @@ class PaymentMapperTest extends TestCase
 
     public function test_it_maps_domain_to_persistence(): void
     {
-        $entity = new Payment(
+        $entity = new DocumentPayment(
             id: 1,
             document_id: 10,
             company_id: 1,
@@ -62,7 +62,7 @@ class PaymentMapperTest extends TestCase
             created_by: 5
         );
 
-        $persistence = PaymentMapper::toPersistence($entity);
+        $persistence = DocumentPaymentMapper::toPersistence($entity);
 
         $this->assertEquals(1, $persistence['id']);
         $this->assertEquals(10, $persistence['document_id']);

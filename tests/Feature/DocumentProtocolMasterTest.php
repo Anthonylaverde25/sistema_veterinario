@@ -37,6 +37,20 @@ class DocumentProtocolMasterTest extends TestCase
         $this->seed(\Database\Seeders\DocumentStatusSeeder::class);
         $this->seed(\Database\Seeders\CurrencySeeder::class);
 
+        // 3. Crear una caja registradora y abrir sesión para el usuario de prueba
+        $register = \App\Models\CashRegister::create([
+            'company_id' => $this->company->id,
+            'name' => 'Default Register',
+            'status' => 'active',
+        ]);
+        \App\Models\CashRegisterSession::create([
+            'cash_register_id' => $register->id,
+            'opened_by_id' => $this->user->id,
+            'opened_at' => now()->format('Y-m-d H:i:s'),
+            'opening_balance' => 0,
+            'status' => 'open',
+        ]);
+
         $this->actingAs($this->user, 'sanctum');
     }
 

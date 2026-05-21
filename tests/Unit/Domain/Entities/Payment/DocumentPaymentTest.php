@@ -2,11 +2,11 @@
 
 namespace Tests\Unit\Domain\Entities\Payment;
 
+use App\Domain\Entities\Payment\DocumentPayment;
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
-use App\Domain\Entities\Payment\Payment;
 use PHPUnit\Framework\TestCase;
 
-class PaymentTest extends TestCase
+class DocumentPaymentTest extends TestCase
 {
     public function test_it_can_be_created_from_dto(): void
     {
@@ -18,7 +18,7 @@ class PaymentTest extends TestCase
             notes: 'Test payment'
         );
 
-        $payment = Payment::create(
+        $payment = DocumentPayment::create(
             document_id: 10,
             company_id: 1,
             created_by: 5,
@@ -51,7 +51,7 @@ class PaymentTest extends TestCase
             'created_at' => '2024-03-12 10:00:00',
         ];
 
-        $payment = Payment::fromPrimitives($data);
+        $payment = DocumentPayment::fromPrimitives($data);
 
         $this->assertEquals(1, $payment->id);
         $this->assertEquals(10, $payment->document_id);
@@ -67,7 +67,7 @@ class PaymentTest extends TestCase
 
     public function test_it_can_be_converted_to_primitives(): void
     {
-        $payment = new Payment(
+        $payment = new DocumentPayment(
             id: 1,
             document_id: 10,
             company_id: 1,

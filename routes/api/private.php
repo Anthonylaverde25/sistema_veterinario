@@ -38,3 +38,4 @@ require __DIR__.'/modules/file_types.php';
 require __DIR__.'/modules/files.php';
 require __DIR__.'/modules/documents.php';
 require __DIR__.'/modules/pos.php';
+require __DIR__.'/modules/cash_registers.php';

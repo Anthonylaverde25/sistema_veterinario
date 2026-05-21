@@ -28,4 +28,18 @@ return Application::configure(basePath: dirname(__DIR__))
                 'errors' => ['status' => [$e->getMessage()]],
             ], 422);
         });
+
+        $exceptions->render(function (\App\Domain\Exceptions\CashRegisterClosedException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => ['cash_register' => [$e->getMessage()]],
+            ], 422);
+        });
+
+        $exceptions->render(function (\App\Domain\Exceptions\CashRegisterAlreadyOpenException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'errors' => ['cash_register' => [$e->getMessage()]],
+            ], 422);
+        });
     })->create();

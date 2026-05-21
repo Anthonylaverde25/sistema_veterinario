@@ -5,6 +5,8 @@ namespace App\Application\Document\UseCases;
 use App\Application\Document\DTOs\PartialConversionData;
 use App\Domain\Entities\Payment\DocumentPayment as DocumentPaymentEntity;
 use App\Domain\Entities\Payment\DTOs\CreatePaymentData;
+use App\Domain\Exceptions\CashRegisterClosedException;
+use App\Domain\Interfaces\CashRegister\CashRegisterRepositoryInterface;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +17,22 @@ class RecordPaymentUseCase
     public function __construct(
         private readonly PaymentRepositoryInterface $paymentRepository,
         private readonly DocumentRepositoryInterface $documentRepository,
-        private readonly ConvertDocumentUseCase $convertDocumentUseCase
+        private readonly ConvertDocumentUseCase $convertDocumentUseCase,
+        private readonly CashRegisterRepositoryInterface $cashRegisterRepository
     ) {}
 
     public function execute(int $documentId, CreatePaymentData $data): DocumentPaymentEntity
     {
         return DB::transaction(function () use ($documentId, $data) {
+            $user = Auth::user();
+            $activeSession = null;
+            if ($user) {
+                $activeSession = $this->cashRegisterRepository->findActiveSessionByUser($user->id, $user->active_company_id);
+                if (! $activeSession) {
+                    throw new CashRegisterClosedException;
+                }
+            }
+
             $document = $this->documentRepository->show($documentId);
             $companyId = $document->getCompanyId();
             $totalAmount = (float) $data->amount;
@@ -144,6 +156,22 @@ class RecordPaymentUseCase
             $mainPayment = $this->paymentRepository->create($payment);
             $this->updateDocumentStatus($document, $tempRemaining);
 
+            if ($activeSession) {
+                $direction = $document->getOperation() === 'purchase' ? 'out' : 'in';
+                $movement = new \App\Domain\Entities\CashRegister\CashRegisterMovement(
+                    id: null,
+                    cash_register_session_id: $activeSession->id,
+                    amount: $mainPayment->amount,
+                    direction: $direction,
+                    type: 'payment',
+                    payment_id: $mainPayment->id,
+                    payment_method_id: $mainPayment->payment_method_id,
+                    notes: ! empty($mainPayment->notes) ? $mainPayment->notes : 'Pago de documento',
+                    created_by: $user->id
+                );
+                $this->cashRegisterRepository->createMovement($movement);
+            }
+
             // 5. Ejecutar Distribución hacia los documentos de destino (Cascada o Manual)
             foreach ($distributionPlan as $item) {
                 $invoice = $item['invoice'];
@@ -164,8 +192,24 @@ class RecordPaymentUseCase
                     $invoicePaymentData
                 );
 
-                $this->paymentRepository->create($invoicePayment);
+                $createdInvoicePayment = $this->paymentRepository->create($invoicePayment);
                 $this->updateDocumentStatus($invoice, $amountToApply);
+
+                if ($activeSession) {
+                    $direction = $invoice->getOperation() === 'purchase' ? 'out' : 'in';
+                    $movement = new \App\Domain\Entities\CashRegister\CashRegisterMovement(
+                        id: null,
+                        cash_register_session_id: $activeSession->id,
+                        amount: $createdInvoicePayment->amount,
+                        direction: $direction,
+                        type: 'payment',
+                        payment_id: $createdInvoicePayment->id,
+                        payment_method_id: $createdInvoicePayment->payment_method_id,
+                        notes: ! empty($createdInvoicePayment->notes) ? $createdInvoicePayment->notes : 'Pago de documento',
+                        created_by: $user->id
+                    );
+                    $this->cashRegisterRepository->createMovement($movement);
+                }
             }
 
             return $mainPayment;

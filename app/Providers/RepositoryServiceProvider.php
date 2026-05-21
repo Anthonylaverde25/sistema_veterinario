@@ -30,6 +30,11 @@ class RepositoryServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Document\DocumentRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Document\EloquentDocumentRepositoryCrud::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\CashRegister\CashRegisterRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\CashRegister\EloquentCashRegisterRepository::class
+        );
     }
 
     /**
