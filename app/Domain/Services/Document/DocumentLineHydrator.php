@@ -71,6 +71,7 @@ class DocumentLineHydrator
                 'document_id' => 0,
                 'item_id' => $itemId,
                 'name' => $lineData['name'] ?? $itemSnapshots['item_name'] ?? 'Línea de documento',
+                'description' => $lineData['description'] ?? null,
                 'quantity' => (float) ($lineData['quantity'] ?? 1),
                 'unit_price' => $unitPrice,
                 'discount_percent' => (float) ($lineData['discount_percent'] ?? $lineData['discount_percentage'] ?? 0),

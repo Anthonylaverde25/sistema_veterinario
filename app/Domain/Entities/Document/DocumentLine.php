@@ -11,6 +11,7 @@ class DocumentLine
         private readonly int $document_id,
         private readonly ?int $item_id,
         private readonly string $name,
+        private readonly ?string $description = null,
         private readonly float $quantity,
         private readonly float $unit_price,
         private readonly float $discount_percent,
@@ -33,6 +34,7 @@ class DocumentLine
             document_id: $data['document_id'],
             item_id: $data['item_id'] ?? null,
             name: $data['name'],
+            description: $data['description'] ?? null,
             quantity: (float) $data['quantity'],
             unit_price: (float) $data['unit_price'],
             discount_percent: (float) ($data['discount_percent'] ?? 0),
@@ -56,6 +58,7 @@ class DocumentLine
             'document_id' => $this->document_id,
             'item_id' => $this->item_id,
             'name' => $this->name,
+            'description' => $this->description,
             'quantity' => $this->quantity,
             'processed_quantity' => $this->processed_quantity,
             'unit_price' => $this->unit_price,
@@ -213,6 +216,7 @@ class DocumentLine
             document_id: $this->document_id,
             item_id: $this->item_id,
             name: $this->name,
+            description: $this->description,
             quantity: $this->quantity,
             unit_price: $this->unit_price,
             discount_percent: $this->discount_percent,
@@ -252,6 +256,11 @@ class DocumentLine
     public function getTaxes(): Collection
     {
         return $this->taxes;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
     }
 
     public function getItemSnapshots(): array

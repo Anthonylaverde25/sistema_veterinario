@@ -22,6 +22,7 @@ class DocumentLineProcessor
                 'item_snapshots' => $line->getItemSnapshots(),
                 'position' => $position++,
                 'name' => $line->getName(),
+                'description' => $line->getDescription(),
                 'quantity' => $line->getQuantity(),
                 'unit_price' => $line->getUnitPrice(),
                 'discount_percent' => $line->getDiscountPercent(),
