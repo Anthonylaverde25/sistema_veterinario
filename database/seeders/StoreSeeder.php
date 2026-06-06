@@ -26,6 +26,10 @@ class StoreSeeder extends Seeder
             // Generar entre 1 y 3 stores por empresa
             $numberOfStores = rand(1, 3);
 
+            if ($settings) {
+                $settings->update(['max_stores' => $numberOfStores]);
+            }
+
             for ($i = 0; $i < $numberOfStores; $i++) {
                 $store = Store::create([
                     'company_id' => $company->id,

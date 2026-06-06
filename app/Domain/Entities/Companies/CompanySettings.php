@@ -12,6 +12,7 @@ final class CompanySettings
         private readonly int $maxUsers,
         private readonly int $maxStorageMb,
         private readonly string $timezone,
+        private readonly int $maxStores = 1,
         private readonly ?int $defaultStoreId = null,
     ) {}
 
@@ -21,6 +22,7 @@ final class CompanySettings
             maxUsers: $setting->max_users,
             maxStorageMb: $setting->max_storage_mb ?? 1024, // Default fallback
             timezone: $setting->timezone,
+            maxStores: (int) ($setting->max_stores ?? 1),
             defaultStoreId: $setting->default_store_id,
         );
     }
@@ -31,6 +33,7 @@ final class CompanySettings
             'maxUsers' => $this->maxUsers,
             'maxStorageMb' => $this->maxStorageMb,
             'timezone' => $this->timezone,
+            'maxStores' => $this->maxStores,
             'defaultStoreId' => $this->defaultStoreId,
         ];
     }
@@ -49,6 +52,11 @@ final class CompanySettings
     public function getTimezone(): string
     {
         return $this->timezone;
+    }
+
+    public function getMaxStores(): int
+    {
+        return $this->maxStores;
     }
 
     public function getDefaultStoreId(): ?int

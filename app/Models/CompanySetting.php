@@ -10,6 +10,7 @@ class CompanySetting extends Model
     protected $fillable = [
         'company_id',
         'max_users',
+        'max_stores',
         'currency',
         'timezone',
         'default_store_id',

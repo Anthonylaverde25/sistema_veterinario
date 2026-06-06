@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Document\RecordPaymentRequest;
 use App\Models\DocumentPayment;
 use Illuminate\Http\JsonResponse;
+use InvalidArgumentException;
 
 class DocumentPaymentController extends Controller
 {
@@ -44,25 +45,31 @@ class DocumentPaymentController extends Controller
 
     public function store(RecordPaymentRequest $request, int $id): JsonResponse
     {
-        $data = new CreatePaymentData(
-            amount: (float) $request->amount,
-            payment_date: $request->payment_date,
-            payment_method_id: $request->payment_method_id,
-            reference: $request->reference,
-            notes: $request->notes,
-            allocations: $request->allocations
-        );
+        try {
+            $data = new CreatePaymentData(
+                amount: (float) $request->amount,
+                payment_date: $request->payment_date,
+                payment_method_id: $request->payment_method_id,
+                reference: $request->reference,
+                notes: $request->notes,
+                allocations: $request->allocations
+            );
 
-        $payment = $this->recordPaymentUseCase->execute($id, $data);
+            $payment = $this->recordPaymentUseCase->execute($id, $data);
 
-        return response()->json([
-            'message' => 'Payment recorded successfully.',
-            'data' => [
-                'id' => $payment->id,
-                'amount' => $payment->amount,
-                'payment_date' => $payment->payment_date,
-                'reference' => $payment->reference,
-            ],
-        ], 201);
+            return response()->json([
+                'message' => 'Payment recorded successfully.',
+                'data' => [
+                    'id' => $payment->id,
+                    'amount' => $payment->amount,
+                    'payment_date' => $payment->payment_date,
+                    'reference' => $payment->reference,
+                ],
+            ], 201);
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 }

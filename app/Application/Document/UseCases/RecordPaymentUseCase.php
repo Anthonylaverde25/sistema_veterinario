@@ -11,6 +11,8 @@ use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Domain\Interfaces\Document\PaymentRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Enums\DocumentTypeCode;
+use InvalidArgumentException;
 
 class RecordPaymentUseCase
 {
@@ -34,6 +36,10 @@ class RecordPaymentUseCase
             }
 
             $document = $this->documentRepository->show($documentId);
+            $typeCode = $document->getDocumentTypeCode();
+            if (in_array($typeCode, [DocumentTypeCode::CREDIT_NOTE->value, DocumentTypeCode::PURCHASE_CREDIT_NOTE->value], true)) {
+                throw new InvalidArgumentException("No se pueden registrar pagos a facturas rectificativas o notas de crédito.");
+            }
             $companyId = $document->getCompanyId();
             $totalAmount = (float) $data->amount;
 

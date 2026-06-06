@@ -4,6 +4,8 @@ namespace App\Application\Document\UseCases;
 
 use App\Domain\Entities\Document\Document;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
+use App\Enums\DocumentTypeCode;
+use InvalidArgumentException;
 
 /**
  * Caso de Uso: Clonación de Documentos.
@@ -25,6 +27,11 @@ class DuplicateDocumentUseCase
     public function execute(int $id): Document
     {
         $originalDocument = $this->repository->show($id);
+
+        $documentTypeCode = $originalDocument->getDocumentTypeCode();
+        if (in_array($documentTypeCode, [DocumentTypeCode::CREDIT_NOTE->value, DocumentTypeCode::PURCHASE_CREDIT_NOTE->value], true)) {
+            throw new InvalidArgumentException("No se pueden duplicar facturas rectificativas o notas de crédito.");
+        }
 
         return $this->repository->duplicate($originalDocument);
     }

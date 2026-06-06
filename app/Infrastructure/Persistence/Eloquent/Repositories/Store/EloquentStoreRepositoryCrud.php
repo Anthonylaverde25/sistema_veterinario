@@ -75,7 +75,30 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
 
     public function destroy(int $id): bool
     {
-        return EloquentStore::destroy($id) > 0;
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $store = EloquentStore::find($id);
+            if (!$store) {
+                return false;
+            }
+
+            $companyId = $store->company_id;
+            $deleted = $store->delete();
+
+            if ($deleted) {
+                $settings = \App\Models\CompanySetting::where('company_id', $companyId)->first();
+                if ($settings) {
+                    $remainingStores = EloquentStore::where('company_id', $companyId)->get();
+
+                    if ($remainingStores->count() === 1) {
+                        $settings->update(['default_store_id' => $remainingStores->first()->id]);
+                    } elseif ($remainingStores->count() === 0 || $settings->default_store_id === $id) {
+                        $settings->update(['default_store_id' => null]);
+                    }
+                }
+            }
+
+            return $deleted;
+        });
     }
 
     public function findByIdOrFail(int $id): Store

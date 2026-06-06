@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Document;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\DocumentTypeCode;
 
 class StoreDocumentRequest extends FormRequest
 {
@@ -45,5 +46,18 @@ class StoreDocumentRequest extends FormRequest
             'parent_ids' => 'nullable|array',
             'parent_ids.*' => 'exists:documents,id',
         ];
+    }
+
+    public function withValidator($validator)
+    {
+        $validator->after(function ($validator) {
+            $typeCode = $this->input('document_type_code');
+            if (in_array($typeCode, [DocumentTypeCode::CREDIT_NOTE->value, DocumentTypeCode::PURCHASE_CREDIT_NOTE->value], true)) {
+                $validator->errors()->add(
+                    'document_type_code',
+                    'No se pueden crear ni duplicar facturas rectificativas o notas de crédito directamente.'
+                );
+            }
+        });
     }
 }
