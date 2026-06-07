@@ -24,6 +24,7 @@ class DocumentLine
         private readonly ?int $source_line_id = null,
         private readonly ?int $source_document_id = null,
         private readonly ?string $source_document_number = null,
+        private readonly ?int $store_id = null,
         private readonly array $item_snapshots = []
     ) {}
 
@@ -47,6 +48,7 @@ class DocumentLine
             source_line_id: isset($data['source_line_id']) ? (int) $data['source_line_id'] : null,
             source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
             source_document_number: $data['source_document_number'] ?? null,
+            store_id: isset($data['store_id']) ? (int) $data['store_id'] : null,
             item_snapshots: $data['item_snapshots'] ?? []
         );
     }
@@ -70,6 +72,7 @@ class DocumentLine
             'source_line_id' => $this->source_line_id,
             'source_document_id' => $this->source_document_id,
             'source_document_number' => $this->source_document_number,
+            'store_id' => $this->store_id,
             'item_snapshots' => $this->item_snapshots,
             // Virtual Fields for API / UI
             'tax_base' => $this->line_subtotal,
@@ -79,6 +82,11 @@ class DocumentLine
             'unit_short_name' => $this->item_snapshots['unit_short_name'] ?? null,
             'category_name' => $this->item_snapshots['category_name'] ?? null,
         ];
+    }
+
+    public function getStoreId(): ?int
+    {
+        return $this->store_id;
     }
 
     public function getTaxLabels(): string
@@ -229,6 +237,7 @@ class DocumentLine
             source_line_id: $this->source_line_id,
             source_document_id: $this->source_document_id,
             source_document_number: $this->source_document_number,
+            store_id: $this->store_id,
             item_snapshots: $this->item_snapshots
         );
     }

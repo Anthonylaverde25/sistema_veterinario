@@ -350,6 +350,7 @@ class Document
             lines: $lines ?? new Collection,
             taxSummaries: $taxSummaries ?? new Collection,
             rawLines: null,
+            status_key: $data['status_key'] ?? null,
             total_paid: (float) ($data['total_paid'] ?? 0),
             parent_ids: $data['parent_ids'] ?? [],
             predecessors: $data['predecessors'] ?? [],

@@ -21,7 +21,8 @@ class CreateDocumentUseCase
 {
     public function __construct(
         private readonly DocumentRepositoryInterface $repository,
-        private readonly UpdateDocumentUseCase $updateUseCase
+        private readonly UpdateDocumentUseCase $updateUseCase,
+        private readonly \App\Application\Document\Services\DocumentStockService $documentStockService
     ) {}
 
     public function execute(CreateDocumentData $data): Document
@@ -52,7 +53,11 @@ class CreateDocumentUseCase
                 }
             }
 
-            // 3. Disparar evento de creación para broadcasting en tiempo real
+            // 3. Afectación automática de stock
+            $eloquentDoc = \App\Models\Document::with(['lines', 'documentType', 'status'])->findOrFail($createdDocument->getId());
+            $this->documentStockService->handleStockImpact($eloquentDoc);
+
+            // 4. Disparar evento de creación para broadcasting en tiempo real
             event(new DocumentCreated($createdDocument));
 
             return $createdDocument;

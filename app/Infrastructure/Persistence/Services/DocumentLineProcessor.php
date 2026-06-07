@@ -4,6 +4,8 @@ namespace App\Infrastructure\Persistence\Services;
 
 use App\Domain\Entities\Document\Document;
 use App\Models\Document as EloquentDocument;
+use App\Models\Item;
+use App\Models\TaxRate;
 
 class DocumentLineProcessor
 {
@@ -32,6 +34,7 @@ class DocumentLineProcessor
                 'line_total' => $line->getLineTotal(),
                 'source_line_id' => $line->getSourceLineId() ?? null,
                 'source_document_id' => $line->getSourceDocumentId() ?? null,
+                'store_id' => $line->getStoreId(),
             ]);
 
             // Persist Line Taxes
@@ -166,6 +169,7 @@ class DocumentLineProcessor
             'tax_amount' => 0,
             'line_total' => $taxableBase,
             'source_document_id' => $lineData['source_document_id'] ?? null,
+            'store_id' => $lineData['store_id'] ?? null,
         ]);
 
         return [

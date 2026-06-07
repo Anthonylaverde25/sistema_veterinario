@@ -29,6 +29,7 @@ class DocumentLine extends Model
         'processed_quantity',
         'source_line_id',
         'source_document_id',
+        'store_id',
     ];
 
     protected function casts(): array
@@ -65,5 +66,10 @@ class DocumentLine extends Model
     public function sourceDocument(): BelongsTo
     {
         return $this->belongsTo(Document::class, 'source_document_id');
+    }
+
+    public function store(): BelongsTo
+    {
+        return $this->belongsTo(Store::class);
     }
 }

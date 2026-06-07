@@ -56,6 +56,17 @@ class BatchConvertDocumentsUseCase
 
             // Centralized Domain Validation
             if (! $source->canBeInvoiced()) {
+                dd([
+                    'id' => $source->getId(),
+                    'type_code' => $source->getDocumentTypeCode(),
+                    'status_key' => $source->getStatusKey(),
+                    'number_serie' => $source->getNumberSerie(),
+                    'operation' => $source->getOperation(),
+                    'lines' => $source->getLines()->map(fn ($l) => [
+                        'qty' => $l->getQuantity(),
+                        'proc_qty' => $l->getProcessedQuantity(),
+                    ])->toArray()
+                ]);
                 throw new InvalidArgumentException("El albarán #{$source->getId()} ({$source->getNumberSerie()}) no cumple los requisitos para ser facturado (Estado inválido, falta numeración o no hay líneas pendientes).");
             }
         }

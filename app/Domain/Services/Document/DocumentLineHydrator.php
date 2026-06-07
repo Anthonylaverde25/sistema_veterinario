@@ -83,6 +83,7 @@ class DocumentLineHydrator
                 'item_snapshots' => $itemSnapshots,
                 'source_line_id' => $lineData['source_line_id'] ?? null,
                 'source_document_id' => $lineData['source_document_id'] ?? null,
+                'store_id' => $lineData['store_id'] ?? null,
             ], $taxes));
         }
 

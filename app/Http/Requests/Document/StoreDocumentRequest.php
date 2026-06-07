@@ -35,6 +35,7 @@ class StoreDocumentRequest extends FormRequest
             'notes' => 'nullable|string',
             'lines' => 'required|array|min:1',
             'lines.*.item_id' => 'nullable|exists:items,id',
+            'lines.*.store_id' => 'nullable|integer|exists:stores,id',
             'lines.*.name' => 'required|string',
             'lines.*.description' => 'nullable|string',
             'lines.*.quantity' => 'required|numeric|min:0.0001',

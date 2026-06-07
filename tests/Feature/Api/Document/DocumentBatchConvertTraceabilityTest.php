@@ -133,6 +133,7 @@ class DocumentBatchConvertTraceabilityTest extends TestCase
 
         $response = $this->postJson('/api/documents/batch-convert', $payload);
 
+        $response->dump();
         $response->assertStatus(201);
         $invoiceId = $response->json('data.id');
 

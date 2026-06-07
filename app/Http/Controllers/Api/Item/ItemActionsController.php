@@ -29,4 +29,59 @@ class ItemActionsController extends Controller
 
         return new ItemResource($item);
     }
+
+    public function stockAvailability(\Illuminate\Http\Request $request, int $id)
+    {
+        $storeId = $request->query('store_id');
+        $quantity = (float) $request->query('quantity', 0.0);
+
+        if (!$storeId) {
+            return response()->json(['message' => 'El store_id es requerido'], 422);
+        }
+
+        // Get available stock in target store
+        $stock = \DB::table('inventory_stock')
+            ->where('item_id', $id)
+            ->where('store_id', $storeId)
+            ->first();
+ 
+        $targetStoreName = \DB::table('stores')->where('id', $storeId)->value('name') ?? 'Por Defecto';
+ 
+        $available = $stock ? ((float) $stock->quantity_on_hand - (float) $stock->quantity_reserved) : 0.0;
+        $isInsufficient = $available < $quantity;
+        $deficit = $isInsufficient ? ($quantity - $available) : 0.0;
+ 
+        $alternatives = [];
+        if ($isInsufficient) {
+            $companyId = $request->user()->active_company_id;
+            $alternatives = \DB::table('inventory_stock')
+                ->join('stores', 'inventory_stock.store_id', '=', 'stores.id')
+                ->where('inventory_stock.item_id', $id)
+                ->where('stores.company_id', $companyId)
+                ->where('stores.is_active', true)
+                ->where('stores.id', '!=', $storeId)
+                ->select(
+                    'stores.id as store_id',
+                    'stores.name as name',
+                    \DB::raw('inventory_stock.quantity_on_hand - inventory_stock.quantity_reserved as available_stock')
+                )
+                ->get()
+                ->map(fn($row) => [
+                    'store_id' => $row->store_id,
+                    'name' => $row->name,
+                    'available_stock' => (float) $row->available_stock,
+                ])
+                ->toArray();
+        }
+ 
+        return response()->json([
+            'item_id' => $id,
+            'store_id' => (int) $storeId,
+            'store_name' => $targetStoreName,
+            'available_stock' => $available,
+            'is_insufficient' => $isInsufficient,
+            'deficit' => $deficit,
+            'alternative_stores' => $alternatives,
+        ]);
+    }
 }

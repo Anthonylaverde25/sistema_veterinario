@@ -61,6 +61,7 @@ class UpdateDocumentRequest extends FormRequest
             'exchange_rate' => 'nullable|numeric|min:0',
             'lines' => 'nullable|array|min:1',
             'lines.*.item_id' => 'nullable|exists:items,id',
+            'lines.*.store_id' => 'nullable|integer|exists:stores,id',
             'lines.*.name' => 'required_with:lines|string',
             'lines.*.description' => 'nullable|string',
             'lines.*.quantity' => 'required_with:lines|numeric|min:0.0001',

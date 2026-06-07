@@ -15,5 +15,6 @@ Route::prefix('items')->group(function () {
 
     // Actions
     Route::patch('/{id}/stock-alert', [ItemActionsController::class, 'updateStockAlert']);
+    Route::get('/{id}/stock-availability', [ItemActionsController::class, 'stockAvailability']);
     Route::get('/{id}/stock-movements', [StockMovementController::class, 'index']);
 });

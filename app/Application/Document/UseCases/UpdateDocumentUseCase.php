@@ -45,7 +45,8 @@ class UpdateDocumentUseCase
     ];
 
     public function __construct(
-        private readonly DocumentRepositoryInterface $repository
+        private readonly DocumentRepositoryInterface $repository,
+        private readonly \App\Application\Document\Services\DocumentStockService $documentStockService
     ) {}
 
     public function execute(int $id, UpdateDocumentData $data): Document
@@ -95,6 +96,12 @@ class UpdateDocumentUseCase
         // 4. Draft: allow everything
         $updated = $existing->updateFrom($data);
 
-        return $this->repository->update($updated);
+        $result = $this->repository->update($updated);
+
+        // Afectación de stock en base a cambio de estado
+        $eloquentDoc = \App\Models\Document::with(['lines', 'documentType', 'status'])->findOrFail($result->getId());
+        $this->documentStockService->handleStockImpact($eloquentDoc, $currentStatusKey);
+
+        return $result;
     }
 }

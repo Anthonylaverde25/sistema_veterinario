@@ -39,6 +39,7 @@ class DocumentMapper
         $data['total_paid'] = (float) ($model->payments_sum_amount ?? 0);
 
         if ($model->relationLoaded('status') && $model->status) {
+            $data['status_key'] = $model->status->key;
             $data['status'] = [
                 'id' => $model->status->id,
                 'key' => $model->status->key,
@@ -47,6 +48,7 @@ class DocumentMapper
                 'icon' => $model->status->icon,
             ];
         } else {
+            $data['status_key'] = null;
             $data['status'] = null;
         }
 

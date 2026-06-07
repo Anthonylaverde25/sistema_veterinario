@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use App\Traits\Shareable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Item extends Model
 {
-    use Shareable;
+    use HasFactory, Shareable;
 
     protected $fillable = [
         'company_id',
