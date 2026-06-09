@@ -117,6 +117,8 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 $this->lineProcessor->persistLines($eloquentDocument, $entity);
             }
 
+            
+
             return DocumentMapper::toDomain($eloquentDocument->fresh(self::RELATIONS));
         });
     }

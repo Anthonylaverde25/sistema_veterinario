@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api\Document;
 
 use App\Application\Document\UseCases\RectifyDocumentUseCase;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Document\RectifyDocumentRequest;
 use App\Http\Resources\Document\DocumentResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 /**
@@ -22,14 +24,17 @@ class DocumentRectifyController extends Controller
         private readonly RectifyDocumentUseCase $rectifyUseCase,
     ) {}
 
-    public function __invoke(Request $request, int $id): JsonResponse|DocumentResource
+    public function __invoke(RectifyDocumentRequest $request, int $id): JsonResponse|DocumentResource
+
     {
         try {
+            
             $numberSeriesId = $request->input('number_series_id') ? (int) $request->input('number_series_id') : null;
-            $reason = $request->input('reason');
+            $note = $request->input('user_note');
+            $reasonId = $request['reason_id'] ? (int) $request['reason_id'] : null;
             $userId = Auth::id() ?? 1;
 
-            $rectifiedDocument = $this->rectifyUseCase->execute($id, $numberSeriesId, $reason, $userId);
+            $rectifiedDocument = $this->rectifyUseCase->execute($id, $numberSeriesId, $note, $userId, $reasonId);
 
             return (new DocumentResource($rectifiedDocument))
                 ->response()

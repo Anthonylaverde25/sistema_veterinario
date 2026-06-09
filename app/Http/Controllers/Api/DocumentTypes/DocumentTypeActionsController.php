@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\DocumentTypes;
 use App\Application\DocumentTypes\Services\DocumentTypeService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DocumentTypes\DocumentTypeCollection;
+use App\Models\CancellationReason;
 use Illuminate\Http\JsonResponse;
 
 class DocumentTypeActionsController extends Controller
@@ -30,4 +31,6 @@ class DocumentTypeActionsController extends Controller
 
         return response()->json(['statuses' => $statuses]);
     }
+
+    
 }

@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\StockMovement\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('items')->group(function () {
+    Route::get('/low-stock', [ItemActionsController::class, 'lowStock']);
+
     Route::get('/', [ItemCrudController::class, 'index']);
     Route::get('/search', [ItemCrudController::class, 'search']);
     Route::get('/{id}', [ItemCrudController::class, 'show']);
@@ -17,4 +19,5 @@ Route::prefix('items')->group(function () {
     Route::patch('/{id}/stock-alert', [ItemActionsController::class, 'updateStockAlert']);
     Route::get('/{id}/stock-availability', [ItemActionsController::class, 'stockAvailability']);
     Route::get('/{id}/stock-movements', [StockMovementController::class, 'index']);
+    // Route::get('/low-stock', [ItemActionsController::class, 'lowStock']);
 });

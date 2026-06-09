@@ -680,4 +680,9 @@ class Document
         // Must have at least one line with pending quantity
         return $this->lines->some(fn ($line) => (float) $line->getQuantity() > (float) $line->getProcessedQuantity());
     }
+
+  public function cancelled(): bool
+  {
+    return $this->document_type_code === DocumentTypeCode::CREDIT_NOTE;;
+  }
 }

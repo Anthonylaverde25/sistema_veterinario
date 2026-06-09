@@ -7,6 +7,8 @@ use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Enums\DocumentTypeCode;
+use App\Models\CancellationReason;
+use App\Models\DocumentCancellation;
 use App\Models\DocumentType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -29,12 +31,13 @@ class RectifyDocumentUseCase
     /**
      * Rectifica un documento de venta (totalmente).
      */
-    public function execute(int $sourceId, ?int $numberSeriesId = null, ?string $reason = null, int $userId = 1): Document
+    public function execute(int $sourceId, ?int $numberSeriesId = null, ?string $note = null, ?int $reasonId = null, int $userId = 1): Document
     {
-        return DB::transaction(function () use ($sourceId, $numberSeriesId, $reason, $userId) {
+        return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId) {
             $source = $this->repository->show($sourceId);
             $sourceCode = $source->getDocumentTypeCode();
             $statusKey = $source->getStatus()['key'] ?? '';
+            $reason = CancellationReason::find($reasonId);
 
             // 1. Validar tipo de documento
             if (!in_array($sourceCode, [DocumentTypeCode::INVOICE->value, DocumentTypeCode::TICKET->value], true)) {
@@ -86,7 +89,7 @@ class RectifyDocumentUseCase
                 number_series_id: $numberSeriesId,
                 status_key: 'issued', // Se emite inmediatamente
                 is_issued_flag: true,
-                notes: $reason ?? 'Rectificación de la factura #' . ($source->getNumberSerie() ?? $source->getId()),
+                notes: "Rectificación de factura #" . ($source->getNumberSerie() ?? $source->getId()) . " | Motivo: " . ($reason->reason ?? 'N/A') . ($note ? " | Nota: $note" : ""),
                 currency_id: $source->getCurrencyId(),
                 exchange_rate: (float) $source->getExchangeRate(),
                 parent_ids: [$source->getId()],
@@ -106,6 +109,14 @@ class RectifyDocumentUseCase
                 status_key: 'cancelled',
                 updated_by: $userId
             ));
+
+            if($rectifiedDocument->cancelled())
+            {
+              DocumentCancellation::create([
+                'document_id' => $source->getId(),
+                'reason_id' => $reasonId,
+              ]);
+            }
 
             return $rectifiedDocument;
         });

@@ -8,7 +8,9 @@ use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
 use App\Domain\Interfaces\Document\DocumentRepositoryInterface;
 use App\Enums\DocumentTypeCode;
 use App\Events\DocumentCreated;
+use App\Models\DocumentCancellation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Caso de Uso: Creación de Documentos (CRUD).
@@ -31,6 +33,14 @@ class CreateDocumentUseCase
             // 1. Crear el nuevo documento
             $entity = Document::create($data);
             $createdDocument = $this->repository->create($entity);
+            Log::info('REQUEST DESDE EL DOCUMENT SERVICE', [$data]);
+            // if($createdDocument->cancelled()){
+            //   // si tenemos reason_id, es el motivo de anulacion
+            //   DocumentCancellation::create([
+            //     'document_id' => $createdDocument->getId(),
+            //     'reason_id' => $data->reason_id,
+            //   ]);
+            // }
 
             // 2. Si se está creando a partir de otros documentos, registrar vínculos y actualizar estados
             if (! empty($data->parent_ids)) {
@@ -59,6 +69,7 @@ class CreateDocumentUseCase
 
             // 4. Disparar evento de creación para broadcasting en tiempo real
             event(new DocumentCreated($createdDocument));
+            
 
             return $createdDocument;
         });

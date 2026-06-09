@@ -12,6 +12,7 @@ use App\Application\Document\UseCases\UpdateDocumentUseCase;
 use App\Domain\Entities\Document\Document;
 use App\Domain\Entities\Document\DTOs\CreateDocumentData;
 use App\Domain\Entities\Document\DTOs\UpdateDocumentData;
+use Illuminate\Support\Facades\Log;
 
 class DocumentService
 {
@@ -37,6 +38,7 @@ class DocumentService
 
     public function create(CreateDocumentData $data): Document
     {
+        Log::info('REQUEST DESDE EL DOCUMENT SERVICE', [$data]);
         return $this->createDocumentUseCase->execute($data);
     }
 

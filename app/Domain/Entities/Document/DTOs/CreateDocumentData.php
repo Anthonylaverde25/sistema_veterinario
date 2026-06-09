@@ -22,6 +22,7 @@ class CreateDocumentData
         public readonly float $exchange_rate = 1.0,
         public readonly array $parent_ids = [],
         public readonly ?string $external_reference = null,
+        public readonly ?int $reason_id = null,
     ) {}
 
     public static function fromRequest(array $data, int $companyId, int $userId): self
@@ -44,6 +45,7 @@ class CreateDocumentData
             exchange_rate: (float) ($data['exchange_rate'] ?? 1.0),
             parent_ids: $data['parent_ids'] ?? [],
             external_reference: $data['external_reference'] ?? null,
+            reason_id: $data['reason_id'] ?? null,
         );
     }
 }

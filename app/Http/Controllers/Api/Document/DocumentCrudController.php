@@ -12,6 +12,7 @@ use App\Http\Resources\Document\DocumentCollection;
 use App\Http\Resources\Document\DocumentResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class DocumentCrudController extends Controller
 {
@@ -44,6 +45,7 @@ class DocumentCrudController extends Controller
 
     public function store(StoreDocumentRequest $request)
     {
+        Log::info('DATA DESDE EL CONTROLADOR', [$request->validated()]);
         $data = CreateDocumentData::fromRequest(
             $request->validated(),
             Auth::user()->active_company_id,

@@ -46,6 +46,7 @@ class StoreDocumentRequest extends FormRequest
             'lines.*.source_document_id' => 'nullable|exists:documents,id',
             'parent_ids' => 'nullable|array',
             'parent_ids.*' => 'exists:documents,id',
+            'reason_id' => 'nullable|exists:cancellation_reasons,id,'
         ];
     }
 

@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             InventoryStockSeeder::class,
             StockMovementSeeder::class,
             DocumentSeeder::class,
+            CancellationReasonSeeder::class,
         ]);
     }
 }

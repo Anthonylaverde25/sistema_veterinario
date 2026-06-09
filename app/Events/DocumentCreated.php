@@ -2,11 +2,14 @@
 
 namespace App\Events;
 
+use App\Services\Document\DocumentCancellationService;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use function PHPUnit\Framework\isObject;
 
 class DocumentCreated implements ShouldBroadcastNow
 {
@@ -28,7 +31,17 @@ class DocumentCreated implements ShouldBroadcastNow
             $this->documentId = method_exists($document, 'getId') ? $document->getId() : ($document->id ?? null);
             $this->documentTypeCode = method_exists($document, 'getDocumentTypeCode') ? $document->getDocumentTypeCode() : ($document->document_type_code ?? null);
             $this->companyId = method_exists($document, 'getCompanyId') ? $document->getCompanyId() : ($document->company_id ?? null);
+
+            // si es documento de anulacion de venta, enviamos al servicio de registro de anulados
+            // if($this->documentTypeCode === 'CRN'){
+            //   $service = new DocumentCancellationService();
+            //   $service->registerCancellations($document);
+            // }
         }
+
+        
+
+        
     }
 
     /**
