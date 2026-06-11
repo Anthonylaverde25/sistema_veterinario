@@ -10,8 +10,8 @@ class CreatePartnerData
         public readonly ?string $comercial_name,
         public readonly ?string $vat_number,
         public readonly ?string $cif,
-        public readonly ?int $payment_method_id,
-        public readonly ?int $currency_id,
+        public readonly ?int $payment_method_id = null,
+        public readonly ?int $currency_id = null,
         public readonly array $roles = [],
         public readonly array $addresses = [], // For initial creation if needed
         public readonly ?array $contacts = [],

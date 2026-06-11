@@ -11,7 +11,6 @@ use App\Models\Item;
 use App\Models\ItemPhysicalProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use function PHPUnit\Framework\returnArgument;
 
 class ItemActionsController extends Controller
 {
@@ -31,7 +30,7 @@ class ItemActionsController extends Controller
 
         $profile->update([
             'has_stock_alert' => $request->validated('has_stock_alert'),
-            'stock_min'       => $request->validated('stock_min'),
+            'stock_min' => $request->validated('stock_min'),
         ]);
 
         $item = $this->service->show($id);
@@ -106,47 +105,42 @@ class ItemActionsController extends Controller
             'deficit' => $deficit,
             'alternative_stores' => $alternatives,
         ]);
-  }
+    }
 
+    //  public function lowStock(int $threshold = 5)
+    // {
+    //     return Item::query()
+    //         // 1. Filtramos usando EXISTS (no trae la relación a memoria, solo verifica)
+    //         ->whereHas('physicalProfile', fn($q) => $q->where('is_inventoriable', true))
+    //         // 2. Calcula la suma mediante una subconsulta (crea la propiedad inventory_sum_quantity_on_hand)
+    //         ->withSum('inventory', 'quantity_on_hand')
+    //         // 3. Agrupamos/Filtramos por el resultado de la suma para obtener el stock crítico
+    //         ->having('inventory_sum_quantity_on_hand', '<=', $threshold)
+    //         ->get();
+    // }
 
-//  public function lowStock(int $threshold = 5)
-// {
-//     return Item::query()
-//         // 1. Filtramos usando EXISTS (no trae la relación a memoria, solo verifica)
-//         ->whereHas('physicalProfile', fn($q) => $q->where('is_inventoriable', true))
-//         // 2. Calcula la suma mediante una subconsulta (crea la propiedad inventory_sum_quantity_on_hand)
-//         ->withSum('inventory', 'quantity_on_hand')
-//         // 3. Agrupamos/Filtramos por el resultado de la suma para obtener el stock crítico
-//         ->having('inventory_sum_quantity_on_hand', '<=', $threshold)
-//         ->get();
-// }
-
-
-public function lowStock()
-{
-    $query = Item::query()
-        ->select(
-            'items.id',
-            'items.name',
-            'item_physical_profiles.stock_min'
-        )
-        ->join(
-            'item_physical_profiles',
-            'item_physical_profiles.item_id',
-            '=',
-            'items.id'
-        )
-        ->withSum('inventory', 'quantity_on_hand')
-        ->where('item_physical_profiles.is_inventoriable', true)
-        ->where('item_physical_profiles.has_stock_alert', true)
-        ->havingRaw(
-            'COALESCE(inventory_sum_quantity_on_hand, 0) < item_physical_profiles.stock_min'
-        )
-        ->get();
+    public function lowStock()
+    {
+        $query = Item::query()
+            ->select(
+                'items.id',
+                'items.name',
+                'item_physical_profiles.stock_min'
+            )
+            ->join(
+                'item_physical_profiles',
+                'item_physical_profiles.item_id',
+                '=',
+                'items.id'
+            )
+            ->withSum('inventory', 'quantity_on_hand')
+            ->where('item_physical_profiles.is_inventoriable', true)
+            ->where('item_physical_profiles.has_stock_alert', true)
+            ->havingRaw(
+                'COALESCE(inventory_sum_quantity_on_hand, 0) < item_physical_profiles.stock_min'
+            )
+            ->get();
 
         return new CriticalStockCollection($query);
-}
-
-
-
+    }
 }

@@ -94,8 +94,11 @@ class EloquentAddressRepository implements AddressRepositoryInterface
             'state' => $address->getState(),
             'postal_code' => $address->getPostalCode(),
             'country' => $address->getCountry(),
+            'county' => $address->getCounty(),
             'addressable_id' => $address->getAddressableId(),
             'addressable_type' => $address->getAddressableType(),
+            'latitude' => $address->getLatitude(),
+            'longitude' => $address->getLongitude(),
         ];
     }
 }

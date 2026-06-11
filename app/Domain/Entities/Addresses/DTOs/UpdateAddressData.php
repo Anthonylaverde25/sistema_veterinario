@@ -14,6 +14,9 @@ final readonly class UpdateAddressData
         public ?string $postalCode,
         public string $country,
         public bool $isDefault = false,
+        public ?float $latitude = null,
+        public ?float $longitude = null,
+        public ?string $county = null,
     ) {}
 
     public static function fromArray(array $data): self
@@ -26,6 +29,9 @@ final readonly class UpdateAddressData
             postalCode: $data['postal_code'] ?? null,
             country: $data['country'] ?? 'Argentina',
             isDefault: $data['default'] ?? false,
+            latitude: isset($data['latitude']) ? (float) $data['latitude'] : null,
+            longitude: isset($data['longitude']) ? (float) $data['longitude'] : null,
+            county: $data['county'] ?? null,
         );
     }
 
@@ -39,6 +45,9 @@ final readonly class UpdateAddressData
             'postal_code' => $this->postalCode,
             'country' => $this->country,
             'default' => $this->isDefault,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'county' => $this->county,
         ];
     }
 }

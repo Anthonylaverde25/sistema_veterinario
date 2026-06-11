@@ -39,6 +39,7 @@ class DocumentService
     public function create(CreateDocumentData $data): Document
     {
         Log::info('REQUEST DESDE EL DOCUMENT SERVICE', [$data]);
+
         return $this->createDocumentUseCase->execute($data);
     }
 

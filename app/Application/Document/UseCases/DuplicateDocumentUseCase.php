@@ -30,7 +30,7 @@ class DuplicateDocumentUseCase
 
         $documentTypeCode = $originalDocument->getDocumentTypeCode();
         if (in_array($documentTypeCode, [DocumentTypeCode::CREDIT_NOTE->value, DocumentTypeCode::PURCHASE_CREDIT_NOTE->value], true)) {
-            throw new InvalidArgumentException("No se pueden duplicar facturas rectificativas o notas de crédito.");
+            throw new InvalidArgumentException('No se pueden duplicar facturas rectificativas o notas de crédito.');
         }
 
         return $this->repository->duplicate($originalDocument);

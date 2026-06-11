@@ -10,7 +10,10 @@ use App\Http\Requests\Partner\StorePartnerRequest;
 use App\Http\Requests\Partner\UpdatePartnerRequest;
 use App\Http\Resources\Partner\PartnerCollection;
 use App\Http\Resources\Partner\PartnerResource;
+use App\Services\GeoService\GetCoordinateService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PartnerCrudController extends Controller
 {
@@ -29,6 +32,12 @@ class PartnerCrudController extends Controller
     {
         $data = CreatePartnerData::fromRequest($request->validated());
         $partner = $this->service->create($data);
+        Log::info('el partnersito', [$partner->toPrimitives()]);
+
+        DB::transaction(function () use ($partner) {
+            GetCoordinateService::getCoordinates($partner->getAddresses());
+        });
+        // una vez creado el partnert, si tiene adrees lo enviare a un servicio
 
         return (new PartnerResource($partner))
             ->response()

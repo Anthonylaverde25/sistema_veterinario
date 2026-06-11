@@ -21,6 +21,9 @@ class UpdateAddressRequest extends FormRequest
             'postal_code' => ['nullable', 'string', 'max:20'],
             'country' => ['nullable', 'string', 'max:255'],
             'default' => ['boolean'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'county' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

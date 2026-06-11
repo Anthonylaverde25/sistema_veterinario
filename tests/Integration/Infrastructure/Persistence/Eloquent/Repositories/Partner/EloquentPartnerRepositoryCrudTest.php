@@ -43,7 +43,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             ]
         );
 
-        $partner = $this->repository->create($data);
+        $partner = $this->repository->create(\App\Domain\Entities\Partner\Partner::create($data));
 
         $this->assertDatabaseHas('partners', ['name' => 'Test Partner']);
         $this->assertDatabaseHas('partner_roles', ['role' => 'client']);
@@ -73,7 +73,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
                 bankAccounts: [['account_number' => 'FAIL123']]
             );
 
-            $this->repository->create($data);
+            $this->repository->create(\App\Domain\Entities\Partner\Partner::create($data));
         } catch (\Exception $e) {
             // Context: Expected exception due to database constraint violation
         }
@@ -96,7 +96,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             payment_method_id: null,
             bankAccounts: [['account_number' => 'OLD123', 'name' => 'Old Bank', 'account_holder' => 'Old Holder']]
         );
-        $partnerDomain = $this->repository->create($initialData);
+        $partnerDomain = $this->repository->create(\App\Domain\Entities\Partner\Partner::create($initialData));
         $eloquentPartner = EloquentPartner::find($partnerDomain->getId()); // Refresh for IDs
         $oldBankId = $eloquentPartner->bankAccounts->first()->id;
 
@@ -113,7 +113,8 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             ]
         );
 
-        $this->repository->update($partnerDomain->getId(), $updateData);
+        $updatedEntity = $partnerDomain->updateFrom($updateData);
+        $this->repository->update($updatedEntity);
 
         // 3. Assert
         $this->assertDatabaseHas('partners', ['name' => 'Updated Name']);
@@ -147,7 +148,7 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
                 ['account_number' => 'DELETE', 'name' => 'Delete', 'account_holder' => 'Delete'],
             ]
         );
-        $partnerDomain = $this->repository->create($initialData);
+        $partnerDomain = $this->repository->create(\App\Domain\Entities\Partner\Partner::create($initialData));
         $eloquentPartner = EloquentPartner::find($partnerDomain->getId());
 
         $keepId = $eloquentPartner->bankAccounts->where('account_number', 'KEEP')->first()->id;
@@ -165,7 +166,8 @@ class EloquentPartnerRepositoryCrudTest extends TestCase
             ]
         );
 
-        $this->repository->update($partnerDomain->getId(), $updateData);
+        $updatedEntity = $partnerDomain->updateFrom($updateData);
+        $this->repository->update($updatedEntity);
 
         // 3. Assert
         $this->assertDatabaseHas('bank_accounts', ['id' => $keepId]);

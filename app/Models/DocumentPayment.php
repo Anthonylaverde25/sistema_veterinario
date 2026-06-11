@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DocumentPayment extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, Shareable, SoftDeletes;
 
     protected $fillable = [
         'document_id',
@@ -45,5 +46,13 @@ class DocumentPayment extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function scopeMonthlySummary($query)
+    {
+        return $query->selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, SUM(amount) as total_amount')
+            ->groupBy('year', 'month')
+            ->orderByDesc('year')
+            ->orderByDesc('month');
     }
 }

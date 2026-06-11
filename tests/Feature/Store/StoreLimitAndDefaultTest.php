@@ -6,7 +6,6 @@ use App\Application\Stores\UseCases\CreateStoreUseCase;
 use App\Domain\Entities\Stores\DTOs\CreateStoreData;
 use App\Models\Company;
 use App\Models\CompanySetting;
-use App\Models\Store as EloquentStore;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -16,6 +15,7 @@ class StoreLimitAndDefaultTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void

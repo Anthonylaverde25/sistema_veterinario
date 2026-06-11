@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('country_code')->index();
             $table->string('reason');
-            $table-> boolean('is_active')->default(true);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

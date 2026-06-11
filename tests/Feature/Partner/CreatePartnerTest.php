@@ -483,4 +483,109 @@ class CreatePartnerTest extends TestCase
         $this->assertNotNull($foundPartner);
         $this->assertEquals($saleTax->id, $foundPartner['sale_taxes'][0]['id']);
     }
+
+    public function test_can_create_partner_with_coordinates(): void
+    {
+        // 1. Setup
+        $company = Company::create(['name' => 'Test Company']);
+        $role = Role::create([
+            'name' => 'Admin',
+            'code' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'active_company_id' => $company->id,
+        ]);
+
+        $user->companies()->attach($company->id);
+
+        // 2. Act
+        $partnerData = [
+            'name' => 'Jane Coordinates',
+            'role' => 'client',
+            'type' => 'company',
+            'address' => [
+                [
+                    'street' => 'Coordinate St 456',
+                    'city' => 'Barcelona',
+                    'postal_code' => '08001',
+                    'country' => 'Spain',
+                    'default' => true,
+                    'latitude' => 41.3851,
+                    'longitude' => 2.1734,
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($user)
+            ->postJson('/api/partners', $partnerData);
+
+        // 3. Assert
+        $response->assertStatus(201);
+        $response->assertJsonPath('partner.name', 'Jane Coordinates');
+
+        // Check if DB contains the coordinates
+        $this->assertDatabaseHas('addresses', [
+            'street' => 'Coordinate St 456',
+            'latitude' => 41.3851,
+            'longitude' => 2.1734,
+        ]);
+
+        // Verify response contains coordinates
+        $response->assertJsonPath('partner.address.0.latitude', 41.3851);
+        $response->assertJsonPath('partner.address.0.longitude', 2.1734);
+    }
+
+    public function test_can_create_partner_and_autoset_coordinates_from_nominatim(): void
+    {
+        // 1. Setup
+        $company = Company::create(['name' => 'Test Company']);
+        $role = Role::create([
+            'name' => 'Admin',
+            'code' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $user = User::factory()->create([
+            'role_id' => $role->id,
+            'active_company_id' => $company->id,
+        ]);
+
+        $user->companies()->attach($company->id);
+
+        // 2. Act
+        $partnerData = [
+            'name' => 'Jane Nominatim',
+            'role' => 'client',
+            'type' => 'company',
+            'address' => [
+                [
+                    'street' => 'calle don bosco 57',
+                    'city' => 'bernal',
+                    'county' => 'Quilmes',
+                    'state' => 'Buenos Aires',
+                    'country' => 'Argentina',
+                    'default' => true,
+                ],
+            ],
+        ];
+
+        $response = $this->actingAs($user)
+            ->postJson('/api/partners', $partnerData);
+
+        // 3. Assert
+        $response->assertStatus(201);
+        $response->assertJsonPath('partner.name', 'Jane Nominatim');
+
+        // Check if DB contains the geocoded coordinates (from don bosco, bernal)
+        $this->assertDatabaseHas('addresses', [
+            'street' => 'calle don bosco 57',
+            'city' => 'bernal',
+            'county' => 'Quilmes',
+            'latitude' => -34.71866290,
+            'longitude' => -58.29068130,
+        ]);
+    }
 }

@@ -21,9 +21,12 @@ class AddressMapper
             'state' => $address->getState(),
             'postal_code' => $address->getPostalCode(),
             'country' => $address->getCountry(),
+            'county' => $address->getCounty(),
             'addressable_id' => $address->getAddressableId(),
             'addressable_type' => $address->getAddressableType(),
             'default' => $address->getDefault(),
+            'latitude' => $address->getLatitude(),
+            'longitude' => $address->getLongitude(),
         ];
     }
 }

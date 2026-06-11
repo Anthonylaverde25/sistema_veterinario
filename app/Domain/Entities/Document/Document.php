@@ -681,8 +681,8 @@ class Document
         return $this->lines->some(fn ($line) => (float) $line->getQuantity() > (float) $line->getProcessedQuantity());
     }
 
-  public function cancelled(): bool
-  {
-    return $this->document_type_code === DocumentTypeCode::CREDIT_NOTE;;
-  }
+    public function cancelled(): bool
+    {
+        return $this->document_type_code === DocumentTypeCode::CREDIT_NOTE;
+    }
 }

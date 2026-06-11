@@ -69,7 +69,6 @@ class CreateDocumentUseCase
 
             // 4. Disparar evento de creación para broadcasting en tiempo real
             event(new DocumentCreated($createdDocument));
-            
 
             return $createdDocument;
         });

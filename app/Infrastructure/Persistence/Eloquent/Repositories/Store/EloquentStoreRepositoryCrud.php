@@ -77,7 +77,7 @@ class EloquentStoreRepositoryCrud implements StoreRepositoryInterface
     {
         return \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
             $store = EloquentStore::find($id);
-            if (!$store) {
+            if (! $store) {
                 return false;
             }
 

@@ -5,11 +5,11 @@ namespace App\Application\Document\Services;
 use App\Application\StockMovement\UseCases\RegisterStockMovementUseCase;
 use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
 use App\Domain\Enums\StockMovementType;
-use App\Models\Document;
-use App\Enums\DocumentTypeCode;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use App\Domain\Exceptions\InsufficientStockException;
+use App\Enums\DocumentTypeCode;
+use App\Models\Document;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DocumentStockService
 {
@@ -48,7 +48,7 @@ class DocumentStockService
         }
 
         // Case 1: Status changed from non-affecting to affecting (Process normal impact)
-        if (!$wasAffecting && $isAffecting) {
+        if (! $wasAffecting && $isAffecting) {
             $this->checkStockAvailability($document);
             $this->applyStockImpact($document, false);
         }
@@ -100,21 +100,21 @@ class DocumentStockService
         $userId = Auth::id() ?? $document->created_by;
 
         foreach ($document->lines as $line) {
-            if (!$line->item_id) {
+            if (! $line->item_id) {
                 continue;
             }
 
             // Only affect stock for physical items
             $item = DB::table('items')->where('id', $line->item_id)->first();
-            if (!$item || $item->type !== 'physical') {
+            if (! $item || $item->type !== 'physical') {
                 continue;
             }
 
             // Determine store: line store, fallback to default company store
             $storeId = $line->store_id ?: $defaultStoreId;
-            
+
             // For rectifications (credit notes), find the original warehouse if not set
-            if ($typeCode === DocumentTypeCode::CREDIT_NOTE->value && !$line->store_id && $line->source_line_id) {
+            if ($typeCode === DocumentTypeCode::CREDIT_NOTE->value && ! $line->store_id && $line->source_line_id) {
                 $originalLineStore = DB::table('document_lines')
                     ->where('id', $line->source_line_id)
                     ->value('store_id');
@@ -123,7 +123,7 @@ class DocumentStockService
                 }
             }
 
-            if (!$storeId) {
+            if (! $storeId) {
                 continue;
             }
 
@@ -134,7 +134,7 @@ class DocumentStockService
 
             // Determine stock movement direction
             $movementType = $this->determineMovementType($typeCode, $isReverse);
-            
+
             $sourceStoreId = null;
             $destinationStoreId = null;
 
@@ -144,9 +144,9 @@ class DocumentStockService
                 $destinationStoreId = $storeId;
             }
 
-            $reason = $isReverse 
-                ? "Reversión por cancelación de " . ($document->number_serie ?? $document->id)
-                : "Afectación automática por " . ($document->number_serie ?? $document->id);
+            $reason = $isReverse
+                ? 'Reversión por cancelación de '.($document->number_serie ?? $document->id)
+                : 'Afectación automática por '.($document->number_serie ?? $document->id);
 
             $movementData = new RegisterStockMovementData(
                 item_id: $line->item_id,
@@ -175,15 +175,17 @@ class DocumentStockService
         $lineIndex = 0;
 
         foreach ($document->lines as $line) {
-            if (!$line->item_id) {
+            if (! $line->item_id) {
                 $lineIndex++;
+
                 continue;
             }
 
             // Only check physical items
             $item = DB::table('items')->where('id', $line->item_id)->first();
-            if (!$item || $item->type !== 'physical') {
+            if (! $item || $item->type !== 'physical') {
                 $lineIndex++;
+
                 continue;
             }
 
@@ -194,12 +196,14 @@ class DocumentStockService
             $movementType = $this->determineMovementType($typeCode, false);
             if ($movementType !== StockMovementType::EXIT) {
                 $lineIndex++;
+
                 continue;
             }
 
             $quantity = (float) $line->quantity;
             if ($quantity <= 0) {
                 $lineIndex++;
+
                 continue;
             }
 
@@ -225,7 +229,7 @@ class DocumentStockService
                         DB::raw('inventory_stock.quantity_on_hand - inventory_stock.quantity_reserved as available_stock')
                     )
                     ->get()
-                    ->map(fn($row) => [
+                    ->map(fn ($row) => [
                         'store_id' => $row->store_id,
                         'name' => $row->name,
                         'available_stock' => (float) $row->available_stock,
@@ -249,7 +253,7 @@ class DocumentStockService
             $lineIndex++;
         }
 
-        if (!empty($conflicts)) {
+        if (! empty($conflicts)) {
             throw new InsufficientStockException($conflicts);
         }
     }
@@ -270,7 +274,7 @@ class DocumentStockService
         };
 
         if ($isReverse) {
-            $isIncrement = !$isIncrement;
+            $isIncrement = ! $isIncrement;
         }
 
         return $isIncrement ? StockMovementType::ENTRY : StockMovementType::EXIT;

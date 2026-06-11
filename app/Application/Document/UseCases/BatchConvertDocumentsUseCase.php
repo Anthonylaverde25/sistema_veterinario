@@ -65,7 +65,7 @@ class BatchConvertDocumentsUseCase
                     'lines' => $source->getLines()->map(fn ($l) => [
                         'qty' => $l->getQuantity(),
                         'proc_qty' => $l->getProcessedQuantity(),
-                    ])->toArray()
+                    ])->toArray(),
                 ]);
                 throw new InvalidArgumentException("El albarán #{$source->getId()} ({$source->getNumberSerie()}) no cumple los requisitos para ser facturado (Estado inválido, falta numeración o no hay líneas pendientes).");
             }

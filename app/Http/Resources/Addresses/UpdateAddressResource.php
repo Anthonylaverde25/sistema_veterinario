@@ -21,7 +21,10 @@ class UpdateAddressResource extends JsonResource
             'state' => $address->getState(),
             'postal_code' => $address->getPostalCode(),
             'country' => $address->getCountry(),
+            'county' => $address->getCounty(),
             'default' => $address->getDefault(),
+            'latitude' => $address->getLatitude(),
+            'longitude' => $address->getLongitude(),
         ];
     }
 

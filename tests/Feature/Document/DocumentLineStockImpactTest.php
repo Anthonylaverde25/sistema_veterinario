@@ -6,7 +6,6 @@ use App\Models\Company;
 use App\Models\CompanySetting;
 use App\Models\Currency;
 use App\Models\Document;
-use App\Models\DocumentLine;
 use App\Models\DocumentStatus;
 use App\Models\DocumentType;
 use App\Models\InventoryStock;
@@ -26,10 +25,15 @@ class DocumentLineStockImpactTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Store $storeA;
+
     private Store $storeB;
+
     private Unit $unit;
+
     private Partner $partner;
 
     protected function setUp(): void
@@ -149,8 +153,8 @@ class DocumentLineStockImpactTest extends TestCase
                     'name' => 'Item B Line',
                     'quantity' => 3.0,
                     'unit_price' => 200.0,
-                ]
-            ]
+                ],
+            ],
         ];
 
         // Create in draft status (does not affect stock)
@@ -301,8 +305,8 @@ class DocumentLineStockImpactTest extends TestCase
                     'name' => 'Item Line',
                     'quantity' => 5.0,
                     'unit_price' => 100.0,
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->postJson('/api/documents', $payload);
@@ -316,7 +320,7 @@ class DocumentLineStockImpactTest extends TestCase
 
         // Should return 422 with stock_conflicts listing alternative stores
         $updateResponse = $this->patchJson("/api/documents/{$docId}", $updatePayload);
-        
+
         $updateResponse->assertStatus(422);
         $updateResponse->assertJsonStructure([
             'message',
@@ -334,12 +338,12 @@ class DocumentLineStockImpactTest extends TestCase
                             '*' => [
                                 'store_id',
                                 'name',
-                                'available_stock'
-                            ]
-                        ]
-                    ]
-                ]
-            ]
+                                'available_stock',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
         // Verify the values
@@ -349,7 +353,7 @@ class DocumentLineStockImpactTest extends TestCase
         $this->assertEquals(5.0, $conflict['requested_quantity']);
         $this->assertEquals($this->storeA->id, $conflict['store_id']);
         $this->assertEquals(2.0, $conflict['available_stock']);
-        
+
         $alternative = $conflict['alternative_stores'][0];
         $this->assertEquals($this->storeB->id, $alternative['store_id']);
         $this->assertEquals('Store B', $alternative['name']);

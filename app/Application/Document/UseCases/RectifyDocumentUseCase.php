@@ -40,13 +40,13 @@ class RectifyDocumentUseCase
             $reason = CancellationReason::find($reasonId);
 
             // 1. Validar tipo de documento
-            if (!in_array($sourceCode, [DocumentTypeCode::INVOICE->value, DocumentTypeCode::TICKET->value], true)) {
-                throw new InvalidArgumentException("Solo se pueden rectificar facturas o tickets de venta.");
+            if (! in_array($sourceCode, [DocumentTypeCode::INVOICE->value, DocumentTypeCode::TICKET->value], true)) {
+                throw new InvalidArgumentException('Solo se pueden rectificar facturas o tickets de venta.');
             }
 
             // 2. Validar que esté emitido
-            if (!in_array($statusKey, ['issued', 'partially_collected', 'collected'], true)) {
-                throw new InvalidArgumentException("Solo se pueden rectificar facturas en estado emitida, cobrada o parcialmente cobrada.");
+            if (! in_array($statusKey, ['issued', 'partially_collected', 'collected'], true)) {
+                throw new InvalidArgumentException('Solo se pueden rectificar facturas en estado emitida, cobrada o parcialmente cobrada.');
             }
 
             // 3. Mapear líneas para la Factura Rectificativa (CRN)
@@ -65,7 +65,7 @@ class RectifyDocumentUseCase
             }
 
             if (empty($lines)) {
-                throw new InvalidArgumentException("El documento no contiene líneas válidas para rectificar.");
+                throw new InvalidArgumentException('El documento no contiene líneas válidas para rectificar.');
             }
 
             // 4. Resolver serie de numeración por defecto para CRN si no viene especificada
@@ -89,7 +89,7 @@ class RectifyDocumentUseCase
                 number_series_id: $numberSeriesId,
                 status_key: 'issued', // Se emite inmediatamente
                 is_issued_flag: true,
-                notes: "Rectificación de factura #" . ($source->getNumberSerie() ?? $source->getId()) . " | Motivo: " . ($reason->reason ?? 'N/A') . ($note ? " | Nota: $note" : ""),
+                notes: 'Rectificación de factura #'.($source->getNumberSerie() ?? $source->getId()).' | Motivo: '.($reason->reason ?? 'N/A').($note ? " | Nota: $note" : ''),
                 currency_id: $source->getCurrencyId(),
                 exchange_rate: (float) $source->getExchangeRate(),
                 parent_ids: [$source->getId()],
@@ -110,12 +110,11 @@ class RectifyDocumentUseCase
                 updated_by: $userId
             ));
 
-            if($rectifiedDocument->cancelled())
-            {
-              DocumentCancellation::create([
-                'document_id' => $source->getId(),
-                'reason_id' => $reasonId,
-              ]);
+            if ($rectifiedDocument->cancelled()) {
+                DocumentCancellation::create([
+                    'document_id' => $source->getId(),
+                    'reason_id' => $reasonId,
+                ]);
             }
 
             return $rectifiedDocument;

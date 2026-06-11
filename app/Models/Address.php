@@ -23,13 +23,18 @@ class Address extends Model
         'state',
         'postal_code',
         'country',
+        'county',
         'addressable_id',
         'addressable_type',
         'default',
+        'latitude',
+        'longitude',
     ];
 
     protected $casts = [
         'default' => 'boolean',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     /**

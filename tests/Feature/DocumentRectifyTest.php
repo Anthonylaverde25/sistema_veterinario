@@ -19,6 +19,7 @@ class DocumentRectifyTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
 
     protected function setUp(): void
@@ -161,8 +162,8 @@ class DocumentRectifyTest extends TestCase
                     'name' => 'Ad-hoc Item',
                     'quantity' => 1,
                     'unit_price' => 100,
-                ]
-            ]
+                ],
+            ],
         ];
 
         $response = $this->postJson('/api/documents', $payload);
@@ -172,9 +173,9 @@ class DocumentRectifyTest extends TestCase
         $response->assertJsonFragment([
             'errors' => [
                 'document_type_code' => [
-                    'No se pueden crear ni duplicar facturas rectificativas o notas de crédito directamente.'
-                ]
-            ]
+                    'No se pueden crear ni duplicar facturas rectificativas o notas de crédito directamente.',
+                ],
+            ],
         ]);
     }
 

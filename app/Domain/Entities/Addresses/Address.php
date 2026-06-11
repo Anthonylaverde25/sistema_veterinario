@@ -18,9 +18,12 @@ final class Address
         private readonly ?string $state,
         private readonly ?string $postalCode,
         private readonly string $country,
+        private readonly ?string $county,
         private readonly ?int $addressableId,
         private readonly ?string $addressableType,
         private readonly bool $default,
+        private readonly ?float $latitude,
+        private readonly ?float $longitude,
     ) {}
 
     /**
@@ -36,17 +39,15 @@ final class Address
             state: $data->state,
             postalCode: $data->postalCode,
             country: $data->country,
+            county: $data->county,
             addressableId: null,
             addressableType: null,
             default: $data->isDefault,
+            latitude: $data->latitude,
+            longitude: $data->longitude,
         );
     }
 
-    /**
-     * Update an existing Address entity
-     *
-     * @param  int  $id
-     */
     /**
      * Update an existing Address entity
      */
@@ -60,9 +61,12 @@ final class Address
             state: $data->state,
             postalCode: $data->postalCode,
             country: $data->country,
+            county: $data->county,
             addressableId: $this->addressableId,
             addressableType: $this->addressableType,
             default: $data->isDefault,
+            latitude: $data->latitude,
+            longitude: $data->longitude,
         );
     }
 
@@ -79,9 +83,12 @@ final class Address
             state: $data->state,
             postalCode: $data->postalCode,
             country: $data->country,
+            county: $data->county,
             addressableId: null,
             addressableType: null,
             default: $data->isDefault,
+            latitude: $data->latitude,
+            longitude: $data->longitude,
         );
     }
 
@@ -98,9 +105,12 @@ final class Address
             state: $address->state,
             postalCode: $address->postal_code,
             country: $address->country,
+            county: $address->county,
             addressableId: $address->addressable_id,
             addressableType: $address->addressable_type,
             default: $address->default ?? false,
+            latitude: $address->latitude ? (float) $address->latitude : null,
+            longitude: $address->longitude ? (float) $address->longitude : null,
         );
     }
 
@@ -116,7 +126,10 @@ final class Address
             'state' => $this->state,
             'postal_code' => $this->postalCode,
             'country' => $this->country,
+            'county' => $this->county,
             'default' => $this->default,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
         ];
     }
 
@@ -156,6 +169,11 @@ final class Address
         return $this->country;
     }
 
+    public function getCounty(): ?string
+    {
+        return $this->county;
+    }
+
     public function getAddressableId(): ?int
     {
         return $this->addressableId;
@@ -169,5 +187,15 @@ final class Address
     public function getDefault(): bool
     {
         return $this->default;
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
     }
 }

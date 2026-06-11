@@ -11,7 +11,7 @@ class DocumentLine
         private readonly int $document_id,
         private readonly ?int $item_id,
         private readonly string $name,
-        private readonly ?string $description = null,
+        private readonly ?string $description,
         private readonly float $quantity,
         private readonly float $unit_price,
         private readonly float $discount_percent,
