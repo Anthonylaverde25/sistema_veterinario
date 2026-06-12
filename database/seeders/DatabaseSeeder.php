@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             FileTypeSeeder::class,
             UserSeeder::class,
             DepartmentSeeder::class,
+            JobPositionSeeder::class,
             DepartmentFileSeeder::class,
             PaymentMethodSeeder::class,
             CashRegisterSeeder::class,

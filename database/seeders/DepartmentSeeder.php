@@ -22,6 +22,19 @@ class DepartmentSeeder extends Seeder
                 ->where('role_id', $adminRole?->id)
                 ->first();
 
+            // 0. General Department
+            $general = \App\Models\Department::create([
+                'company_id' => $company->id,
+                'name' => 'General',
+                'code' => 'GEN',
+                'description' => 'Departamento General de la Empresa',
+                'manager_id' => $manager?->id,
+            ]);
+
+            if ($manager) {
+                $general->users()->sync([$manager->id]);
+            }
+
             // 1. Root Departments
             $operations = \App\Models\Department::create([
                 'company_id' => $company->id,

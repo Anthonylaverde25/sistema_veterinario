@@ -32,10 +32,22 @@ class UserSeeder extends Seeder
         // Attached to ALL companies
 
         // 1. Super Admin
+        $superAdminEmployee = \App\Models\Employee::updateOrCreate(
+            ['company_id' => $firstCompanyId, 'document_number' => 'SUPERADMIN-DNI'],
+            [
+                'first_name' => 'Super',
+                'last_name' => 'Admin',
+                'document_type' => 'DNI',
+                'hire_date' => now(),
+                'status' => 'active',
+            ]
+        );
+
         $superAdmin = User::updateOrCreate(
             ['email' => 'superadmin@example.com'],
             [
                 'role_id' => $superAdminRole->id,
+                'employee_id' => $superAdminEmployee->id,
                 'name' => 'Super',
                 'last_name' => 'Admin',
                 'password' => Hash::make('123456789'),
@@ -52,10 +64,22 @@ class UserSeeder extends Seeder
         $superAdmin->companies()->sync($companies->pluck('id'));
 
         // 2. Admin
+        $adminEmployee = \App\Models\Employee::updateOrCreate(
+            ['company_id' => $firstCompanyId, 'document_number' => 'ADMIN-DNI'],
+            [
+                'first_name' => 'Admin',
+                'last_name' => 'User',
+                'document_type' => 'DNI',
+                'hire_date' => now(),
+                'status' => 'active',
+            ]
+        );
+
         $admin = User::updateOrCreate(
             ['email' => 'admin@example.com'],
             [
                 'role_id' => $adminRole->id,
+                'employee_id' => $adminEmployee->id,
                 'name' => 'Admin',
                 'last_name' => 'User',
                 'password' => Hash::make('123456789'),
@@ -80,10 +104,22 @@ class UserSeeder extends Seeder
             $lastName = $faker->lastName();
             $email = $this->generateEmail($firstName, $lastName, 'common'.$i);
 
+            $employee = \App\Models\Employee::updateOrCreate(
+                ['company_id' => $firstCompanyId, 'document_number' => 'COMMON-DNI-'.$i],
+                [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'document_type' => 'DNI',
+                    'hire_date' => now(),
+                    'status' => 'active',
+                ]
+            );
+
             $user = User::updateOrCreate(
                 ['email' => $email],
                 [
                     'role_id' => $userRole->id,
+                    'employee_id' => $employee->id,
                     'name' => $firstName,
                     'last_name' => $lastName,
                     'password' => Hash::make('123456789'),
@@ -111,10 +147,22 @@ class UserSeeder extends Seeder
 
             $company = $companies->random();
 
+            $employee = \App\Models\Employee::updateOrCreate(
+                ['company_id' => $company->id, 'document_number' => 'SPECIFIC-DNI-'.$i],
+                [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'document_type' => 'DNI',
+                    'hire_date' => now(),
+                    'status' => 'active',
+                ]
+            );
+
             $user = User::updateOrCreate(
                 ['email' => $email],
                 [
                     'role_id' => $userRole->id,
+                    'employee_id' => $employee->id,
                     'name' => $firstName,
                     'last_name' => $lastName,
                     'password' => Hash::make('123456789'),

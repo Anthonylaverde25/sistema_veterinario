@@ -23,6 +23,16 @@ class AppServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Partner\PartnerRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Partner\EloquentPartnerRepositoryCrud::class
         );
+        // Employee
+        $this->app->bind(
+            \App\Domain\Interfaces\Employee\EmployeeRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Employee\EloquentEmployeeRepository::class
+        );
+        // JobPosition
+        $this->app->bind(
+            \App\Domain\Interfaces\JobPosition\JobPositionRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\JobPosition\EloquentJobPositionRepository::class
+        );
         // Repository bindings
         $this->app->bind(
             UserRepositoryInterface::class,

@@ -13,6 +13,18 @@ class TestUserSeeder extends Seeder
      */
     public function run(): void
     {
+        $company = \App\Models\Company::first() ?? \App\Models\Company::create(['name' => 'Test Company']);
+
+        $employee = \App\Models\Employee::create([
+            'company_id' => $company->id,
+            'first_name' => 'Test',
+            'last_name' => 'User',
+            'document_type' => 'DNI',
+            'document_number' => 'TESTUSER-DNI',
+            'hire_date' => now(),
+            'status' => 'active',
+        ]);
+
         User::create([
             'name' => 'Test',
             'last_name' => 'User',
@@ -25,6 +37,7 @@ class TestUserSeeder extends Seeder
             'status' => 'active',
             'observations' => 'Test user for authentication',
             'email_verified_at' => now(),
+            'employee_id' => $employee->id,
         ]);
     }
 }

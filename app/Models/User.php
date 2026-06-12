@@ -34,6 +34,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'role_id',
+        'employee_id',
         'name',
         'last_name',
         'email',
@@ -138,6 +139,11 @@ class User extends Authenticatable
     public function activeCompany(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'active_company_id');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
     }
 
     /** Relaciones de Auditoría de Documentos */
