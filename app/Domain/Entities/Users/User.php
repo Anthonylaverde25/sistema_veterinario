@@ -30,6 +30,7 @@ class User
         private readonly ?int $activeCompanyId = null,
         private readonly ?Company $activeCompany = null,
         private readonly array $companies = [],
+        private readonly array $authorizedEmployees = [],
     ) {
         $this->validate();
     }
@@ -102,6 +103,35 @@ class User
             role: $user->relationLoaded('role') && $user->role ? $user->role->toEntity() : null,
             activeCompanyId: $user->active_company_id,
             activeCompany: $user->relationLoaded('activeCompany') && $user->activeCompany ? Company::fromPrimitives($user->activeCompany) : null,
+            companies: $user->relationLoaded('companies')
+                ? $user->companies->map(function ($c) {
+                    /** @var \App\Models\Company $c */
+                    return ['id' => $c->id, 'name' => $c->name];
+                })->toArray()
+                : $user->companies()->get(['companies.id', 'companies.name'])->map(function ($c) {
+                    /** @var \App\Models\Company $c */
+                    return ['id' => $c->id, 'name' => $c->name];
+                })->toArray(),
+            authorizedEmployees: $user->relationLoaded('authorizedEmployees')
+                ? $user->authorizedEmployees->map(function ($emp) {
+                    /** @var \App\Models\Employee $emp */
+                    return \App\Domain\Entities\Employee\Employee::fromPrimitives(
+                        id: $emp->id,
+                        company_id: $emp->company_id,
+                        department_id: $emp->department_id,
+                        job_position_id: $emp->job_position_id,
+                        first_name: $emp->first_name,
+                        last_name: $emp->last_name,
+                        document_type: $emp->document_type,
+                        document_number: $emp->document_number,
+                        birth_date: $emp->birth_date?->format('Y-m-d'),
+                        gender: $emp->gender,
+                        hire_date: $emp->hire_date->format('Y-m-d'),
+                        termination_date: $emp->termination_date?->format('Y-m-d'),
+                        status: $emp->status,
+                    );
+                })->toArray()
+                : [],
         );
     }
 
@@ -145,7 +175,7 @@ class User
             throw new InvalidArgumentException('Siglas must be exactly 3 characters');
         }
 
-        if (! ctype_upper($siglas)) {
+        if (strtoupper($siglas) !== $siglas) {
             throw new InvalidArgumentException('Siglas must be uppercase');
         }
     }
@@ -317,6 +347,11 @@ class User
         return $this->companies;
     }
 
+    public function getAuthorizedEmployees(): array
+    {
+        return $this->authorizedEmployees;
+    }
+
     public function toArray(): array
     {
         return [
@@ -335,6 +370,7 @@ class User
             'role_id' => $this->roleId,
             'active_company_id' => $this->activeCompanyId,
             'companies' => $this->companies,
+            'authorized_employees' => $this->authorizedEmployees,
         ];
     }
 }

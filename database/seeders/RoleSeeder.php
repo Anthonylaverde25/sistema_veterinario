@@ -37,10 +37,16 @@ class RoleSeeder extends Seeder
                 'description' => 'Guest user with read-only access',
                 'is_active' => true,
             ],
+            [
+                'name' => 'Terminal POS',
+                'code' => 'terminal_pos',
+                'description' => 'POS Terminal account representing a physical point of sale machine',
+                'is_active' => true,
+            ],
         ];
 
         foreach ($roles as $role) {
-            Role::create($role);
+            Role::firstOrCreate(['code' => $role['code']], $role);
         }
     }
 }

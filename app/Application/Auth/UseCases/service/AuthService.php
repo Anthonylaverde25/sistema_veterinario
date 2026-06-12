@@ -27,7 +27,8 @@ final class AuthService
     {
         return $this->loginUseCase->execute(
             email: $credentials['email'],
-            password: $credentials['password']
+            password: $credentials['password'],
+            employeeLegajo: $credentials['employee_legajo'] ?? null
         );
     }
 

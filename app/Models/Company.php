@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Entities\Companies\Company as CompanyEntity;
+use App\Observers\CompanyObserver;
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Company extends Model
 {
     use HasFactory, Shareable, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::observe(CompanyObserver::class);
+    }
 
     protected $fillable = [
         'name',
@@ -102,6 +108,14 @@ class Company extends Model
     public function families(): HasMany
     {
         return $this->hasMany(Family::class);
+    }
+
+    /**
+     * Get the licensed modules for this company (synced from Landlord).
+     */
+    public function modules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class);
     }
 
     /**

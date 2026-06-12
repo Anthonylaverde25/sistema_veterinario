@@ -23,6 +23,7 @@ class CreateDocumentData
         public readonly array $parent_ids = [],
         public readonly ?string $external_reference = null,
         public readonly ?int $reason_id = null,
+        public readonly ?array $meta = null,
     ) {}
 
     public static function fromRequest(array $data, int $companyId, int $userId): self
@@ -46,6 +47,7 @@ class CreateDocumentData
             parent_ids: $data['parent_ids'] ?? [],
             external_reference: $data['external_reference'] ?? null,
             reason_id: $data['reason_id'] ?? null,
+            meta: $data['meta'] ?? null,
         );
     }
 }

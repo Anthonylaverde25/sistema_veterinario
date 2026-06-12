@@ -10,14 +10,14 @@ class EloquentUserRepository implements UserRepositoryInterface
 {
     public function show(int $id): User
     {
-        $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->findOrFail($id);
+        $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'authorizedEmployees'])->findOrFail($id);
 
         return $model->toEntity();
     }
 
     public function index(): array
     {
-        return UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])
+        return UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'authorizedEmployees'])
             ->ForActiveCompany()
             ->get()
             ->map(fn ($model) => $model->toEntity())
@@ -26,7 +26,7 @@ class EloquentUserRepository implements UserRepositoryInterface
 
     public function paginate(int $perPage = 15): array
     {
-        $paginator = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts'])->ForActiveCompany()->paginate($perPage);
+        $paginator = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'authorizedEmployees'])->ForActiveCompany()->paginate($perPage);
 
         return [
             'data' => $paginator->items(),
@@ -66,5 +66,14 @@ class EloquentUserRepository implements UserRepositoryInterface
         $model = UserModel::with(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'companies'])->where('email', $email)->first();
 
         return $model?->toEntity();
+    }
+
+    public function associateEmployees(int $userId, array $employeeIds): User
+    {
+        $model = UserModel::findOrFail($userId);
+        $model->authorizedEmployees()->sync($employeeIds);
+        $model->load(['role', 'activeCompany.addresses', 'activeCompany.contacts', 'authorizedEmployees']);
+
+        return $model->toEntity();
     }
 }

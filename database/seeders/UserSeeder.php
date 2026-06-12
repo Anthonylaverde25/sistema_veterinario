@@ -178,6 +178,56 @@ class UserSeeder extends Seeder
             );
             $user->companies()->sync([$company->id]);
         }
+
+        // Create Terminal POS Test User and Employees (Fase 11)
+        $terminalRole = Role::where('code', 'terminal_pos')->first();
+
+        if ($terminalRole !== null) {
+            $terminalUser = User::updateOrCreate(
+                ['email' => 'terminal-001@example.com'],
+                [
+                    'role_id' => $terminalRole->id,
+                    'name' => 'Terminal',
+                    'last_name' => '001',
+                    'password' => Hash::make('123456789'),
+                    'phone' => '+123456789',
+                    'address' => 'Physical POS Box 01',
+                    'siglas' => 'T01',
+                    'color' => '#005483',
+                    'status' => 'active',
+                    'observations' => 'POS Terminal account representing a physical register',
+                    'email_verified_at' => now(),
+                    'active_company_id' => $firstCompanyId,
+                ]
+            );
+            $terminalUser->companies()->sync($companies->pluck('id'));
+
+            // Create cashiers (employees) under Company 1
+            $cashiersData = [
+                ['first_name' => 'Juan', 'last_name' => 'Perez', 'document_number' => '1234'],
+                ['first_name' => 'Maria', 'last_name' => 'Gomez', 'document_number' => '5678'],
+                ['first_name' => 'Carlos', 'last_name' => 'Lopez', 'document_number' => '9012'],
+            ];
+
+            $employeeIds = [];
+            foreach ($cashiersData as $cData) {
+                $emp = \App\Models\Employee::updateOrCreate(
+                    ['company_id' => $firstCompanyId, 'document_number' => $cData['document_number']],
+                    [
+                        'first_name' => $cData['first_name'],
+                        'last_name' => $cData['last_name'],
+                        'document_type' => 'DNI',
+                        'hire_date' => now(),
+                        'status' => 'active',
+                    ]
+                );
+                $employeeIds[] = $emp->id;
+            }
+
+            // Associate terminal user with these cashiers
+            $terminalUser->authorizedEmployees()->sync($employeeIds);
+            $this->command->info('✅ Terminal POS user (terminal-001@example.com) seeded and associated with cashiers: 1234, 5678, 9012.');
+        }
     }
 
     private function generateEmail($firstName, $lastName, $suffix)

@@ -33,6 +33,7 @@ class StoreDocumentRequest extends FormRequest
             'external_reference' => 'nullable|string',
             'status_key' => 'nullable|string', // Validated in business logic / repository depending on document_type
             'notes' => 'nullable|string',
+            'meta' => 'nullable|array',
             'lines' => 'required|array|min:1',
             'lines.*.item_id' => 'nullable|exists:items,id',
             'lines.*.store_id' => 'nullable|integer|exists:stores,id',

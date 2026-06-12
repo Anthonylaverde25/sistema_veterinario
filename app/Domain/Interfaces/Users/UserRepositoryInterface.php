@@ -19,4 +19,7 @@ interface UserRepositoryInterface
     public function destroy(int $id): bool;
 
     public function findByEmail(string $email): ?User;
+
+    public function associateEmployees(int $userId, array $employeeIds): User;
 }
+

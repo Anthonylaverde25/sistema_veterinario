@@ -3,6 +3,7 @@
 namespace App\Models\Admin;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Tenant extends Model
@@ -59,5 +60,13 @@ class Tenant extends Model
         }
 
         return rtrim($normalized, '/');
+    }
+
+    /**
+     * Get the mirrored companies for this tenant in the Landlord database.
+     */
+    public function companies(): HasMany
+    {
+        return $this->hasMany(TenantCompany::class);
     }
 }

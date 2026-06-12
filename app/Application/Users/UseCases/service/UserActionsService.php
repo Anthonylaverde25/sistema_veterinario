@@ -3,6 +3,7 @@
 namespace App\Application\Users\UseCases\service;
 
 use App\Application\Users\UseCases\Actions\ActivateUserAction;
+use App\Application\Users\UseCases\Actions\AssociateEmployeesAction;
 use App\Application\Users\UseCases\Actions\ChangePasswordAction;
 use App\Application\Users\UseCases\Actions\DeactivateUserAction;
 use App\Application\Users\UseCases\Actions\VerifyEmailAction;
@@ -15,6 +16,7 @@ final class UserActionsService
         private readonly DeactivateUserAction $deactivateUserAction,
         private readonly ChangePasswordAction $changePasswordAction,
         private readonly VerifyEmailAction $verifyEmailAction,
+        private readonly AssociateEmployeesAction $associateEmployeesAction,
     ) {}
 
     public function activate(int $id): User
@@ -35,5 +37,10 @@ final class UserActionsService
     public function verifyEmail(int $id): User
     {
         return $this->verifyEmailAction->execute($id);
+    }
+
+    public function associateEmployees(int $id, array $employeeIds): User
+    {
+        return $this->associateEmployeesAction->execute($id, $employeeIds);
     }
 }

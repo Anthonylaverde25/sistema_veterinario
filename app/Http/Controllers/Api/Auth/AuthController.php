@@ -19,9 +19,16 @@ class AuthController extends Controller
     /**
      * Handle user login
      */
-    public function login(LoginRequest $request): AuthResource
+    public function login(LoginRequest $request): JsonResponse|AuthResource
     {
         $result = $this->authService->login($request->validated());
+
+        if (isset($result['requires_legajo']) && $result['requires_legajo'] === true) {
+            return response()->json([
+                'requires_legajo' => true,
+                'message' => 'Desafío de legajo requerido.',
+            ], 200);
+        }
 
         return new AuthResource($result);
     }

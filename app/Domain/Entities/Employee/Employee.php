@@ -14,7 +14,7 @@ class Employee
         private readonly ?int $department_id,
         private readonly ?int $job_position_id,
         private readonly string $first_name,
-        private readonly string $last_name,
+        private readonly ?string $last_name,
         private readonly string $document_type,
         private readonly string $document_number,
         private readonly ?\DateTime $birth_date,
@@ -97,7 +97,7 @@ class Employee
         ?int $department_id,
         ?int $job_position_id,
         string $first_name,
-        string $last_name,
+        ?string $last_name,
         string $document_type,
         string $document_number,
         ?string $birth_date,
@@ -187,7 +187,7 @@ class Employee
         return $this->first_name;
     }
 
-    public function getLastName(): string
+    public function getLastName(): ?string
     {
         return $this->last_name;
     }
@@ -277,9 +277,7 @@ class Employee
         if (empty($this->first_name)) {
             throw new \InvalidArgumentException('First name is required');
         }
-        if (empty($this->last_name)) {
-            throw new \InvalidArgumentException('Last name is required');
-        }
+        // last_name is optional/nullable now
         if (empty($this->document_type)) {
             throw new \InvalidArgumentException('Document type is required');
         }

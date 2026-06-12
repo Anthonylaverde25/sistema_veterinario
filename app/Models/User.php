@@ -118,6 +118,25 @@ class User extends Authenticatable
             companies: $this->relationLoaded('companies')
             ? $this->companies->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->toArray()
             : $this->companies()->get(['companies.id', 'companies.name'])->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->toArray(),
+            authorizedEmployees: $this->relationLoaded('authorizedEmployees')
+            ? $this->authorizedEmployees->map(function ($emp) {
+                return \App\Domain\Entities\Employee\Employee::fromPrimitives(
+                    id: $emp->id,
+                    company_id: $emp->company_id,
+                    department_id: $emp->department_id,
+                    job_position_id: $emp->job_position_id,
+                    first_name: $emp->first_name,
+                    last_name: $emp->last_name,
+                    document_type: $emp->document_type,
+                    document_number: $emp->document_number,
+                    birth_date: $emp->birth_date?->format('Y-m-d'),
+                    gender: $emp->gender,
+                    hire_date: $emp->hire_date->format('Y-m-d'),
+                    termination_date: $emp->termination_date?->format('Y-m-d'),
+                    status: $emp->status,
+                );
+            })->toArray()
+            : [],
         );
     }
 
@@ -165,5 +184,58 @@ class User extends Authenticatable
     public function cancelledDocuments(): HasMany
     {
         return $this->hasMany(Document::class, 'cancelled_by');
+    }
+
+    /**
+     * Get the modules explicitly assigned to this user.
+     */
+    public function modules(): BelongsToMany
+    {
+        return $this->belongsToMany(Module::class);
+    }
+
+    /**
+     * Get the authorized employees for this terminal user.
+     */
+    public function authorizedEmployees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class, 'employee_user');
+    }
+
+    /**
+     * Check if the user has access to a given module.
+     *
+     * Access logic:
+     * 1. The module must be licensed (active) for the user's active company.
+     * 2. Admin/SuperAdmin roles bypass module_user checks (implicit full access).
+     * 3. Regular users need an explicit record in module_user.
+     */
+    public function hasModuleAccess(string $moduleCode): bool
+    {
+        $activeCompanyId = $this->active_company_id;
+
+        if ($activeCompanyId === null) {
+            return false;
+        }
+
+        // Check if the module is licensed for the active company
+        $module = Module::whereHas('companies', function ($query) use ($activeCompanyId): void {
+            $query->where('companies.id', $activeCompanyId);
+        })->where('code', $moduleCode)->first();
+
+        if ($module === null) {
+            return false;
+        }
+
+        // Admin and SuperAdmin have implicit access to all licensed modules
+        /** @var Role|null $role */
+        $role = $this->relationLoaded('role') ? $this->role : $this->role()->first();
+
+        if ($role !== null && ($role->code === 'super_admin' || $role->code === 'admin')) {
+            return true;
+        }
+
+        // Regular users need explicit access via module_user
+        return $this->modules()->where('modules.code', $moduleCode)->exists();
     }
 }

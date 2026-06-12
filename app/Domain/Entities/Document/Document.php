@@ -40,6 +40,7 @@ class Document
         private readonly ?array $partner_snapshot,
         private readonly ?array $billing_snapshot,
         private readonly ?string $notes,
+        private readonly ?array $meta,
         private readonly ?string $document_type_name,
         private readonly ?DocumentTypeCode $document_type_code,
         private readonly ?array $status, // {id, key, name, color, icon}
@@ -94,6 +95,7 @@ class Document
             partner_snapshot: null,
             billing_snapshot: null,
             notes: $data->notes,
+            meta: $data->meta,
             document_type_name: null,
             document_type_code: $data->document_type_code ? DocumentTypeCode::tryFrom($data->document_type_code) : null,
             status: null,
@@ -168,6 +170,7 @@ class Document
             partner_snapshot: array_key_exists('partner_snapshot', $changes) ? $changes['partner_snapshot'] : $this->partner_snapshot,
             billing_snapshot: array_key_exists('billing_snapshot', $changes) ? $changes['billing_snapshot'] : $this->billing_snapshot,
             notes: $this->notes,
+            meta: array_key_exists('meta', $changes) ? $changes['meta'] : $this->meta,
             document_type_name: $this->document_type_name,
             document_type_code: $this->document_type_code,
             status: $this->status,
@@ -343,6 +346,7 @@ class Document
             partner_snapshot: $data['partner_snapshot'] ?? null,
             billing_snapshot: $data['billing_snapshot'] ?? null,
             notes: $data['notes'] ?? null,
+            meta: $data['meta'] ?? null,
             document_type_name: $data['document_type_name'] ?? null,
             document_type_code: (isset($data['document_type_code']) && is_string($data['document_type_code'])) ? DocumentTypeCode::tryFrom($data['document_type_code']) : null,
             status: $data['status'] ?? null,
@@ -390,6 +394,7 @@ class Document
             'partner_snapshot' => $this->partner_snapshot,
             'billing_snapshot' => $this->billing_snapshot,
             'notes' => $this->notes,
+            'meta' => $this->meta,
             'total_paid' => $this->total_paid,
             'document_type_code' => $this->document_type_code?->value,
             'status_key' => $this->status_key,
@@ -557,6 +562,11 @@ class Document
     public function getNotes(): ?string
     {
         return $this->notes;
+    }
+
+    public function getMeta(): ?array
+    {
+        return $this->meta;
     }
 
     public function getDocumentTypeName(): ?string

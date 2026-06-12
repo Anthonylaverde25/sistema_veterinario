@@ -27,6 +27,18 @@ class StoreUserRequest extends FormRequest
             'status' => ['nullable', 'string', Rule::in(UserStatus::cases())],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'observations' => ['nullable', 'string'],
+            'department_id' => ['required', 'integer', 'exists:departments,id'],
+            'job_position_id' => ['required', 'integer', 'exists:job_positions,id'],
+            'document_type' => ['required', 'string', Rule::in(['DNI', 'NIE', 'Pasaporte', 'RUT', 'Cédula'])],
+            'document_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('employees', 'document_number')->where(function ($query) {
+                    $activeCompanyId = auth()->user()->active_company_id ?? 1;
+                    return $query->where('company_id', $activeCompanyId);
+                })
+            ],
         ];
     }
 

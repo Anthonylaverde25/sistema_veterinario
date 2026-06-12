@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->group('api', [
             \App\Http\Middleware\IdentifyTenant::class,
         ]);
+
+        // Route-level middleware aliases
+        $middleware->alias([
+            'module' => \App\Http\Middleware\CheckModuleAccess::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\App\Domain\Exceptions\InsufficientStockException $e) {

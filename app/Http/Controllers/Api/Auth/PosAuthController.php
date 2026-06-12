@@ -47,4 +47,69 @@ class PosAuthController extends Controller
 
         return new AuthResource($result);
     }
+
+    /**
+     * Unlock POS terminal using cashier legajo.
+     */
+    public function unlockCashier(Request $request): JsonResponse
+    {
+        $request->validate([
+            'employee_legajo' => 'required|string',
+        ]);
+
+        $userModel = $request->user();
+        if ($userModel === null) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        $employeeLegajo = $request->input('employee_legajo');
+
+        // Check if the user is a physical terminal
+        /** @var \App\Models\Role|null $role */
+        $role = $userModel->role()->first();
+        if ($role === null || $role->code !== 'terminal_pos') {
+            return response()->json([
+                'message' => 'Este usuario no es una terminal POS.',
+            ], 403);
+        }
+
+        $activeCompanyId = $userModel->active_company_id;
+
+        // Find active employee by document number (legajo) in the active company
+        $employee = \App\Models\Employee::where('company_id', $activeCompanyId)
+            ->where('document_number', trim($employeeLegajo))
+            ->where('status', 'active')
+            ->first();
+
+        if (! $employee) {
+            return response()->json([
+                'errors' => [
+                    'employee_legajo' => ['El legajo proporcionado no está activo o no pertenece a esta empresa.'],
+                ],
+            ], 422);
+        }
+
+        // Check if employee is authorized for this terminal
+        $isAuthorized = $userModel->authorizedEmployees()
+            ->where('employees.id', $employee->id)
+            ->exists();
+
+        if (! $isAuthorized) {
+            return response()->json([
+                'errors' => [
+                    'employee_legajo' => ['El legajo no está autorizado para operar en esta terminal.'],
+                ],
+            ], 422);
+        }
+
+        return response()->json([
+            'cashier' => [
+                'id' => $employee->id,
+                'first_name' => $employee->first_name,
+                'last_name' => $employee->last_name,
+                'full_name' => trim($employee->first_name.' '.$employee->last_name),
+                'document_number' => $employee->document_number,
+            ],
+        ], 200);
+    }
 }

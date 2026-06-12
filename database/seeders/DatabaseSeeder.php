@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CurrencySeeder::class,
             CompanySeeder::class,
+            ModuleSeeder::class,
             FileTypeSeeder::class,
             UserSeeder::class,
             DepartmentSeeder::class,
