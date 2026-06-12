@@ -45,9 +45,6 @@ class UserResource extends JsonResource
             'active_company_id' => $user->getActiveCompanyId(),
             'active_company' => $user->getActiveCompany() ? new CompanyResource($user->getActiveCompany()) : null,
             'companies' => $user->getCompanies(),
-            'modules' => $user->getActiveCompanyId()
-                ? \App\Models\Company::find($user->getActiveCompanyId())?->modules()->pluck('code')->toArray() ?? []
-                : [],
             'authorized_employees' => array_map(function ($emp) {
                 /** @var \App\Domain\Entities\Employee\Employee $emp */
                 return [

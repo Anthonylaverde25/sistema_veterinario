@@ -4,13 +4,15 @@ namespace App\Application\Auth\UseCases;
 
 use App\Domain\Entities\Users\User;
 use App\Domain\Interfaces\Users\UserRepositoryInterface;
+use App\Services\Admin\TenantModuleService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class LoginUseCase
 {
     public function __construct(
-        private readonly UserRepositoryInterface $userRepository
+        private readonly UserRepositoryInterface $userRepository,
+        private readonly TenantModuleService $tenantModuleService
     ) {}
 
     /**
@@ -93,9 +95,28 @@ class LoginUseCase
                 $userModel->fresh(['role', 'companies', 'authorizedEmployees'])
             );
 
+            // Resolve tenant
+            $tenant = request()->attributes->get('tenant');
+            if (! $tenant instanceof \App\Models\Admin\Tenant) {
+                $currentDatabase = config('database.connections.tenant.database');
+                if ($currentDatabase) {
+                    $tenant = \App\Models\Admin\Tenant::on('admin')
+                        ->where('db_database', $currentDatabase)
+                        ->first();
+                }
+            }
+
+            $modules = [
+                'available' => $tenant ? $this->tenantModuleService->getAvailableModules() : [],
+                'licensed' => ($tenant && $userModel->active_company_id)
+                    ? $this->tenantModuleService->getLicensedModuleCodes($tenant->id, $userModel->active_company_id)
+                    : [],
+            ];
+
             return [
                 'user' => $userEntity,
                 'token' => $token,
+                'modules' => $modules,
                 'cashier' => [
                     'id' => $employee->id,
                     'first_name' => $employee->first_name,
@@ -106,6 +127,24 @@ class LoginUseCase
             ];
         }
 
+        // Resolve tenant
+        $tenant = request()->attributes->get('tenant');
+        if (! $tenant instanceof \App\Models\Admin\Tenant) {
+            $currentDatabase = config('database.connections.tenant.database');
+            if ($currentDatabase) {
+                $tenant = \App\Models\Admin\Tenant::on('admin')
+                    ->where('db_database', $currentDatabase)
+                    ->first();
+            }
+        }
+
+        $modules = [
+            'available' => $tenant ? $this->tenantModuleService->getAvailableModules() : [],
+            'licensed' => ($tenant && $userModel->active_company_id)
+                ? $this->tenantModuleService->getLicensedModuleCodes($tenant->id, $userModel->active_company_id)
+                : [],
+        ];
+
         // Normal user flow
         $token = $userModel->createToken('auth-token')->plainTextToken;
         $userEntity = \App\Domain\Entities\Users\User::fromPrimitives(
@@ -115,6 +154,7 @@ class LoginUseCase
         return [
             'user' => $userEntity,
             'token' => $token,
+            'modules' => $modules,
         ];
     }
 }

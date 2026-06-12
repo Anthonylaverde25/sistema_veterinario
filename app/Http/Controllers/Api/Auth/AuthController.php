@@ -54,4 +54,30 @@ class AuthController extends Controller
             'message' => 'Successfully logged out',
         ], 200);
     }
+
+    /**
+     * Get active tenant modules configuration
+     */
+    public function modules(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $tenant = $request->attributes->get('tenant');
+        if (! $tenant instanceof \App\Models\Admin\Tenant) {
+            $currentDatabase = config('database.connections.tenant.database');
+            if ($currentDatabase) {
+                $tenant = \App\Models\Admin\Tenant::on('admin')
+                    ->where('db_database', $currentDatabase)
+                    ->first();
+            }
+        }
+
+        $tenantModuleService = app(\App\Services\Admin\TenantModuleService::class);
+
+        return response()->json([
+            'available' => $tenant ? $tenantModuleService->getAvailableModules() : [],
+            'licensed' => ($tenant && $user->active_company_id)
+                ? $tenantModuleService->getLicensedModuleCodes($tenant->id, $user->active_company_id)
+                : [],
+        ]);
+    }
 }

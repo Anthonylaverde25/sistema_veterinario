@@ -10,6 +10,7 @@ Route::get('pos/auth/launch-token', [PosAuthController::class, 'generateLaunchTo
 // Authenticated session (requires authentication)
 Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
 Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+Route::get('auth/modules', [AuthController::class, 'modules'])->name('auth.modules');
 
 // Users module
 require __DIR__.'/modules/users.php';
