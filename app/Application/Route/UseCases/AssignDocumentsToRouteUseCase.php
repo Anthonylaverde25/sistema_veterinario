@@ -20,9 +20,8 @@ class AssignDocumentsToRouteUseCase
     /**
      * Assigns multiple documents (delivery notes) to a route.
      *
-     * @param int $routeId
-     * @param array $documentIds Array of document IDs in order
-     * @return Route
+     * @param  array  $documentIds  Array of document IDs in order
+     *
      * @throws ValidationException
      */
     public function execute(int $routeId, array $documentIds): Route

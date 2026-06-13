@@ -32,20 +32,41 @@ class DocumentMapper
 
         $data = $model->toArray();
         if ($model->relationLoaded('documentType')) {
-            $data['document_type_name'] = $model->documentType->name;
-            $data['document_type_code'] = $model->documentType->code;
+            /** @var \App\Models\DocumentType $docType */
+            $docType = $model->documentType;
+            $data['document_type_name'] = $docType->name;
+            $data['document_type_code'] = $docType->code;
         }
 
         $data['total_paid'] = (float) ($model->payments_sum_amount ?? 0);
 
+        $paymentMethodName = null;
+        if ($model->relationLoaded('payments') && $model->payments->isNotEmpty()) {
+            /** @var \App\Models\DocumentPayment $firstPayment */
+            $firstPayment = $model->payments->first();
+            /** @var \App\Models\PaymentMethod|null $pm */
+            $pm = $firstPayment->paymentMethod;
+            $paymentMethodName = $pm ? $pm->name : null;
+        }
+        if (! $paymentMethodName && $model->relationLoaded('partner') && $model->partner) {
+            /** @var \App\Models\Partner $eloquentPartner */
+            $eloquentPartner = $model->partner;
+            /** @var \App\Models\PaymentMethod|null $pm */
+            $pm = $eloquentPartner->paymentMethod;
+            $paymentMethodName = $pm ? $pm->name : null;
+        }
+        $data['payment_method_name'] = $paymentMethodName;
+
         if ($model->relationLoaded('status') && $model->status) {
-            $data['status_key'] = $model->status->key;
+            /** @var \App\Models\DocumentStatus $status */
+            $status = $model->status;
+            $data['status_key'] = $status->key;
             $data['status'] = [
-                'id' => $model->status->id,
-                'key' => $model->status->key,
-                'name' => $model->status->name,
-                'color' => $model->status->color,
-                'icon' => $model->status->icon,
+                'id' => $status->id,
+                'key' => $status->key,
+                'name' => $status->name,
+                'color' => $status->color,
+                'icon' => $status->icon,
             ];
         } else {
             $data['status_key'] = null;
@@ -54,20 +75,25 @@ class DocumentMapper
 
         if ($model->relationLoaded('predecessors') && $model->predecessors->isNotEmpty()) {
             $data['predecessors'] = $model->predecessors->map(function ($parent) {
+                /** @var EloquentDocument $parent */
+                /** @var \App\Models\DocumentType|null $docType */
+                $docType = $parent->relationLoaded('documentType') ? $parent->documentType : null;
+                /** @var \App\Models\DocumentStatus|null $status */
+                $status = $parent->relationLoaded('status') ? $parent->status : null;
+
                 return [
                     'id' => $parent->id,
                     'number_serie' => $parent->number_serie,
                     'issue_date' => $parent->issue_date?->format('Y-m-d'),
-                    'document_type_name' => $parent->relationLoaded('documentType') ? $parent->documentType->name : null,
-                    'document_type_code' => $parent->relationLoaded('documentType') ? $parent->documentType->code : null,
+                    'document_type_name' => $docType ? $docType->name : null,
+                    'document_type_code' => $docType ? $docType->code : null,
                     'total' => (float) $parent->total,
                     'total_paid' => (float) ($parent->payments_sum_amount ?? 0),
                     'balance' => round((float) $parent->total - (float) ($parent->payments_sum_amount ?? 0), 2),
-                    'status' => $parent->relationLoaded('status') && $parent->status
-                        ? [
-                            'name' => $parent->status->name,
-                            'color' => $parent->status->color,
-                        ] : null,
+                    'status' => $status ? [
+                        'name' => $status->name,
+                        'color' => $status->color,
+                    ] : null,
                 ];
             })->toArray();
         } else {
@@ -76,20 +102,25 @@ class DocumentMapper
 
         if ($model->relationLoaded('successors') && $model->successors->isNotEmpty()) {
             $data['successors'] = $model->successors->map(function ($child) {
+                /** @var EloquentDocument $child */
+                /** @var \App\Models\DocumentType|null $docType */
+                $docType = $child->relationLoaded('documentType') ? $child->documentType : null;
+                /** @var \App\Models\DocumentStatus|null $status */
+                $status = $child->relationLoaded('status') ? $child->status : null;
+
                 return [
                     'id' => $child->id,
                     'number_serie' => $child->number_serie,
                     'issue_date' => $child->issue_date?->format('Y-m-d'),
-                    'document_type_name' => $child->relationLoaded('documentType') ? $child->documentType->name : null,
-                    'document_type_code' => $child->relationLoaded('documentType') ? $child->documentType->code : null,
+                    'document_type_name' => $docType ? $docType->name : null,
+                    'document_type_code' => $docType ? $docType->code : null,
                     'total' => (float) $child->total,
                     'total_paid' => (float) ($child->payments_sum_amount ?? 0),
                     'balance' => round((float) $child->total - (float) ($child->payments_sum_amount ?? 0), 2),
-                    'status' => $child->relationLoaded('status') && $child->status
-                        ? [
-                            'name' => $child->status->name,
-                            'color' => $child->status->color,
-                        ] : null,
+                    'status' => $status ? [
+                        'name' => $status->name,
+                        'color' => $status->color,
+                    ] : null,
                 ];
             })->toArray();
         } else {

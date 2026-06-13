@@ -12,9 +12,9 @@ interface RouteRepositoryInterface
 
     public function show(int $id): Route;
 
-    public function store(array $data): Route;
+    public function store(Route $route): Route;
 
-    public function update(int $id, array $data): Route;
+    public function update(Route $route): Route;
 
     public function delete(int $id): bool;
 }

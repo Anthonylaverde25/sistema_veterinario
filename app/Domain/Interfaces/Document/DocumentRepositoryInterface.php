@@ -8,6 +8,8 @@ interface DocumentRepositoryInterface
 {
     public function index(array $filters = []): array;
 
+    public function accounting(array $filters = []): array;
+
     public function show(int $id): Document;
 
     public function create(Document $document): Document;

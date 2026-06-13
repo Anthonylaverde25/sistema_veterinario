@@ -21,7 +21,7 @@ class CreateUserWithEmployeeTest extends TestCase
             'name' => 'Test Company',
             'cif' => '12345678A',
         ]);
-        
+
         $role = Role::create([
             'name' => 'Admin',
             'code' => 'admin',

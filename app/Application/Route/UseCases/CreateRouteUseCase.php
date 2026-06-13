@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Route\UseCases;
 
+use App\Domain\Entities\Route\DTOs\CreateRouteData;
 use App\Domain\Entities\Route\Route;
 use App\Domain\Interfaces\Routes\RouteRepositoryInterface;
 use App\Models\Company;
@@ -18,11 +19,11 @@ class CreateRouteUseCase
         private readonly AssignDocumentsToRouteUseCase $assignDocumentsUseCase
     ) {}
 
-    public function execute(array $data): Route
+    public function execute(CreateRouteData $data): Route
     {
         return DB::transaction(function () use ($data) {
-            $company = Company::findOrFail($data['company_id']);
-            $employee = Employee::findOrFail($data['employee_id']);
+            $company = Company::findOrFail($data->companyId);
+            $employee = Employee::findOrFail($data->employeeId);
 
             $companySlug = Str::slug($company->name);
             $dateStr = now()->format('Ymd');
@@ -38,16 +39,26 @@ class CreateRouteUseCase
                 $counter++;
             }
 
-            $data['code'] = $code;
-            $data['status'] = \App\Enums\RouteStatus::SCHEDULED->value;
+            $routeDto = new CreateRouteData(
+                companyId: $data->companyId,
+                employeeId: $data->employeeId,
+                notes: $data->notes,
+                documentIds: $data->documentIds,
+                code: $code,
+                createdBy: $data->createdBy,
+                status: \App\Enums\RouteStatus::SCHEDULED->value
+            );
 
-            $routeEntity = $this->repository->store($data);
+            $routeEntity = Route::create($routeDto);
+            $savedRoute = $this->repository->store($routeEntity);
 
-            if (! empty($data['document_ids'])) {
-                $routeEntity = $this->assignDocumentsUseCase->execute($routeEntity->getId(), $data['document_ids']);
+            if (! empty($routeDto->documentIds)) {
+                /** @var int $id */
+                $id = $savedRoute->getId();
+                $savedRoute = $this->assignDocumentsUseCase->execute($id, $routeDto->documentIds);
             }
 
-            return $routeEntity;
+            return $savedRoute;
         });
     }
 }

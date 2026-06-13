@@ -2,10 +2,12 @@
 
 namespace App\Application\Document\Services;
 
+use App\Application\Document\DTOs\PartialConversionData;
 use App\Application\Document\UseCases\ConvertDocumentUseCase;
 use App\Application\Document\UseCases\CreateDocumentUseCase;
 use App\Application\Document\UseCases\DeleteDocumentUseCase;
 use App\Application\Document\UseCases\DuplicateDocumentUseCase;
+use App\Application\Document\UseCases\IndexAccountingDocumentsUseCase;
 use App\Application\Document\UseCases\IndexDocumentsUseCase;
 use App\Application\Document\UseCases\ShowDocumentUseCase;
 use App\Application\Document\UseCases\UpdateDocumentUseCase;
@@ -24,11 +26,17 @@ class DocumentService
         private readonly DeleteDocumentUseCase $deleteDocumentUseCase,
         private readonly ConvertDocumentUseCase $convertDocumentUseCase,
         private readonly DuplicateDocumentUseCase $duplicateDocumentUseCase,
+        private readonly IndexAccountingDocumentsUseCase $indexAccountingDocumentsUseCase,
     ) {}
 
     public function index(array $filters = []): array
     {
         return ($this->indexDocumentsUseCase)($filters);
+    }
+
+    public function accounting(array $filters = []): array
+    {
+        return ($this->indexAccountingDocumentsUseCase)($filters);
     }
 
     public function show(int $id): Document
@@ -55,7 +63,10 @@ class DocumentService
 
     public function convert(int $sourceId, int $createdBy): Document
     {
-        return $this->convertDocumentUseCase->execute($sourceId, $createdBy);
+        return $this->convertDocumentUseCase->execute(new PartialConversionData(
+            source_id: $sourceId,
+            created_by: $createdBy
+        ));
     }
 
     public function duplicate(int $id): Document

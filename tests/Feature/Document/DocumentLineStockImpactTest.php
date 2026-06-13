@@ -79,6 +79,9 @@ class DocumentLineStockImpactTest extends TestCase
 
         $this->seed(\Database\Seeders\DocumentStatusSeeder::class);
         $this->seed(\Database\Seeders\DocumentTypeSeeder::class);
+        $this->seed(\Database\Seeders\CancellationReasonSeeder::class);
+        $this->seed(\Database\Seeders\RectificationTypeSeeder::class);
+        $this->seed(\Database\Seeders\RectificationModalitySeeder::class);
 
         // Link statuses to document types for testing
         $allStatuses = DocumentStatus::all();
@@ -217,10 +220,17 @@ class DocumentLineStockImpactTest extends TestCase
             'current_number' => 0,
         ]);
 
+        $reason = \App\Models\CancellationReason::first();
+        $type = \App\Models\RectificationType::first();
+        $modality = \App\Models\RectificationModality::first();
+
         // Rectify the invoice (should trigger stock reversal back to origin stores)
         $rectifyPayload = [
             'number_series_id' => $crnSeries->id,
-            'reason' => 'Devolución del cliente',
+            'reason_id' => $reason->id,
+            'rectification_type_id' => $type->id,
+            'rectification_modality_id' => $modality->id,
+            'user_note' => 'Devolución del cliente',
         ];
 
         $rectifyResponse = $this->postJson("/api/documents/{$docId}/rectify", $rectifyPayload);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Entities\Route;
 
+use App\Domain\Entities\Route\DTOs\CreateRouteData;
+use App\Domain\Entities\Route\DTOs\UpdateRouteData;
 use App\Enums\RouteStatus;
 use App\Models\Route as EloquentRoute;
 
@@ -22,6 +24,38 @@ final class Route
         private readonly ?string $updatedAt
     ) {
         $this->validate();
+    }
+
+    public static function create(CreateRouteData $data): self
+    {
+        return new self(
+            id: null,
+            companyId: $data->companyId,
+            code: $data->code ?? '',
+            status: RouteStatus::from($data->status ?? RouteStatus::SCHEDULED->value),
+            employeeId: $data->employeeId,
+            notes: $data->notes,
+            createdBy: $data->createdBy ?? 0,
+            updatedBy: null,
+            createdAt: null,
+            updatedAt: null
+        );
+    }
+
+    public function updateFromData(UpdateRouteData $data): self
+    {
+        return new self(
+            id: $this->id,
+            companyId: $this->companyId,
+            code: $this->code,
+            status: $this->status,
+            employeeId: $data->employeeId ?? $this->employeeId,
+            notes: $data->notes ?? $this->notes,
+            createdBy: $this->createdBy,
+            updatedBy: $data->updatedBy,
+            createdAt: $this->createdAt,
+            updatedAt: $this->updatedAt
+        );
     }
 
     public static function fromPrimitives(EloquentRoute $route): self

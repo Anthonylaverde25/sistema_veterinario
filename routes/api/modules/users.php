@@ -16,4 +16,3 @@ Route::post('users/{id}/deactivate', [UserActionsController::class, 'deactivate'
 
 Route::post('users/{id}/associate-employees', [UserActionsController::class, 'associateEmployees'])
     ->name('users.associate-employees');
-

@@ -29,8 +29,6 @@ class TenantModuleService
     /**
      * Get the licensed module codes for a specific company within a tenant.
      *
-     * @param int $tenantId
-     * @param int|null $localCompanyId
      * @return string[]
      */
     public function getLicensedModuleCodes(int $tenantId, ?int $localCompanyId): array

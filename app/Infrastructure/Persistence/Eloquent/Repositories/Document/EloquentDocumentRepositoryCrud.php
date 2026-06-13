@@ -75,6 +75,57 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
         ];
     }
 
+    public function accounting(array $filters = []): array
+    {
+        $query = EloquentDocument::query()
+            ->where('company_id', \Illuminate\Support\Facades\Auth::user()->active_company_id)
+            ->withSum('payments', 'amount')
+            ->with([
+                'partner.paymentMethod',
+                'payments.paymentMethod',
+                'documentType',
+                'status',
+            ]);
+
+        if (isset($filters['operation'])) {
+            $query->where('operation', $filters['operation']);
+        }
+
+        if (isset($filters['document_type_code'])) {
+            $query->whereHas('documentType', fn ($q) => $q->where('code', $filters['document_type_code']));
+        }
+
+        if (isset($filters['status_key'])) {
+            $statusKeys = is_array($filters['status_key']) ? $filters['status_key'] : [$filters['status_key']];
+            $query->whereHas('status', fn ($q) => $q->whereIn('key', $statusKeys));
+        } else {
+            $query->whereHas('status', fn ($q) => $q->whereIn('key', ['issued', 'partially_collected', 'partially_paid', 'paid']));
+        }
+
+        if (isset($filters['start_date'])) {
+            $query->whereDate('issue_date', '>=', $filters['start_date']);
+        }
+
+        if (isset($filters['end_date'])) {
+            $query->whereDate('issue_date', '<=', $filters['end_date']);
+        }
+
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $documents = $query->orderBy('issue_date', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate($perPage);
+
+        return [
+            'data' => $documents->map(fn (EloquentDocument $doc) => DocumentMapper::toDomain($doc))->all(),
+            'meta' => [
+                'current_page' => $documents->currentPage(),
+                'last_page' => $documents->lastPage(),
+                'total' => $documents->total(),
+                'per_page' => $documents->perPage(),
+            ],
+        ];
+    }
+
     public function show(int $id): Document
     {
         $document = EloquentDocument::with([
@@ -253,18 +304,24 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $new->document_status_id = $this->statusService->resolveStatusId($docType, 'draft');
             $new->save();
 
+            /** @var \App\Models\DocumentLine $line */
             foreach ($original->lines as $line) {
+                /** @var \App\Models\DocumentLine $newLine */
                 $newLine = $line->replicate(['document_id', 'source_document_id', 'source_document_number']);
                 $newLine->document_id = $new->id;
                 $newLine->save();
+                /** @var \App\Models\DocumentLineTax $tax */
                 foreach ($line->taxes as $tax) {
+                    /** @var \App\Models\DocumentLineTax $newTax */
                     $newTax = $tax->replicate(['document_line_id']);
                     $newTax->document_line_id = $newLine->id;
                     $newTax->save();
                 }
             }
 
+            /** @var \App\Models\DocumentTaxSummary $s */
             foreach ($original->taxSummaries as $s) {
+                /** @var \App\Models\DocumentTaxSummary $newS */
                 $newS = $s->replicate(['document_id']);
                 $newS->document_id = $new->id;
                 $newS->save();

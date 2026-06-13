@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Route;
 
-use App\Application\Route\UseCases\AssignDocumentsToRouteUseCase;
-use App\Application\Route\UseCases\CreateRouteUseCase;
-use App\Application\Route\UseCases\UpdateDeliveryStatusUseCase;
-use App\Application\Route\UseCases\UpdateRouteStatusUseCase;
-use App\Domain\Interfaces\Routes\RouteRepositoryInterface;
+use App\Application\Route\Services\RouteService;
+use App\Domain\Entities\Route\DTOs\CreateRouteData;
+use App\Domain\Entities\Route\DTOs\UpdateRouteData;
 use App\Enums\RouteDeliveryStatus;
 use App\Enums\RouteStatus;
 use App\Http\Controllers\Controller;
@@ -19,37 +17,12 @@ use Illuminate\Support\Facades\Auth;
 class RouteController extends Controller
 {
     public function __construct(
-        private readonly RouteRepositoryInterface $repository,
-        private readonly CreateRouteUseCase $createUseCase,
-        private readonly AssignDocumentsToRouteUseCase $assignDocumentsUseCase,
-        private readonly UpdateRouteStatusUseCase $updateRouteStatusUseCase,
-        private readonly UpdateDeliveryStatusUseCase $updateDeliveryStatusUseCase
+        private readonly RouteService $service
     ) {}
 
     public function index(): JsonResponse
     {
-        $routes = \App\Models\Route::forActiveCompany()
-            ->with(['employee'])
-            ->get();
-
-        $data = $routes->map(function ($route) {
-            return [
-                'id' => $route->id,
-                'company_id' => $route->company_id,
-                'code' => $route->code,
-                'status' => $route->status->value,
-                'employee_id' => $route->employee_id,
-                'notes' => $route->notes,
-                'created_by' => $route->created_by,
-                'updated_by' => $route->updated_by,
-                'created_at' => $route->created_at ? $route->created_at->toIso8601String() : null,
-                'updated_at' => $route->updated_at ? $route->updated_at->toIso8601String() : null,
-                'employee' => $route->employee ? [
-                    'id' => $route->employee->id,
-                    'full_name' => $route->employee->first_name . ' ' . $route->employee->last_name,
-                ] : null,
-            ];
-        });
+        $data = $this->service->index();
 
         return response()->json(['data' => $data]);
     }
@@ -66,40 +39,15 @@ class RouteController extends Controller
         $validated['company_id'] = Auth::user()->active_company_id;
         $validated['created_by'] = Auth::id();
 
-        $route = $this->createUseCase->execute($validated);
+        $dto = CreateRouteData::fromArray($validated);
+        $route = $this->service->create($dto);
 
         return response()->json(['data' => $route->toPrimitives()], 201);
     }
 
     public function show(int $id): JsonResponse
     {
-        $route = $this->repository->show($id);
-
-        // Fetch documents details along with their pivot attributes
-        $eloquentRoute = \App\Models\Route::forActiveCompany()
-            ->with(['documents.documentType', 'documents.status'])
-            ->findOrFail($id);
-
-        $documents = $eloquentRoute->documents->map(function ($doc) {
-            return [
-                'id' => $doc->id,
-                'number_serie' => $doc->number_serie ?? $doc->external_reference ?? '(Borrador)',
-                'partner_name' => $doc->partner_snapshot['name'] ?? ($doc->partner ? $doc->partner->name : 'N/A'),
-                'total' => (float) $doc->total,
-                'status' => $doc->status ? [
-                    'key' => $doc->status->key,
-                    'name' => $doc->status->name,
-                    'color' => $doc->status->color,
-                ] : null,
-                'sort_order' => $doc->pivot->sort_order,
-                'delivery_status' => $doc->pivot->delivery_status,
-                'delivery_notes' => $doc->pivot->delivery_notes,
-                'delivered_at' => $doc->pivot->delivered_at,
-            ];
-        });
-
-        $data = $route->toPrimitives();
-        $data['documents'] = $documents;
+        $data = $this->service->show($id);
 
         return response()->json(['data' => $data]);
     }
@@ -113,14 +61,15 @@ class RouteController extends Controller
 
         $validated['updated_by'] = Auth::id();
 
-        $route = $this->repository->update($id, $validated);
+        $dto = UpdateRouteData::fromArray($validated);
+        $route = $this->service->update($id, $dto);
 
         return response()->json(['data' => $route->toPrimitives()]);
     }
 
     public function destroy(int $id): JsonResponse
     {
-        $this->repository->delete($id);
+        $this->service->delete($id);
 
         return response()->json(['message' => 'Route deleted successfully.']);
     }
@@ -132,7 +81,7 @@ class RouteController extends Controller
             'document_ids.*' => 'required|integer|exists:documents,id',
         ]);
 
-        $route = $this->assignDocumentsUseCase->execute($id, $validated['document_ids']);
+        $route = $this->service->assignDocuments($id, $validated['document_ids']);
 
         return response()->json(['data' => $route->toPrimitives()]);
     }
@@ -144,7 +93,7 @@ class RouteController extends Controller
         ]);
 
         $statusEnum = RouteStatus::from($validated['status']);
-        $route = $this->updateRouteStatusUseCase->execute($id, $statusEnum, (int) Auth::id());
+        $route = $this->service->updateStatus($id, $statusEnum, (int) Auth::id());
 
         return response()->json(['data' => $route->toPrimitives()]);
     }
@@ -157,7 +106,7 @@ class RouteController extends Controller
         ]);
 
         $statusEnum = RouteDeliveryStatus::from($validated['delivery_status']);
-        $route = $this->updateDeliveryStatusUseCase->execute(
+        $route = $this->service->updateDeliveryStatus(
             $id,
             $documentId,
             $statusEnum,

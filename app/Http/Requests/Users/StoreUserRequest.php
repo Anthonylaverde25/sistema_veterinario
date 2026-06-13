@@ -36,8 +36,9 @@ class StoreUserRequest extends FormRequest
                 'max:50',
                 Rule::unique('employees', 'document_number')->where(function ($query) {
                     $activeCompanyId = auth()->user()->active_company_id ?? 1;
+
                     return $query->where('company_id', $activeCompanyId);
-                })
+                }),
             ],
         ];
     }

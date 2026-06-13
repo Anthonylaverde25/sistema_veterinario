@@ -45,6 +45,7 @@ class Document
         private readonly ?DocumentTypeCode $document_type_code,
         private readonly ?array $status, // {id, key, name, color, icon}
         private readonly ?float $total_paid = 0,
+        private readonly ?string $payment_method_name = null,
         private readonly ?\App\Domain\Entities\Partner\Partner $partner = null,
         private readonly Collection $lines = new Collection,
         private readonly Collection $taxSummaries = new Collection,
@@ -107,6 +108,7 @@ class Document
             parent_ids: $data->parent_ids,
             predecessors: [],
             successors: [],
+            payment_method_name: null,
         );
     }
 
@@ -183,6 +185,7 @@ class Document
             parent_ids: $this->parent_ids,
             predecessors: $this->predecessors,
             successors: $this->successors,
+            payment_method_name: array_key_exists('payment_method_name', $changes) ? $changes['payment_method_name'] : $this->payment_method_name,
         );
     }
 
@@ -359,6 +362,7 @@ class Document
             parent_ids: $data['parent_ids'] ?? [],
             predecessors: $data['predecessors'] ?? [],
             successors: $data['successors'] ?? [],
+            payment_method_name: $data['payment_method_name'] ?? null,
         );
     }
 
@@ -399,6 +403,7 @@ class Document
             'document_type_code' => $this->document_type_code?->value,
             'status_key' => $this->status_key,
             'parent_ids' => $this->parent_ids,
+            'payment_method_name' => $this->payment_method_name,
         ];
     }
 
@@ -594,6 +599,11 @@ class Document
         return $this->partner;
     }
 
+    public function getPaymentMethodName(): ?string
+    {
+        return $this->payment_method_name;
+    }
+
     public function getLines(): Collection
     {
         return $this->lines;
@@ -650,6 +660,7 @@ class Document
             'parent_ids' => $this->parent_ids,
             'predecessors' => $this->predecessors,
             'successors' => $this->successors,
+            'payment_method_name' => $this->payment_method_name,
             'lines' => $this->lines->map(fn ($line) => $line->toArray())->toArray(),
             'tax_summaries' => $this->taxSummaries->map(fn ($s) => $s->toArray())->toArray(),
         ]);

@@ -32,15 +32,14 @@ class RectifyDocumentUseCase
      * Rectifica un documento de venta (totalmente).
      */
     public function execute(
-        int $sourceId, 
-        ?int $numberSeriesId = null, 
-        ?string $note = null, 
-        ?int $reasonId = null, 
+        int $sourceId,
+        ?int $numberSeriesId = null,
+        ?string $note = null,
+        ?int $reasonId = null,
         int $userId = 1,
         ?int $rectificationTypeId = null,
         ?int $rectificationModalityId = null
-    ): Document
-    {
+    ): Document {
         return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId, $rectificationTypeId, $rectificationModalityId) {
             $source = $this->repository->show($sourceId);
             $sourceCode = $source->getDocumentTypeCode();

@@ -22,4 +22,3 @@ interface UserRepositoryInterface
 
     public function associateEmployees(int $userId, array $employeeIds): User;
 }
-

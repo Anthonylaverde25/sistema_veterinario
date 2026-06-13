@@ -32,6 +32,9 @@ class DocumentRectifyTest extends TestCase
 
         $this->seed(\Database\Seeders\DocumentStatusSeeder::class);
         $this->seed(\Database\Seeders\DocumentTypeSeeder::class);
+        $this->seed(\Database\Seeders\CancellationReasonSeeder::class);
+        $this->seed(\Database\Seeders\RectificationTypeSeeder::class);
+        $this->seed(\Database\Seeders\RectificationModalitySeeder::class);
 
         // Ensure Document Statuses are attached to relevant Document Types
         $allStatuses = DocumentStatus::all();
@@ -82,9 +85,16 @@ class DocumentRectifyTest extends TestCase
             'current_number' => 0,
         ]);
 
+        $reason = \App\Models\CancellationReason::first();
+        $type = \App\Models\RectificationType::first();
+        $modality = \App\Models\RectificationModality::first();
+
         $payload = [
             'number_series_id' => $crnSeries->id,
-            'reason' => 'Cliente solicita devolución total',
+            'reason_id' => $reason->id,
+            'rectification_type_id' => $type->id,
+            'rectification_modality_id' => $modality->id,
+            'user_note' => 'Cliente solicita devolución total',
         ];
 
         // 4. Action: Post request to rectify the invoice

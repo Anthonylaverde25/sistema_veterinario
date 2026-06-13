@@ -19,8 +19,44 @@ parameters:
 			path: app/Application/Companies/UseCases/actions/ChangeDefaultContactUseCase.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Application/Document/Services/DocumentStockService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Application/Document/Services/DocumentStockService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Application/Document/Services/DocumentStockService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$source_line_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Document/Services/DocumentStockService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$store_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Application/Document/Services/DocumentStockService.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Application/Document/UseCases/BatchConvertDocumentsUseCase.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
 			count: 1
 			path: app/Application/Document/UseCases/BatchConvertDocumentsUseCase.php
 
@@ -31,8 +67,8 @@ parameters:
 			path: app/Application/Document/UseCases/ConvertDocumentUseCase.php
 
 		-
-			message: '#^Property App\\Application\\Document\\UseCases\\ConvertDocumentUseCase\:\:\$updateUseCase is never read, only written\.$#'
-			identifier: property.onlyWritten
+			message: '#^Method App\\Application\\Document\\UseCases\\ConvertDocumentUseCase\:\:inheritPaymentsFromSource\(\) is unused\.$#'
+			identifier: method.unused
 			count: 1
 			path: app/Application/Document/UseCases/ConvertDocumentUseCase.php
 
@@ -49,10 +85,70 @@ parameters:
 			path: app/Application/Document/UseCases/ConvertQuoteToPurchaseOrderUseCase.php
 
 		-
+			message: '#^Parameter \#1 \$model of static method App\\Infrastructure\\Persistence\\Mappers\\Document\\DocumentMapper\:\:toDomain\(\) expects App\\Models\\Document, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Application/Document/UseCases/RecordPaymentUseCase.php
+
+		-
+			message: '#^Property App\\Application\\Document\\UseCases\\RecordPaymentUseCase\:\:\$convertDocumentUseCase is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Application/Document/UseCases/RecordPaymentUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Document/UseCases/RectifyDocumentUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Partner/UseCases/PromotePartnerToClientUseCase.php
+
+		-
+			message: '#^Call to function is_object\(\) with Illuminate\\Database\\Eloquent\\Model will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Application/Partner/UseCases/PromotePartnerToClientUseCase.php
+
+		-
+			message: '#^Offset ''role'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/Partner/UseCases/PromotePartnerToClientUseCase.php
+
+		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: app/Application/PaymentMethods/UseCases/TogglePaymentMethodStatusUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Route/UseCases/AssignDocumentsToRouteUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Application/Route/UseCases/AssignDocumentsToRouteUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Application/Route/UseCases/UpdateRouteStatusUseCase.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Application/Route/UseCases/UpdateRouteStatusUseCase.php
 
 		-
 			message: '#^Negated boolean expression is always false\.$#'
@@ -127,18 +223,6 @@ parameters:
 			path: app/Domain/Entities/Companies/Company.php
 
 		-
-			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$id\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: app/Domain/Entities/Department/Department.php
-
-		-
-			message: '#^Deprecated in PHP 8\.1\: Required parameter \$companyId follows optional parameter \$id\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: app/Domain/Entities/Department/Department.php
-
-		-
 			message: '#^Access to property \$code on an unknown class App\\Models\\DocumentCategory\.$#'
 			identifier: class.notFound
 			count: 1
@@ -187,18 +271,6 @@ parameters:
 			path: app/Domain/Entities/Family/Family.php
 
 		-
-			message: '#^Deprecated in PHP 8\.0\: Required parameter \$name follows optional parameter \$id\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: app/Domain/Entities/FileType/FileType.php
-
-		-
-			message: '#^Deprecated in PHP 8\.1\: Required parameter \$companyId follows optional parameter \$id\.$#'
-			identifier: parameter.requiredAfterOptional
-			count: 1
-			path: app/Domain/Entities/FileType/FileType.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\InventoryStock\:\:\$item\.$#'
 			identifier: property.notFound
 			count: 1
@@ -209,18 +281,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Domain/Entities/InventoryStock/InventoryStock.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Item\:\:\$category\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Domain/Entities/Item/Item.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Item\:\:\$family\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Domain/Entities/Item/Item.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Item\:\:\$inventory\.$#'
@@ -253,8 +313,14 @@ parameters:
 			path: app/Domain/Entities/Item/Item.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Item\:\:\$unit\.$#'
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
+			count: 3
+			path: app/Domain/Entities/Item/Item.php
+
+		-
+			message: '#^Parameter \#1 \$model of static method App\\Domain\\Entities\\Category\\Category\:\:fromPrimitives\(\) expects App\\Models\\Category, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Domain/Entities/Item/Item.php
 
@@ -343,6 +409,60 @@ parameters:
 			path: app/Domain/Entities/Users/User.php
 
 		-
+			message: '#^Property App\\Domain\\Services\\Document\\DocumentPaymentInheritanceService\:\:\$documentRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Services/Document/DocumentPaymentInheritanceService.php
+
+		-
+			message: '#^Property App\\Domain\\Services\\Document\\DocumentPaymentInheritanceService\:\:\$paymentRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Services/Document/DocumentPaymentInheritanceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/DocumentStatusService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Partner\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/PartnerSnapshotService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/PartnerSnapshotService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/PartnerSnapshotService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/PartnerSnapshotService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$postal_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Domain/Services/Document/PartnerSnapshotService.php
+
+		-
+			message: '#^Property App\\Domain\\Services\\Document\\SalesDeliveryNoteToInvoicePaymentService\:\:\$documentRepository is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Domain/Services/Document/SalesDeliveryNoteToInvoicePaymentService.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 2
@@ -363,6 +483,30 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Item\:\:\$taxes\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/Item/ItemCrudController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Item\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Api/Item/ItemCrudController.php
 
@@ -661,67 +805,6 @@ parameters:
 			path: app/Infrastructure/Persistence/Eloquent/Repositories/Department/DepartmentMapper.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Partner\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model&object\{pivot\: Illuminate\\Database\\Eloquent\\Relations\\Pivot\}\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$country\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$module\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$postal_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:numberSeries\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:statuses\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Eloquent/Repositories/Document/EloquentDocumentRepositoryCrud.php
-
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:files\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -806,69 +889,21 @@ parameters:
 			path: app/Infrastructure/Persistence/Eloquent/Repositories/UnitType/EloquentUnitTypeRepositoryCrud.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
-			identifier: property.notFound
+			message: '#^Instanceof between Carbon\\Carbon and DateTimeInterface will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
 			count: 1
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+			path: app/Infrastructure/Persistence/Mappers/CashRegister/CashRegisterSessionMapper.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$color\.$#'
-			identifier: property.notFound
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
 			count: 1
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$documentType\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$icon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$issue_date\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$key\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
+			path: app/Infrastructure/Persistence/Mappers/CashRegister/CashRegisterSessionMapper.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number_serie\.$#'
 			identifier: property.notFound
-			count: 3
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 2
+			count: 1
 			path: app/Infrastructure/Persistence/Mappers/Document/DocumentMapper.php
 
 		-
@@ -934,7 +969,7 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:taxes\(\)\.$#'
 			identifier: method.notFound
-			count: 1
+			count: 2
 			path: app/Infrastructure/Persistence/Services/DocumentLineProcessor.php
 
 		-
@@ -956,15 +991,87 @@ parameters:
 			path: app/Models/Item.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$birth_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$department_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$document_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$document_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$first_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gender\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$hire_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 3
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$job_position_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$last_name\.$#'
+			identifier: property.notFound
+			count: 1
 			path: app/Models/User.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 2
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$termination_date\.$#'
+			identifier: property.notFound
+			count: 1
 			path: app/Models/User.php
 
 		-
@@ -984,3 +1091,9 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 2
 			path: app/Models/User.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Services/Document/DocumentCancellationService.php

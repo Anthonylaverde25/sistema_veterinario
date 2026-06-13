@@ -21,8 +21,11 @@ class RouteManagementTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Company $company;
+
     private Employee $employee;
+
     private DocumentType $dlvType;
 
     protected function setUp(): void
@@ -98,7 +101,7 @@ class RouteManagementTest extends TestCase
         $response->assertJsonPath('data.employee_id', $this->employee->id);
 
         // Code format: acme-corp-YYYYMMDD-john
-        $expectedCodePrefix = 'acme-corp-' . now()->format('Ymd') . '-john';
+        $expectedCodePrefix = 'acme-corp-'.now()->format('Ymd').'-john';
         $actualCode = $response->json('data.code');
         $this->assertStringStartsWith($expectedCodePrefix, $actualCode);
 
