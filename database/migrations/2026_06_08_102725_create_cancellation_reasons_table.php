@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('cancellation_reasons', function (Blueprint $table) {
             $table->id();
             $table->string('country_code')->index();
+            $table->string('code')->index();
+            $table->string('label');
             $table->string('reason');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

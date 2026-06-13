@@ -39,6 +39,8 @@ class DatabaseSeeder extends Seeder
             StockMovementSeeder::class,
             DocumentSeeder::class,
             CancellationReasonSeeder::class,
+            RectificationTypeSeeder::class,
+            RectificationModalitySeeder::class,
         ]);
     }
 }

@@ -11,7 +11,7 @@ class CancellationReason extends Model
     /** @use HasFactory<\Database\Factories\CancellationReasonFactory> */
     use HasFactory;
 
-    protected $fillable = ['country_code', 'reason', 'is_active'];
+    protected $fillable = ['country_code', 'code', 'label', 'reason', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',

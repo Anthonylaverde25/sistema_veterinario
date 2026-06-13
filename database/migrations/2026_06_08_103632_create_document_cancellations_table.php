@@ -12,6 +12,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('document_id')->unique()->constrained()->cascadeOnDelete();
             $table->foreignId('reason_id')->constrained('cancellation_reasons')->restrictOnDelete();
+            $table->foreignId('rectification_type_id')->nullable()->constrained('rectification_types')->restrictOnDelete();
+            $table->foreignId('rectification_modality_id')->nullable()->constrained('rectification_modalities')->restrictOnDelete();
             $table->foreignId('cancelled_by')->nullable()->constrained('users');
             $table->timestamps();
         });

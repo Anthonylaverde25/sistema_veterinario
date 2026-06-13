@@ -12,7 +12,11 @@ class DocumentCancellation extends Model
     use HasFactory;
 
     protected $fillable = [
-        'document_id', 'reason_id', 'cancelled_by',
+        'document_id',
+        'reason_id',
+        'rectification_type_id',
+        'rectification_modality_id',
+        'cancelled_by',
     ];
 
     public function document(): BelongsTo
@@ -23,6 +27,16 @@ class DocumentCancellation extends Model
     public function reason(): BelongsTo
     {
         return $this->belongsTo(CancellationReason::class);
+    }
+
+    public function rectificationType(): BelongsTo
+    {
+        return $this->belongsTo(RectificationType::class);
+    }
+
+    public function rectificationModality(): BelongsTo
+    {
+        return $this->belongsTo(RectificationModality::class);
     }
 
     public function cancelledBy(): BelongsTo

@@ -18,7 +18,7 @@ class CancellationReasonController extends Controller
 
         $cancelationReason = CancellationReason::where('country_code', $countryCode)
             ->where('is_active', true) // Solo mostrar los vigentes
-            ->get(['id', 'reason', 'country_code']);
+            ->get(['id', 'code', 'label', 'reason', 'country_code']);
 
         return response()->json(['reasons' => $cancelationReason]);
     }

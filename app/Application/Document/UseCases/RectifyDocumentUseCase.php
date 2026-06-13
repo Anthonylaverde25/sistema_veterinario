@@ -31,9 +31,17 @@ class RectifyDocumentUseCase
     /**
      * Rectifica un documento de venta (totalmente).
      */
-    public function execute(int $sourceId, ?int $numberSeriesId = null, ?string $note = null, ?int $reasonId = null, int $userId = 1): Document
+    public function execute(
+        int $sourceId, 
+        ?int $numberSeriesId = null, 
+        ?string $note = null, 
+        ?int $reasonId = null, 
+        int $userId = 1,
+        ?int $rectificationTypeId = null,
+        ?int $rectificationModalityId = null
+    ): Document
     {
-        return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId) {
+        return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId, $rectificationTypeId, $rectificationModalityId) {
             $source = $this->repository->show($sourceId);
             $sourceCode = $source->getDocumentTypeCode();
             $statusKey = $source->getStatus()['key'] ?? '';
@@ -114,6 +122,9 @@ class RectifyDocumentUseCase
                 DocumentCancellation::create([
                     'document_id' => $source->getId(),
                     'reason_id' => $reasonId,
+                    'rectification_type_id' => $rectificationTypeId,
+                    'rectification_modality_id' => $rectificationModalityId,
+                    'cancelled_by' => $userId,
                 ]);
             }
 

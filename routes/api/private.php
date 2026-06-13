@@ -44,4 +44,6 @@ require __DIR__.'/modules/documents.php';
 require __DIR__.'/modules/pos.php';
 require __DIR__.'/modules/cash_registers.php';
 require __DIR__.'/modules/cancellation_reason.php';
+require __DIR__.'/modules/rectification_type.php';
+require __DIR__.'/modules/rectification_modality.php';
 require __DIR__.'/modules/dashboard.php';

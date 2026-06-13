@@ -28,10 +28,20 @@ class DocumentRectifyController extends Controller
 
             $numberSeriesId = $request->input('number_series_id') ? (int) $request->input('number_series_id') : null;
             $note = $request->input('user_note');
-            $reasonId = $request['reason_id'] ? (int) $request['reason_id'] : null;
+            $reasonId = $request->input('reason_id') ? (int) $request->input('reason_id') : null;
+            $rectificationTypeId = $request->input('rectification_type_id') ? (int) $request->input('rectification_type_id') : null;
+            $rectificationModalityId = $request->input('rectification_modality_id') ? (int) $request->input('rectification_modality_id') : null;
             $userId = Auth::id() ?? 1;
 
-            $rectifiedDocument = $this->rectifyUseCase->execute($id, $numberSeriesId, $note, $userId, $reasonId);
+            $rectifiedDocument = $this->rectifyUseCase->execute(
+                sourceId: $id,
+                numberSeriesId: $numberSeriesId,
+                note: $note,
+                reasonId: $reasonId,
+                userId: $userId,
+                rectificationTypeId: $rectificationTypeId,
+                rectificationModalityId: $rectificationModalityId
+            );
 
             return (new DocumentResource($rectifiedDocument))
                 ->response()
