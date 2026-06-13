@@ -33,10 +33,20 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $query->where('operation', $filters['operation']);
         }
         if (isset($filters['status_key'])) {
-            $query->whereHas('status', fn ($q) => $q->where('key', $filters['status_key']));
+            $statusKeys = is_array($filters['status_key']) ? $filters['status_key'] : [$filters['status_key']];
+            $query->whereHas('status', fn ($q) => $q->whereIn('key', $statusKeys));
         }
         if (isset($filters['document_type_code'])) {
             $query->whereHas('documentType', fn ($q) => $q->where('code', $filters['document_type_code']));
+        }
+        if (isset($filters['item_type'])) {
+            $query->where('item_type', $filters['item_type']);
+        }
+        if (isset($filters['start_date'])) {
+            $query->whereDate('issue_date', '>=', $filters['start_date']);
+        }
+        if (isset($filters['end_date'])) {
+            $query->whereDate('issue_date', '<=', $filters['end_date']);
         }
 
         // Logic for 'only_billable' filter (Grouping Invoices)
@@ -45,6 +55,12 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 ->whereHas('lines', function ($q) {
                     $q->whereColumn('quantity', '>', 'processed_quantity');
                 });
+        }
+
+        if (isset($filters['exclude_active_routes']) && filter_var($filters['exclude_active_routes'], FILTER_VALIDATE_BOOLEAN)) {
+            $query->whereDoesntHave('routes', function ($q) {
+                $q->whereIn('status', ['scheduled', 'in_progress']);
+            });
         }
 
         $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);

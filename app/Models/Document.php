@@ -6,6 +6,7 @@ use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -159,5 +160,12 @@ class Document extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(DocumentPayment::class, 'document_id');
+    }
+
+    public function routes(): BelongsToMany
+    {
+        return $this->belongsToMany(Route::class, 'route_documents')
+            ->withPivot(['sort_order', 'delivery_status', 'delivery_notes', 'delivered_at'])
+            ->withTimestamps();
     }
 }

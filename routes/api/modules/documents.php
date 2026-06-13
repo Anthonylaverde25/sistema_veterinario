@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Document\DocumentPaymentController;
 use App\Http\Controllers\Api\Document\DocumentRectifyController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('documents/accounting', [DocumentCrudController::class, 'accounting'])->name('documents.accounting');
 Route::apiResource('documents', DocumentCrudController::class);
 Route::post('documents/batch-convert', \App\Http\Controllers\Api\Document\DocumentBatchConvertController::class)->name('documents.batch-convert');
 Route::post('documents/{id}/convert', DocumentConvertController::class)->name('documents.convert');
