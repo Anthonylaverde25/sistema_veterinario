@@ -4,15 +4,20 @@ namespace App\Models;
 
 use App\Traits\Shareable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
-class Employee extends Model
+/**
+ * @property-read \App\Models\Company|null $company
+ * @property-read \App\Models\JobPosition|null $jobPosition
+ */
+class Employee extends Authenticatable
 {
-    use HasFactory, Shareable, SoftDeletes;
+    use HasApiTokens, HasFactory, Shareable, SoftDeletes;
 
     protected $fillable = [
         'company_id',

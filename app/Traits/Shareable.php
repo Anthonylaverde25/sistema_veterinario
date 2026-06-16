@@ -33,7 +33,21 @@ trait Shareable
      */
     public function scopeForActiveCompany($query)
     {
-        $activeCompanyId = Auth::user()->active_company_id;
+        $activeCompanyId = null;
+
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($user instanceof \App\Models\Employee) {
+                $activeCompanyId = $user->company_id;
+            } else {
+                /** @var \App\Models\User $user */
+                $activeCompanyId = $user->active_company_id;
+            }
+        }
+
+        if ($activeCompanyId === null) {
+            $activeCompanyId = 1;
+        }
 
         $companiesRelation = static::getShareableCompaniesRelation();
         if ($companiesRelation !== null) {

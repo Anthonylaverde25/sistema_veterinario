@@ -1,5 +1,10 @@
 <?php
 
+\Illuminate\Support\Facades\Log::info('INCOMING API REQUEST:', [
+    'url' => request()->fullUrl(),
+    'headers' => request()->headers->all(),
+]);
+
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
@@ -13,4 +18,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Broadcast::routes();
 
     require __DIR__.'/api/private.php';
+});
+
+// Protected routes for Mobile (Employee authentication)
+Route::middleware('auth:sanctum-employee')->group(function () {
+    require __DIR__.'/api/modules/mobile.php';
 });

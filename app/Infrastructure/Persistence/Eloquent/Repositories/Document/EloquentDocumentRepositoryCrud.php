@@ -32,6 +32,9 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
         if (isset($filters['operation'])) {
             $query->where('operation', $filters['operation']);
         }
+        if (isset($filters['partner_id'])) {
+            $query->where('partner_id', $filters['partner_id']);
+        }
         if (isset($filters['status_key'])) {
             $statusKeys = is_array($filters['status_key']) ? $filters['status_key'] : [$filters['status_key']];
             $query->whereHas('status', fn ($q) => $q->whereIn('key', $statusKeys));
