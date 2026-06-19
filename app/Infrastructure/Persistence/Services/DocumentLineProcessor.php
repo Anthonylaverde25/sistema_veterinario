@@ -21,6 +21,7 @@ class DocumentLineProcessor
         foreach ($entity->getLines() as $line) {
             $eloquentLine = $eloquentDocument->lines()->create([
                 'item_id' => $line->getItemId() ?? null,
+                'batch_id' => $line->getBatchId() ?? null,
                 'item_snapshots' => $line->getItemSnapshots(),
                 'position' => $position++,
                 'name' => $line->getName(),
@@ -35,6 +36,7 @@ class DocumentLineProcessor
                 'source_line_id' => $line->getSourceLineId() ?? null,
                 'source_document_id' => $line->getSourceDocumentId() ?? null,
                 'store_id' => $line->getStoreId(),
+                'meta' => $line->getMeta() ?? null,
             ]);
 
             // Persist Line Taxes
@@ -157,6 +159,7 @@ class DocumentLineProcessor
 
         $eloquentLine = $eloquentDocument->lines()->create([
             'item_id' => $lineData['item_id'] ?? null,
+            'batch_id' => $lineData['batch_id'] ?? null,
             'item_snapshots' => $itemSnapshots,
             'position' => $position,
             'name' => $lineData['name'],
@@ -170,6 +173,7 @@ class DocumentLineProcessor
             'line_total' => $taxableBase,
             'source_document_id' => $lineData['source_document_id'] ?? null,
             'store_id' => $lineData['store_id'] ?? null,
+            'meta' => array_intersect_key($lineData, array_flip(['supplier_batch_number', 'manufactured_date', 'expiry_date'])) ?: null,
         ]);
 
         return [

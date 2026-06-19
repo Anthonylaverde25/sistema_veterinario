@@ -25,30 +25,6 @@ parameters:
 			path: app/Application/Document/Services/DocumentStockService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$item_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Application/Document/Services/DocumentStockService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Application/Document/Services/DocumentStockService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$source_line_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Application/Document/Services/DocumentStockService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$store_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Application/Document/Services/DocumentStockService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1

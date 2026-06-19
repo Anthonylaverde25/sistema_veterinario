@@ -83,40 +83,40 @@ class PartnerCrudController extends Controller
         }
 
         // Get total invoiced sales (INV, TKT)
-        $salesTotal = DB::table('documents')
+        $salesTotal = (float) DB::table('documents')
             ->join('document_types', 'documents.document_type_id', '=', 'document_types.id')
             ->where('documents.partner_id', $id)
             ->where('documents.operation', 'sale')
             ->whereIn('document_types.code', ['INV', 'TKT'])
             ->whereNull('documents.deleted_at')
-            ->sum('documents.total') ?? 0;
+            ->sum('documents.total');
 
         // Get total invoiced purchases (PINV)
-        $purchasesTotal = DB::table('documents')
+        $purchasesTotal = (float) DB::table('documents')
             ->join('document_types', 'documents.document_type_id', '=', 'document_types.id')
             ->where('documents.partner_id', $id)
             ->where('documents.operation', 'purchase')
             ->whereIn('document_types.code', ['PINV'])
             ->whereNull('documents.deleted_at')
-            ->sum('documents.total') ?? 0;
+            ->sum('documents.total');
 
         // Get total collected amount from payments (Sales)
-        $collectedTotal = DB::table('document_payments')
+        $collectedTotal = (float) DB::table('document_payments')
             ->join('documents', 'document_payments.document_id', '=', 'documents.id')
             ->where('documents.partner_id', $id)
             ->where('documents.operation', 'sale')
             ->whereNull('document_payments.deleted_at')
             ->whereNull('documents.deleted_at')
-            ->sum('document_payments.amount') ?? 0;
+            ->sum('document_payments.amount');
 
         // Get total paid amount from payments (Purchases)
-        $paidTotal = DB::table('document_payments')
+        $paidTotal = (float) DB::table('document_payments')
             ->join('documents', 'document_payments.document_id', '=', 'documents.id')
             ->where('documents.partner_id', $id)
             ->where('documents.operation', 'purchase')
             ->whereNull('document_payments.deleted_at')
             ->whereNull('documents.deleted_at')
-            ->sum('document_payments.amount') ?? 0;
+            ->sum('document_payments.amount');
 
         $pendingCollection = max(0, $salesTotal - $collectedTotal);
         $pendingPayment = max(0, $purchasesTotal - $paidTotal);

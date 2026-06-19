@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\StockMovement;
 
 use App\Application\StockMovement\UseCases\AdjustStockEntryUseCase;
+use App\Application\StockMovement\UseCases\IndexAllStockMovementsUseCase;
 use App\Application\StockMovement\UseCases\IndexStockMovementsUseCase;
 use App\Application\StockMovement\UseCases\RegisterStockMovementUseCase;
 use App\Domain\Entities\StockMovement\DTOs\RegisterStockMovementData;
@@ -15,7 +16,8 @@ class StockMovementController extends Controller
     public function __construct(
         private RegisterStockMovementUseCase $registerStockMovementUseCase,
         private AdjustStockEntryUseCase $adjustStockEntryUseCase,
-        private IndexStockMovementsUseCase $indexStockMovementsUseCase
+        private IndexStockMovementsUseCase $indexStockMovementsUseCase,
+        private IndexAllStockMovementsUseCase $indexAllStockMovementsUseCase
     ) {}
 
     public function store(StoreStockMovementRequest $request)
@@ -57,6 +59,38 @@ class StockMovementController extends Controller
         try {
             $perPage = request()->get('per_page', 15);
             $paginator = $this->indexStockMovementsUseCase->execute($itemId, (int) $perPage);
+
+            return response()->json([
+                'data' => $paginator->items(),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
+    /**
+     * Devuelve el historial global de todos los movimientos físicos (con paginación y filtros).
+     */
+    public function indexGlobal()
+    {
+        try {
+            $perPage = request()->get('per_page', 15);
+            $filters = [
+                'item_id' => request()->get('item_id'),
+                'partner_id' => request()->get('partner_id'),
+                'start_date' => request()->get('start_date'),
+                'end_date' => request()->get('end_date'),
+            ];
+
+            $paginator = $this->indexAllStockMovementsUseCase->execute($filters, (int) $perPage);
 
             return response()->json([
                 'data' => $paginator->items(),

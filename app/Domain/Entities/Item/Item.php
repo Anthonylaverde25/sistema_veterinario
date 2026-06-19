@@ -118,8 +118,10 @@ final class Item
                 'dimension_height' => $p->dimension_height ? (float) $p->dimension_height : null,
                 'dimension_unit' => $p->dimension_unit,
                 'is_inventoriable' => (bool) $p->is_inventoriable,
+                'has_batches' => (bool) $p->has_batches,
                 'stock_min' => $p->stock_min ? (float) $p->stock_min : null,
                 'has_stock_alert' => (bool) $p->has_stock_alert,
+                'procurement_type' => $p->procurement_type,
             ]);
         }
 

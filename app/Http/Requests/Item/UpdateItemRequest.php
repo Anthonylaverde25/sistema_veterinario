@@ -30,6 +30,14 @@ class UpdateItemRequest extends FormRequest
             );
         }
 
+        if (array_key_exists('has_batches', $physicalProfile)) {
+            $physicalProfile['has_batches'] = filter_var(
+                $physicalProfile['has_batches'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
         if (array_key_exists('has_stock_alert', $physicalProfile)) {
             $physicalProfile['has_stock_alert'] = filter_var(
                 $physicalProfile['has_stock_alert'],
@@ -107,8 +115,10 @@ class UpdateItemRequest extends FormRequest
                 'required_with:physical_profile.dimension_length,physical_profile.dimension_width,physical_profile.dimension_height',
             ],
             'physical_profile.is_inventoriable' => ['boolean'],
+            'physical_profile.has_batches' => ['boolean'],
             'physical_profile.stock_min' => ['nullable', 'numeric', 'min:0'],
             'physical_profile.has_stock_alert' => ['boolean'],
+            'physical_profile.procurement_type' => ['nullable', 'string', Rule::in(['buy', 'make'])],
             'service_profile' => ['nullable', 'array'],
             'service_profile.estimated_time' => ['nullable', 'integer', 'min:0'],
             'service_profile.req_scheduling' => ['boolean'],

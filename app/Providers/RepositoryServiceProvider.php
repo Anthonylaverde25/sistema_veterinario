@@ -40,6 +40,11 @@ class RepositoryServiceProvider extends ServiceProvider
             \App\Domain\Interfaces\Routes\RouteRepositoryInterface::class,
             \App\Infrastructure\Persistence\Eloquent\Repositories\Route\EloquentRouteRepository::class
         );
+
+        $this->app->bind(
+            \App\Domain\Interfaces\Batch\BatchRepositoryInterface::class,
+            \App\Infrastructure\Persistence\Eloquent\Repositories\Batch\EloquentBatchRepositoryCrud::class
+        );
     }
 
     /**

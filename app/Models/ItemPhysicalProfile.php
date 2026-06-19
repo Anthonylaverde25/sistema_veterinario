@@ -19,8 +19,10 @@ class ItemPhysicalProfile extends Model
         'dimension_height',
         'dimension_unit',
         'is_inventoriable',
+        'has_batches',
         'stock_min',
         'has_stock_alert',
+        'procurement_type',
     ];
 
     protected $casts = [
@@ -29,6 +31,7 @@ class ItemPhysicalProfile extends Model
         'dimension_width' => 'decimal:1',
         'dimension_height' => 'decimal:1',
         'is_inventoriable' => 'boolean',
+        'has_batches' => 'boolean',
         'stock_min' => 'decimal:4',
         'has_stock_alert' => 'boolean',
     ];

@@ -84,6 +84,8 @@ class DocumentLineHydrator
                 'source_line_id' => $lineData['source_line_id'] ?? null,
                 'source_document_id' => $lineData['source_document_id'] ?? null,
                 'store_id' => $lineData['store_id'] ?? null,
+                'batch_id' => $lineData['batch_id'] ?? null,
+                'meta' => array_intersect_key($lineData, array_flip(['supplier_batch_number', 'manufactured_date', 'expiry_date'])) ?: null,
             ], $taxes));
         }
 

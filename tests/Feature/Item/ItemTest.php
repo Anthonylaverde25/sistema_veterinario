@@ -70,6 +70,7 @@ class ItemTest extends TestCase
                 'barcode' => '123456789',
                 'dimension_unit' => 'm',
                 'is_inventoriable' => true,
+                'has_batches' => true,
                 'stock_min' => 15.5,
                 'has_stock_alert' => true,
             ],
@@ -83,6 +84,7 @@ class ItemTest extends TestCase
             ->assertJsonPath('item.physical_profile.barcode', '123456789')
             ->assertJsonPath('item.physical_profile.dimension_unit', 'm')
             ->assertJsonPath('item.physical_profile.is_inventoriable', true)
+            ->assertJsonPath('item.physical_profile.has_batches', true)
             ->assertJsonPath('item.physical_profile.stock_min', 15.5)
             ->assertJsonPath('item.physical_profile.has_stock_alert', true);
 
@@ -90,6 +92,7 @@ class ItemTest extends TestCase
         $this->assertDatabaseHas('item_physical_profiles', [
             'item_id' => $response->json('item.id'),
             'barcode' => '123456789',
+            'has_batches' => true,
             'stock_min' => 15.5,
             'has_stock_alert' => true,
         ]);
@@ -184,6 +187,7 @@ class ItemTest extends TestCase
             'tax_rate_ids' => [$tax2->id], // Switch tax
             'physical_profile' => [
                 'barcode' => 'NEW-BARCODE',
+                'has_batches' => true,
                 'stock_min' => 20,
             ],
         ];
@@ -193,11 +197,13 @@ class ItemTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('item.name', 'Updated Name')
             ->assertJsonPath('item.physical_profile.barcode', 'NEW-BARCODE')
+            ->assertJsonPath('item.physical_profile.has_batches', true)
             ->assertJsonPath('item.physical_profile.stock_min', 20);
 
         $this->assertDatabaseHas('items', ['name' => 'Updated Name']);
         $this->assertDatabaseHas('item_physical_profiles', [
             'barcode' => 'NEW-BARCODE',
+            'has_batches' => true,
             'stock_min' => 20.0,
         ]);
 

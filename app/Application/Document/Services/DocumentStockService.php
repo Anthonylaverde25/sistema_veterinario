@@ -99,6 +99,7 @@ class DocumentStockService
 
         $userId = Auth::id() ?? $document->created_by;
 
+        /** @var \App\Models\DocumentLine $line */
         foreach ($document->lines as $line) {
             if (! $line->item_id) {
                 continue;
@@ -148,8 +149,73 @@ class DocumentStockService
                 ? 'Reversión por cancelación de '.($document->number_serie ?? $document->id)
                 : 'Afectación automática por '.($document->number_serie ?? $document->id);
 
+            // Auto-create or resolve batch if the item requires batches and none is specified
+            $physicalProfile = DB::table('item_physical_profiles')->where('item_id', $line->item_id)->first();
+            $hasBatches = $physicalProfile ? (bool) $physicalProfile->has_batches : false;
+            $batchId = $line->batch_id;
+
+            if ($hasBatches && ! $batchId) {
+                if ($movementType === StockMovementType::ENTRY) {
+                    $partnerId = $document->partner_id ? (int) $document->partner_id : null;
+                    $internalBatchNumber = \App\Application\StockMovement\Services\BatchGenerator::generate(
+                        (int) $line->item_id,
+                        $partnerId
+                    );
+
+                    /** @var array|string|null $lineMeta */
+                    $lineMeta = $line->meta;
+                    $meta = is_array($lineMeta) ? $lineMeta : json_decode((string) ($lineMeta ?? '{}'), true);
+                    $supplierBatchNumber = $meta['supplier_batch_number'] ?? null;
+                    $manufacturedDate = $meta['manufactured_date'] ?? null;
+                    $expiryDate = $meta['expiry_date'] ?? null;
+
+                    $batch = \App\Models\Batch::create([
+                        'item_id' => $line->item_id,
+                        'internal_batch_number' => $internalBatchNumber,
+                        'supplier_batch_number' => $supplierBatchNumber,
+                        'partner_id' => $partnerId,
+                        'manufactured_date' => $manufacturedDate,
+                        'expiry_date' => $expiryDate,
+                        'status' => 'active',
+                        'attributes' => null,
+                    ]);
+
+                    $batchId = $batch->id;
+                    $line->update(['batch_id' => $batchId]);
+                } elseif ($movementType === StockMovementType::EXIT) {
+                    $fefoBatch = DB::table('inventory_stock_batches')
+                        ->join('batches', 'inventory_stock_batches.batch_id', '=', 'batches.id')
+                        ->where('inventory_stock_batches.store_id', $storeId)
+                        ->where('batches.item_id', $line->item_id)
+                        ->whereRaw('inventory_stock_batches.quantity_on_hand - inventory_stock_batches.quantity_reserved >= ?', [$quantity])
+                        ->orderBy('batches.expiry_date', 'asc')
+                        ->orderBy('batches.id', 'asc')
+                        ->select('batches.id')
+                        ->first();
+
+                    if ($fefoBatch) {
+                        $batchId = $fefoBatch->id;
+                        $line->update(['batch_id' => $batchId]);
+                    } else {
+                        $anyBatch = DB::table('inventory_stock_batches')
+                            ->join('batches', 'inventory_stock_batches.batch_id', '=', 'batches.id')
+                            ->where('inventory_stock_batches.store_id', $storeId)
+                            ->where('batches.item_id', $line->item_id)
+                            ->orderBy('batches.id', 'asc')
+                            ->select('batches.id')
+                            ->first();
+
+                        if ($anyBatch) {
+                            $batchId = $anyBatch->id;
+                            $line->update(['batch_id' => $batchId]);
+                        }
+                    }
+                }
+            }
+
             $movementData = new RegisterStockMovementData(
                 item_id: $line->item_id,
+                batch_id: $batchId,
                 source_store_id: $sourceStoreId,
                 destination_store_id: $destinationStoreId,
                 quantity: $quantity,
@@ -158,6 +224,8 @@ class DocumentStockService
                 reference: $document->number_serie ?? (string) $document->id,
                 user_id: $userId,
                 notes: $document->notes,
+                origin_type: \App\Models\DocumentLine::class,
+                origin_id: $line->id,
             );
 
             $this->registerStockMovementUseCase->execute($movementData);
@@ -174,6 +242,7 @@ class DocumentStockService
         $conflicts = [];
         $lineIndex = 0;
 
+        /** @var \App\Models\DocumentLine $line */
         foreach ($document->lines as $line) {
             if (! $line->item_id) {
                 $lineIndex++;
@@ -208,10 +277,17 @@ class DocumentStockService
             }
 
             // Get available stock in the target store
-            $stock = DB::table('inventory_stock')
-                ->where('item_id', $line->item_id)
-                ->where('store_id', $storeId)
-                ->first();
+            if ($line->batch_id) {
+                $stock = DB::table('inventory_stock_batches')
+                    ->where('batch_id', $line->batch_id)
+                    ->where('store_id', $storeId)
+                    ->first();
+            } else {
+                $stock = DB::table('inventory_stock')
+                    ->where('item_id', $line->item_id)
+                    ->where('store_id', $storeId)
+                    ->first();
+            }
 
             $available = $stock ? ((float) $stock->quantity_on_hand - (float) $stock->quantity_reserved) : 0.0;
 

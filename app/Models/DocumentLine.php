@@ -14,6 +14,7 @@ class DocumentLine extends Model
     protected $fillable = [
         'document_id',
         'item_id',
+        'batch_id',
         'item_snapshots',
         'position',
         'name',
@@ -56,6 +57,11 @@ class DocumentLine extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(Batch::class);
     }
 
     public function taxes(): HasMany

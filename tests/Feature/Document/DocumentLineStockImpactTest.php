@@ -369,4 +369,93 @@ class DocumentLineStockImpactTest extends TestCase
         $this->assertEquals('Store B', $alternative['name']);
         $this->assertEquals(10.0, $alternative['available_stock']);
     }
+
+    /** @test */
+    public function it_auto_generates_batch_on_purchase_invoice_for_batched_items()
+    {
+        // 1. Create a physical item with has_batches = true
+        $item = Item::create([
+            'company_id' => $this->company->id,
+            'sku' => 'BATCH-ITEM',
+            'name' => 'Batched Item',
+            'type' => 'physical',
+            'unit_id' => $this->unit->id,
+            'sale_price' => 150,
+            'purchase_price' => 70,
+            'is_active' => true,
+        ]);
+        ItemPhysicalProfile::create([
+            'item_id' => $item->id,
+            'is_inventoriable' => true,
+            'has_batches' => true,
+        ]);
+
+        // 2. Create a Purchase Invoice in draft
+        $payload = [
+            'document_type_code' => 'PINV', // Purchase Invoice
+            'partner_id' => $this->partner->id,
+            'issue_date' => now()->toDateString(),
+            'currency_id' => 1,
+            'status_key' => 'draft',
+            'lines' => [
+                [
+                    'item_id' => $item->id,
+                    'store_id' => $this->storeA->id,
+                    'name' => 'Batch Line',
+                    'quantity' => 10.0,
+                    'unit_price' => 70.0,
+                    'supplier_batch_number' => 'SUPP-LOT-123',
+                    'expiry_date' => '2028-12-31',
+                ],
+            ],
+        ];
+
+        $response = $this->postJson('/api/documents', $payload);
+        $response->assertStatus(201);
+        $docId = $response->json('data.id');
+
+        // Verify that the batch is not created yet
+        $this->assertDatabaseMissing('batches', ['item_id' => $item->id]);
+
+        // 3. Emit the Purchase Invoice (transits to issued status)
+        $updatePayload = [
+            'status_key' => 'issued',
+        ];
+        $updateResponse = $this->patchJson("/api/documents/{$docId}", $updatePayload);
+        $updateResponse->assertStatus(200);
+
+        // 4. Verify batch was auto-created
+        $this->assertDatabaseHas('batches', [
+            'item_id' => $item->id,
+            'supplier_batch_number' => 'SUPP-LOT-123',
+            'expiry_date' => '2028-12-31 00:00:00',
+        ]);
+
+        $batch = \App\Models\Batch::where('item_id', $item->id)->first();
+        $this->assertNotNull($batch);
+        $this->assertNotEmpty($batch->internal_batch_number);
+
+        // Verify document line was updated with the batch_id
+        $this->assertDatabaseHas('document_lines', [
+            'document_id' => $docId,
+            'item_id' => $item->id,
+            'batch_id' => $batch->id,
+        ]);
+
+        // Verify stock breakdown table inventory_stock_batches was updated
+        $this->assertDatabaseHas('inventory_stock_batches', [
+            'store_id' => $this->storeA->id,
+            'batch_id' => $batch->id,
+            'quantity_on_hand' => 10.0,
+        ]);
+
+        // Verify stock movement logs have the batch_id
+        $this->assertDatabaseHas('stock_movements', [
+            'item_id' => $item->id,
+            'batch_id' => $batch->id,
+            'destination_store_id' => $this->storeA->id,
+            'quantity' => 10.0,
+            'type' => 'entry',
+        ]);
+    }
 }

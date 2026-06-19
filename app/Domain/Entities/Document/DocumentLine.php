@@ -25,7 +25,9 @@ class DocumentLine
         private readonly ?int $source_document_id = null,
         private readonly ?string $source_document_number = null,
         private readonly ?int $store_id = null,
-        private readonly array $item_snapshots = []
+        private readonly array $item_snapshots = [],
+        private readonly ?int $batch_id = null,
+        private readonly ?array $meta = null
     ) {}
 
     public static function fromPrimitives(array $data, ?Collection $taxes = null): self
@@ -49,7 +51,9 @@ class DocumentLine
             source_document_id: isset($data['source_document_id']) ? (int) $data['source_document_id'] : null,
             source_document_number: $data['source_document_number'] ?? null,
             store_id: isset($data['store_id']) ? (int) $data['store_id'] : null,
-            item_snapshots: $data['item_snapshots'] ?? []
+            item_snapshots: $data['item_snapshots'] ?? [],
+            batch_id: isset($data['batch_id']) ? (int) $data['batch_id'] : null,
+            meta: $data['meta'] ?? null
         );
     }
 
@@ -74,6 +78,8 @@ class DocumentLine
             'source_document_number' => $this->source_document_number,
             'store_id' => $this->store_id,
             'item_snapshots' => $this->item_snapshots,
+            'batch_id' => $this->batch_id,
+            'meta' => $this->meta,
             // Virtual Fields for API / UI
             'tax_base' => $this->line_subtotal,
             'tax_labels' => $this->getTaxLabels(),
@@ -238,7 +244,9 @@ class DocumentLine
             source_document_id: $this->source_document_id,
             source_document_number: $this->source_document_number,
             store_id: $this->store_id,
-            item_snapshots: $this->item_snapshots
+            item_snapshots: $this->item_snapshots,
+            batch_id: $this->batch_id,
+            meta: $this->meta
         );
     }
 
@@ -275,6 +283,16 @@ class DocumentLine
     public function getItemSnapshots(): array
     {
         return $this->item_snapshots;
+    }
+
+    public function getBatchId(): ?int
+    {
+        return $this->batch_id;
+    }
+
+    public function getMeta(): ?array
+    {
+        return $this->meta;
     }
 
     public function toArray(): array

@@ -12,6 +12,7 @@ class StockMovement extends Model
 
     protected $fillable = [
         'item_id',
+        'batch_id',
         'source_store_id',
         'destination_store_id',
         'quantity',
@@ -20,6 +21,8 @@ class StockMovement extends Model
         'reference',
         'user_id',
         'notes',
+        'origin_type',
+        'origin_id',
     ];
 
     protected $casts = [
@@ -30,6 +33,16 @@ class StockMovement extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
+    }
+
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(Batch::class);
+    }
+
+    public function origin(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function sourceStore(): BelongsTo
