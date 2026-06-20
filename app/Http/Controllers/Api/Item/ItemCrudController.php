@@ -28,24 +28,37 @@ class ItemCrudController extends Controller
     {
         $query = $request->query('q', '');
         $type = $request->query('type');
+        $partnerId = $request->query('partner_id');
 
-        $items = Item::forActiveCompany()
+        $queryBuilder = Item::forActiveCompany()
             ->with(['taxes.taxType', 'unit'])
             ->when($query, function ($q) use ($query) {
                 $q->where(function ($sub) use ($query) {
-                    $sub->where('name', 'LIKE', "%{$query}%")
-                        ->orWhere('sku', 'LIKE', "%{$query}%");
+                    $sub->where('items.name', 'LIKE', "%{$query}%")
+                        ->orWhere('items.sku', 'LIKE', "%{$query}%");
                 });
             })
             ->when($type, function ($q) use ($type) {
-                $q->where('type', $type);
+                $q->where('items.type', $type);
             })
-            ->where('is_active', true)
-            ->limit(10)
-            ->get();
+            ->where('items.is_active', true);
+
+        if ($partnerId) {
+            $queryBuilder->select('items.*', 'item_partner.id as association_id')
+                ->leftJoin('item_partner', function ($join) use ($partnerId) {
+                    $join->on('items.id', '=', 'item_partner.item_id')
+                        ->where('item_partner.partner_id', '=', $partnerId);
+                })
+                ->orderByRaw('CASE WHEN item_partner.id IS NOT NULL THEN 0 ELSE 1 END')
+                ->orderBy('items.name');
+        } else {
+            $queryBuilder->orderBy('name');
+        }
+
+        $items = $queryBuilder->limit(10)->get();
 
         return response()->json([
-            'items' => $items->map(function ($item) {
+            'items' => $items->map(function ($item) use ($partnerId) {
                 return [
                     'id' => $item->id,
                     'sku' => $item->sku,
@@ -54,6 +67,7 @@ class ItemCrudController extends Controller
                     'sale_price' => $item->sale_price,
                     'purchase_price' => $item->purchase_price,
                     'description' => $item->description ?? '',
+                    'is_associated' => $partnerId ? (isset($item->association_id) && $item->association_id !== null) : false,
                     'unit' => $item->unit ? [
                         'id' => $item->unit->id,
                         'code' => $item->unit->code,

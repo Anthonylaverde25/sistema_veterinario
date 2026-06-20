@@ -272,4 +272,319 @@ class BatchCrudTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['status']);
     }
+
+    public function test_can_get_incomplete_batches_from_dashboard(): void
+    {
+        $item = $this->createTestItem('TEST-SKU-1', 'Test Product');
+
+        // Incomplete batch (no supplier batch number)
+        $batch1 = Batch::create([
+            'item_id' => $item->id,
+            'internal_batch_number' => 'INT-INC-01',
+            'supplier_batch_number' => null,
+            'status' => 'active',
+        ]);
+
+        // Complete batch (has supplier batch number)
+        $batch2 = Batch::create([
+            'item_id' => $item->id,
+            'internal_batch_number' => 'INT-COM-01',
+            'supplier_batch_number' => 'SUPP-12345',
+            'status' => 'active',
+        ]);
+
+        $response = $this->getJson('/api/dashboard/incomplete-batches');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('batches.0.id', $batch1->id)
+            ->assertJsonPath('batches.0.internal_batch_number', 'INT-INC-01')
+            ->assertJsonPath('batches.0.item.sku', 'TEST-SKU-1');
+    }
+
+    public function test_dashboard_incomplete_batches_filters_by_active_company(): void
+    {
+        // Active company item and batch
+        $itemActive = $this->createTestItem('ACT-SKU', 'Active Co Product');
+        $batchActive = Batch::create([
+            'item_id' => $itemActive->id,
+            'internal_batch_number' => 'INT-ACT-01',
+            'supplier_batch_number' => null,
+            'status' => 'active',
+        ]);
+
+        // Another company, item and batch
+        $otherCompany = Company::create([
+            'name' => 'Other Company',
+            'email' => 'other@company.com',
+            'tax_id' => '987654321',
+        ]);
+
+        $itemOther = Item::create([
+            'company_id' => $otherCompany->id,
+            'sku' => 'OTH-SKU',
+            'name' => 'Other Co Product',
+            'type' => 'physical',
+            'unit_id' => $this->unit->id,
+            'sale_price' => 100,
+            'purchase_price' => 50,
+            'is_active' => true,
+        ]);
+
+        $batchOther = Batch::create([
+            'item_id' => $itemOther->id,
+            'internal_batch_number' => 'INT-OTH-01',
+            'supplier_batch_number' => null,
+            'status' => 'active',
+        ]);
+
+        $response = $this->getJson('/api/dashboard/incomplete-batches');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('batches.0.id', $batchActive->id)
+            ->assertJsonMissing(['id' => $batchOther->id]);
+    }
+
+    public function test_can_get_dashboard_kpis(): void
+    {
+        $currency = \App\Models\Currency::create([
+            'code' => 'EUR',
+            'name' => 'Euro',
+            'symbol' => '€',
+            'precision' => 2,
+            'active' => true,
+        ]);
+
+        $docType = \App\Models\DocumentType::create([
+            'name' => 'Invoice',
+            'code' => 'INV',
+            'module' => 'SALES',
+            'is_active' => true,
+        ]);
+
+        $status = \App\Models\DocumentStatus::create([
+            'name' => 'Issued',
+            'key' => 'issued',
+        ]);
+
+        // Create sale document
+        \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'sale',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'due_date' => now()->addDays(30)->toDateString(),
+            'total' => 1500.0,
+            'subtotal' => 1500.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 1,
+            'series' => 'A',
+            'number_serie' => 'A-000001',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        // Create purchase document
+        \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'purchase',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'due_date' => now()->addDays(30)->toDateString(),
+            'total' => 800.0,
+            'subtotal' => 800.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 2,
+            'series' => 'B',
+            'number_serie' => 'B-000002',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        $response = $this->getJson('/api/dashboard/kpis');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('sales.total', 1500)
+            ->assertJsonPath('sales.percent', 15) // 1500 / 10000 * 100 = 15%
+            ->assertJsonPath('expenses.total', 800)
+            ->assertJsonPath('expenses.percent', 16); // 800 / 5000 * 100 = 16%
+    }
+
+    public function test_can_get_dashboard_sales_purchases_summary(): void
+    {
+        $currency = \App\Models\Currency::create([
+            'code' => 'EUR',
+            'name' => 'Euro',
+            'symbol' => '€',
+            'precision' => 2,
+            'active' => true,
+        ]);
+
+        $docType = \App\Models\DocumentType::create([
+            'name' => 'Invoice',
+            'code' => 'INV',
+            'module' => 'SALES',
+            'is_active' => true,
+        ]);
+
+        $status = \App\Models\DocumentStatus::create([
+            'name' => 'Issued',
+            'key' => 'issued',
+        ]);
+
+        // Create documents
+        $docSale = \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'sale',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'total' => 2000.0,
+            'subtotal' => 2000.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 1,
+            'series' => 'A',
+            'number_serie' => 'A-000001',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        $docPurchase = \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'purchase',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'total' => 1200.0,
+            'subtotal' => 1200.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 2,
+            'series' => 'B',
+            'number_serie' => 'B-000002',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        // Record payments
+        \App\Models\DocumentPayment::create([
+            'document_id' => $docSale->id,
+            'company_id' => $this->company->id,
+            'amount' => 2000.0,
+            'payment_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        \App\Models\DocumentPayment::create([
+            'document_id' => $docPurchase->id,
+            'company_id' => $this->company->id,
+            'amount' => 1200.0,
+            'payment_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        $response = $this->getJson('/api/dashboard/sales-purchases');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure(['summary'])
+            ->assertJsonCount(12, 'summary');
+
+        // Check latest month values
+        $summary = $response->json('summary');
+        $latest = end($summary);
+        $this->assertEquals(2000.0, $latest['ventas']);
+        $this->assertEquals(1200.0, $latest['compras']);
+    }
+
+    public function test_can_get_dashboard_cash_flow_summary(): void
+    {
+        $currency = \App\Models\Currency::create([
+            'code' => 'EUR',
+            'name' => 'Euro',
+            'symbol' => '€',
+            'precision' => 2,
+            'active' => true,
+        ]);
+
+        $docType = \App\Models\DocumentType::create([
+            'name' => 'Invoice',
+            'code' => 'INV',
+            'module' => 'SALES',
+            'is_active' => true,
+        ]);
+
+        $status = \App\Models\DocumentStatus::create([
+            'name' => 'Issued',
+            'key' => 'issued',
+        ]);
+
+        $docSale = \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'sale',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'total' => 2000.0,
+            'subtotal' => 2000.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 1,
+            'series' => 'A',
+            'number_serie' => 'A-000001',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        $docPurchase = \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $docType->id,
+            'operation' => 'purchase',
+            'document_status_id' => $status->id,
+            'issue_date' => now()->toDateString(),
+            'total' => 1200.0,
+            'subtotal' => 1200.0,
+            'tax_total' => 0.0,
+            'year' => now()->year,
+            'number' => 2,
+            'series' => 'B',
+            'number_serie' => 'B-000002',
+            'currency_id' => $currency->id,
+            'created_by' => $this->user->id,
+        ]);
+
+        // Record payments
+        \App\Models\DocumentPayment::create([
+            'document_id' => $docSale->id,
+            'company_id' => $this->company->id,
+            'amount' => 1000.0,
+            'payment_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        \App\Models\DocumentPayment::create([
+            'document_id' => $docPurchase->id,
+            'company_id' => $this->company->id,
+            'amount' => 400.0,
+            'payment_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        $response = $this->getJson('/api/dashboard/cash-flow');
+
+        $response->assertStatus(200)
+            ->assertJsonStructure(['summary'])
+            ->assertJsonCount(12, 'summary');
+
+        // Check latest month values
+        $summary = $response->json('summary');
+        $latest = end($summary);
+        $this->assertEquals(1000.0, $latest['income']);
+        $this->assertEquals(400.0, $latest['expense']);
+    }
 }

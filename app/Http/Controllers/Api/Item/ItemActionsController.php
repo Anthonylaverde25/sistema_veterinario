@@ -143,4 +143,231 @@ class ItemActionsController extends Controller
 
         return new CriticalStockCollection($query);
     }
+
+    public function suppliersMatrix(Request $request)
+    {
+        $activeCompanyId = null;
+
+        if (auth()->check()) {
+            $user = auth()->user();
+            if ($user instanceof \App\Models\Employee) {
+                $activeCompanyId = $user->company_id;
+            } else {
+                $activeCompanyId = $user->active_company_id;
+            }
+        }
+
+        if ($activeCompanyId === null) {
+            $activeCompanyId = 1;
+        }
+
+        $query = \App\Models\Partner::query()
+            ->where('company_id', $activeCompanyId)
+            ->whereExists(function ($q) use ($activeCompanyId) {
+                $q->select(DB::raw(1))
+                    ->from('item_partner')
+                    ->join('items', 'item_partner.item_id', '=', 'items.id')
+                    ->whereColumn('item_partner.partner_id', 'partners.id')
+                    ->where('items.company_id', $activeCompanyId);
+            })
+            ->with(['contacts']);
+
+        if ($request->has('search') && !empty($request->query('search'))) {
+            $search = $request->query('search');
+            $query->where(function ($q) use ($search, $activeCompanyId) {
+                $q->where('partners.name', 'like', "%{$search}%")
+                    ->orWhere('partners.comercial_name', 'like', "%{$search}%")
+                    ->orWhereExists(function ($sub) use ($search, $activeCompanyId) {
+                        $sub->select(DB::raw(1))
+                            ->from('item_partner')
+                            ->join('items', 'item_partner.item_id', '=', 'items.id')
+                            ->whereColumn('item_partner.partner_id', 'partners.id')
+                            ->where('items.company_id', $activeCompanyId)
+                            ->where(function ($inner) use ($search) {
+                                $inner->where('items.name', 'like', "%{$search}%")
+                                    ->orWhere('items.sku', 'like', "%{$search}%");
+                            });
+                    });
+            });
+        }
+
+        if ($request->has('partner_id') && !empty($request->query('partner_id'))) {
+            $query->where('partners.id', $request->query('partner_id'));
+        }
+
+        if ($request->has('is_default') && $request->query('is_default') !== null && $request->query('is_default') !== '') {
+            $isDefault = filter_var($request->query('is_default'), FILTER_VALIDATE_BOOLEAN);
+            if ($isDefault) {
+                $query->whereExists(function ($q) use ($activeCompanyId) {
+                    $q->select(DB::raw(1))
+                        ->from('item_partner')
+                        ->join('items', 'item_partner.item_id', '=', 'items.id')
+                        ->whereColumn('item_partner.partner_id', 'partners.id')
+                        ->where('item_partner.is_default', true)
+                        ->where('items.company_id', $activeCompanyId);
+                });
+            }
+        }
+
+        // Optional server pagination
+        if ($request->has('page') || $request->has('per_page')) {
+            $perPage = (int) $request->query('per_page', 10);
+            $paginator = $query->paginate($perPage);
+            $partnersCollection = collect($paginator->items());
+            $meta = [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ];
+        } else {
+            $partnersCollection = $query->get();
+            $meta = [
+                'total' => $partnersCollection->count()
+            ];
+        }
+
+        $partners = $partnersCollection->map(function ($partner) use ($activeCompanyId, $request) {
+            $associationsQuery = \App\Models\ItemPartner::query()
+                ->join('items', 'item_partner.item_id', '=', 'items.id')
+                ->where('item_partner.partner_id', $partner->id)
+                ->where('items.company_id', $activeCompanyId)
+                ->with(['item'])
+                ->select('item_partner.*');
+
+            if ($request->has('search') && !empty($request->query('search'))) {
+                $search = $request->query('search');
+                $associationsQuery->where(function ($q) use ($search) {
+                    $q->where('items.name', 'like', "%{$search}%")
+                        ->orWhere('items.sku', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->has('is_default') && $request->query('is_default') !== null && $request->query('is_default') !== '') {
+                $isDefault = filter_var($request->query('is_default'), FILTER_VALIDATE_BOOLEAN);
+                if ($isDefault) {
+                    $associationsQuery->where('item_partner.is_default', true);
+                }
+            }
+
+            $associations = $associationsQuery->get();
+
+            $items = $associations->map(function ($association) {
+                $itemId = $association->item_id;
+                $partnerId = $association->partner_id;
+
+                // Fetch last general purchase service for this item
+                $lastGeneralService = DB::table('document_lines')
+                    ->join('documents', 'document_lines.document_id', '=', 'documents.id')
+                    ->join('partners', 'documents.partner_id', '=', 'partners.id')
+                    ->where('document_lines.item_id', $itemId)
+                    ->where('documents.operation', 'purchase')
+                    ->whereNull('documents.deleted_at')
+                    ->orderBy('documents.issue_date', 'desc')
+                    ->orderBy('documents.id', 'desc')
+                    ->select(
+                        'partners.id as partner_id',
+                        'partners.name as partner_name',
+                        'documents.issue_date',
+                        'documents.number_serie',
+                        'documents.number',
+                        'documents.id as document_id'
+                    )
+                    ->first();
+
+                $lastGeneralData = null;
+                if ($lastGeneralService) {
+                    $issueDate = $lastGeneralService->issue_date;
+                    $daysAgo = null;
+                    if ($issueDate) {
+                        try {
+                            $daysAgo = \Carbon\Carbon::parse($issueDate)->diffInDays(now());
+                        } catch (\Exception $e) {
+                            // ignore
+                        }
+                    }
+                    $lastGeneralData = [
+                        'partner_id' => $lastGeneralService->partner_id,
+                        'partner_name' => $lastGeneralService->partner_name,
+                        'date' => $issueDate,
+                        'document_id' => $lastGeneralService->document_id,
+                        'document_number' => trim(($lastGeneralService->number_serie ?? '') . ' ' . ($lastGeneralService->number ?? '')),
+                        'days_ago' => $daysAgo,
+                    ];
+                }
+
+                // Fetch last purchase service for this specific item-partner relationship
+                $lastSupplierService = DB::table('document_lines')
+                    ->join('documents', 'document_lines.document_id', '=', 'documents.id')
+                    ->where('document_lines.item_id', $itemId)
+                    ->where('documents.partner_id', $partnerId)
+                    ->where('documents.operation', 'purchase')
+                    ->whereNull('documents.deleted_at')
+                    ->orderBy('documents.issue_date', 'desc')
+                    ->orderBy('documents.id', 'desc')
+                    ->select(
+                        'documents.issue_date',
+                        'documents.number_serie',
+                        'documents.number',
+                        'documents.id as document_id'
+                    )
+                    ->first();
+
+                $lastSupplierData = null;
+                if ($lastSupplierService) {
+                    $issueDate = $lastSupplierService->issue_date;
+                    $daysAgo = null;
+                    if ($issueDate) {
+                        try {
+                            $daysAgo = \Carbon\Carbon::parse($issueDate)->diffInDays(now());
+                        } catch (\Exception $e) {
+                            // ignore
+                        }
+                    }
+                    $lastSupplierData = [
+                        'date' => $issueDate,
+                        'document_id' => $lastSupplierService->document_id,
+                        'document_number' => trim(($lastSupplierService->number_serie ?? '') . ' ' . ($lastSupplierService->number ?? '')),
+                        'days_ago' => $daysAgo,
+                    ];
+                }
+
+                return [
+                    'association_id' => $association->id,
+                    'item_id' => $association->item_id,
+                    'is_default' => (bool) $association->is_default,
+                    'provider_sku' => $association->provider_sku,
+                    'internal_code' => $association->internal_code,
+                    'purchase_price' => (float) $association->purchase_price,
+                    'lead_time_days' => $association->lead_time_days,
+                    'min_order_quantity' => (float) $association->min_order_quantity,
+                    'is_active' => (bool) $association->is_active,
+                    'name' => $association->item?->name ?? 'N/A',
+                    'sku' => $association->item?->sku ?? 'N/A',
+                    'type' => $association->item?->type ?? 'physical',
+                    'last_supplier_service' => $lastSupplierData,
+                    'last_general_service' => $lastGeneralData,
+                ];
+            });
+
+            return [
+                'id' => $partner->id,
+                'name' => $partner->name,
+                'comercial_name' => $partner->comercial_name,
+                'contacts' => $partner->contacts->map(fn ($c) => [
+                    'id' => $c->id,
+                    'email' => $c->email,
+                    'phone' => $c->phone,
+                    'default' => (bool) $c->default,
+                ]),
+                'items_count' => $items->count(),
+                'items' => $items,
+            ];
+        });
+
+        return response()->json([
+            'data' => $partners,
+            'meta' => $meta
+        ]);
+    }
 }
