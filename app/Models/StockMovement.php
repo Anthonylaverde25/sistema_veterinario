@@ -59,4 +59,9 @@ class StockMovement extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function serials(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(ItemSerial::class, 'stock_movement_serials');
+    }
 }

@@ -49,6 +49,8 @@ class StoreDocumentRequest extends FormRequest
             'lines.*.tax_rates' => 'nullable|array',
             'lines.*.tax_rates.*' => 'exists:tax_rates,id',
             'lines.*.source_document_id' => 'nullable|exists:documents,id',
+            'lines.*.serial_numbers' => 'nullable|array',
+            'lines.*.serial_numbers.*' => 'string',
             'parent_ids' => 'nullable|array',
             'parent_ids.*' => 'exists:documents,id',
             'reason_id' => 'nullable|exists:cancellation_reasons,id,',

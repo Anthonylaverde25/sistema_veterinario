@@ -195,7 +195,7 @@ class AnalyticsController extends Controller
             $year = (int) $year;
             $startDate = \Carbon\Carbon::create($year, 1, 1)->startOfDay();
             $endDate = \Carbon\Carbon::create($year, 12, 31)->endOfDay();
-            
+
             // Initialize 12 months for that specific year
             $months = [];
             for ($i = 1; $i <= 12; $i++) {
@@ -347,6 +347,7 @@ class AnalyticsController extends Controller
                 $activeCompanyId = $user->active_company_id;
             }
         }
+
         return $activeCompanyId ?? 1;
     }
 }

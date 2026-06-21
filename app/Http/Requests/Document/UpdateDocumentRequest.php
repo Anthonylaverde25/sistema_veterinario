@@ -73,6 +73,8 @@ class UpdateDocumentRequest extends FormRequest
             'lines.*.discount_percentage' => 'nullable|numeric|min:0|max:100',
             'lines.*.tax_rates' => 'nullable|array',
             'lines.*.tax_rates.*' => 'exists:tax_rates,id',
+            'lines.*.serial_numbers' => 'nullable|array',
+            'lines.*.serial_numbers.*' => 'string',
         ];
     }
 }

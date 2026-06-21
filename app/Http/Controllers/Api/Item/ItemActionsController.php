@@ -63,6 +63,19 @@ class ItemActionsController extends Controller
             ? ((float) $stock->quantity_on_hand - (float) $stock->quantity_reserved)
             : 0.0;
 
+        $hasSerials = DB::table('item_physical_profiles')
+            ->where('item_id', $id)
+            ->value('has_serials') ?? false;
+
+        if ($hasSerials) {
+            $serialsAvailable = DB::table('item_serials')
+                ->where('item_id', $id)
+                ->where('store_id', $storeId)
+                ->where('status', 'available')
+                ->count();
+            $available = min($available, (float) $serialsAvailable);
+        }
+
         $isInsufficient = $available < $quantity;
 
         $deficit = $isInsufficient
@@ -88,11 +101,23 @@ class ItemActionsController extends Controller
                     )
                 )
                 ->get()
-                ->map(fn ($row) => [
-                    'store_id' => $row->store_id,
-                    'name' => $row->name,
-                    'available_stock' => (float) $row->available_stock,
-                ])
+                ->map(function ($row) use ($id, $hasSerials) {
+                    $rowAvailable = (float) $row->available_stock;
+                    if ($hasSerials) {
+                        $rowSerials = DB::table('item_serials')
+                            ->where('item_id', $id)
+                            ->where('store_id', $row->store_id)
+                            ->where('status', 'available')
+                            ->count();
+                        $rowAvailable = min($rowAvailable, (float) $rowSerials);
+                    }
+
+                    return [
+                        'store_id' => $row->store_id,
+                        'name' => $row->name,
+                        'available_stock' => $rowAvailable,
+                    ];
+                })
                 ->toArray();
         }
 
@@ -172,7 +197,7 @@ class ItemActionsController extends Controller
             })
             ->with(['contacts']);
 
-        if ($request->has('search') && !empty($request->query('search'))) {
+        if ($request->has('search') && ! empty($request->query('search'))) {
             $search = $request->query('search');
             $query->where(function ($q) use ($search, $activeCompanyId) {
                 $q->where('partners.name', 'like', "%{$search}%")
@@ -191,7 +216,7 @@ class ItemActionsController extends Controller
             });
         }
 
-        if ($request->has('partner_id') && !empty($request->query('partner_id'))) {
+        if ($request->has('partner_id') && ! empty($request->query('partner_id'))) {
             $query->where('partners.id', $request->query('partner_id'));
         }
 
@@ -223,7 +248,7 @@ class ItemActionsController extends Controller
         } else {
             $partnersCollection = $query->get();
             $meta = [
-                'total' => $partnersCollection->count()
+                'total' => $partnersCollection->count(),
             ];
         }
 
@@ -235,7 +260,7 @@ class ItemActionsController extends Controller
                 ->with(['item'])
                 ->select('item_partner.*');
 
-            if ($request->has('search') && !empty($request->query('search'))) {
+            if ($request->has('search') && ! empty($request->query('search'))) {
                 $search = $request->query('search');
                 $associationsQuery->where(function ($q) use ($search) {
                     $q->where('items.name', 'like', "%{$search}%")
@@ -291,7 +316,7 @@ class ItemActionsController extends Controller
                         'partner_name' => $lastGeneralService->partner_name,
                         'date' => $issueDate,
                         'document_id' => $lastGeneralService->document_id,
-                        'document_number' => trim(($lastGeneralService->number_serie ?? '') . ' ' . ($lastGeneralService->number ?? '')),
+                        'document_number' => trim(($lastGeneralService->number_serie ?? '').' '.($lastGeneralService->number ?? '')),
                         'days_ago' => $daysAgo,
                     ];
                 }
@@ -327,7 +352,7 @@ class ItemActionsController extends Controller
                     $lastSupplierData = [
                         'date' => $issueDate,
                         'document_id' => $lastSupplierService->document_id,
-                        'document_number' => trim(($lastSupplierService->number_serie ?? '') . ' ' . ($lastSupplierService->number ?? '')),
+                        'document_number' => trim(($lastSupplierService->number_serie ?? '').' '.($lastSupplierService->number ?? '')),
                         'days_ago' => $daysAgo,
                     ];
                 }
@@ -367,7 +392,52 @@ class ItemActionsController extends Controller
 
         return response()->json([
             'data' => $partners,
-            'meta' => $meta
+            'meta' => $meta,
+        ]);
+    }
+
+    public function pendingSerialization(Request $request)
+    {
+        $companyId = null;
+        if (auth()->check()) {
+            $user = auth()->user();
+            if ($user instanceof \App\Models\Employee) {
+                $companyId = $user->company_id;
+            } else {
+                $companyId = $user->active_company_id;
+            }
+        }
+        if ($companyId === null) {
+            $companyId = 1;
+        }
+
+        $items = DB::table('items')
+            ->join('item_physical_profiles', 'items.id', '=', 'item_physical_profiles.item_id')
+            ->join('inventory_stock', 'items.id', '=', 'inventory_stock.item_id')
+            ->where('items.company_id', $companyId)
+            ->where('item_physical_profiles.has_serials', true)
+            ->select(
+                'items.id',
+                'items.name',
+                'items.sku',
+                'inventory_stock.store_id',
+                DB::raw('(SELECT name FROM stores WHERE id = inventory_stock.store_id) as store_name'),
+                'inventory_stock.quantity_on_hand as physical_stock',
+                DB::raw('(SELECT COUNT(*) FROM item_serials WHERE item_id = items.id AND store_id = inventory_stock.store_id AND status = "available") as serials_count')
+            )
+            ->get()
+            ->map(function ($row) {
+                $row->pending_count = max(0, (float) $row->physical_stock - (int) $row->serials_count);
+
+                return $row;
+            })
+            ->filter(function ($row) {
+                return $row->pending_count > 0;
+            })
+            ->values();
+
+        return response()->json([
+            'pending_items' => $items,
         ]);
     }
 }

@@ -30,6 +30,7 @@ class AccountingDocumentResource extends JsonResource
             'partner_name' => $document->getPartnerSnapshot()['name'] ?? ($document->getPartner() ? $document->getPartner()->getName() : 'N/A'),
             'subtotal' => $document->getSubtotal(),
             'tax_total' => $document->getTaxTotal(),
+            'tax_summaries' => $document->getTaxSummaries()->map(fn ($summary) => $summary->toArray()),
             'discount_total' => $document->getDiscountTotal(),
             'total' => $document->getTotal(),
             'payment_method_name' => $document->getPaymentMethodName() ?? 'N/A',

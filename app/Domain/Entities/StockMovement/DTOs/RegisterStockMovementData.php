@@ -17,6 +17,7 @@ class RegisterStockMovementData
         public readonly ?string $notes = null,
         public readonly ?string $origin_type = null,
         public readonly ?int $origin_id = null,
+        public readonly ?array $serial_numbers = null,
     ) {}
 
     public static function fromArray(array $data): self
@@ -34,6 +35,7 @@ class RegisterStockMovementData
             notes: $data['notes'] ?? null,
             origin_type: $data['origin_type'] ?? null,
             origin_id: $data['origin_id'] ?? null,
+            serial_numbers: $data['serial_numbers'] ?? null,
         );
     }
 }

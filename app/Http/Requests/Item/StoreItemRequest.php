@@ -68,6 +68,7 @@ class StoreItemRequest extends FormRequest
             ],
             'physical_profile.is_inventoriable' => ['boolean'],
             'physical_profile.has_batches' => ['boolean'],
+            'physical_profile.has_serials' => ['boolean'],
             'physical_profile.stock_min' => ['nullable', 'numeric', 'min:0'],
             'physical_profile.has_stock_alert' => ['boolean'],
             'physical_profile.procurement_type' => ['nullable', 'string', Rule::in(['buy', 'make'])],
@@ -94,6 +95,14 @@ class StoreItemRequest extends FormRequest
         if (array_key_exists('has_batches', $physicalProfile)) {
             $physicalProfile['has_batches'] = filter_var(
                 $physicalProfile['has_batches'],
+                FILTER_VALIDATE_BOOLEAN,
+                FILTER_NULL_ON_FAILURE
+            );
+        }
+
+        if (array_key_exists('has_serials', $physicalProfile)) {
+            $physicalProfile['has_serials'] = filter_var(
+                $physicalProfile['has_serials'],
                 FILTER_VALIDATE_BOOLEAN,
                 FILTER_NULL_ON_FAILURE
             );

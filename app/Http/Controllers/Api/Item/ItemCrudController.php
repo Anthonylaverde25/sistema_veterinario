@@ -31,7 +31,7 @@ class ItemCrudController extends Controller
         $partnerId = $request->query('partner_id');
 
         $queryBuilder = Item::forActiveCompany()
-            ->with(['taxes.taxType', 'unit'])
+            ->with(['taxes.taxType', 'unit', 'physicalProfile'])
             ->when($query, function ($q) use ($query) {
                 $q->where(function ($sub) use ($query) {
                     $sub->where('items.name', 'LIKE', "%{$query}%")
@@ -72,6 +72,16 @@ class ItemCrudController extends Controller
                         'id' => $item->unit->id,
                         'code' => $item->unit->code,
                         'name' => $item->unit->name,
+                    ] : null,
+                    'physical_profile' => $item->physicalProfile ? [
+                        'barcode' => $item->physicalProfile->barcode,
+                        'weight' => (float) $item->physicalProfile->weight,
+                        'is_inventoriable' => (bool) $item->physicalProfile->is_inventoriable,
+                        'has_batches' => (bool) $item->physicalProfile->has_batches,
+                        'has_serials' => (bool) $item->physicalProfile->has_serials,
+                        'stock_min' => (float) $item->physicalProfile->stock_min,
+                        'has_stock_alert' => (bool) $item->physicalProfile->has_stock_alert,
+                        'procurement_type' => $item->physicalProfile->procurement_type,
                     ] : null,
                     'tax_rates' => $item->taxes->map(function ($tax) {
                         return [

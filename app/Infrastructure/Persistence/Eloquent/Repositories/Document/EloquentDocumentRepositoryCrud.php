@@ -66,7 +66,8 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             });
         }
 
-        $documents = $query->with(['partner', 'documentType', 'status'])->paginate(15);
+        $perPage = (int) ($filters['per_page'] ?? 15);
+        $documents = $query->with(['partner', 'documentType', 'status'])->paginate($perPage);
 
         return [
             'data' => $documents->map(fn (EloquentDocument $doc) => DocumentMapper::toDomain($doc))->toArray(),
@@ -74,6 +75,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 'current_page' => $documents->currentPage(),
                 'last_page' => $documents->lastPage(),
                 'total' => $documents->total(),
+                'per_page' => $documents->perPage(),
             ],
         ];
     }
@@ -88,6 +90,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
                 'payments.paymentMethod',
                 'documentType',
                 'status',
+                'taxSummaries.taxRate.taxType',
             ]);
 
         if (isset($filters['operation'])) {
@@ -102,7 +105,7 @@ class EloquentDocumentRepositoryCrud implements DocumentRepositoryInterface
             $statusKeys = is_array($filters['status_key']) ? $filters['status_key'] : [$filters['status_key']];
             $query->whereHas('status', fn ($q) => $q->whereIn('key', $statusKeys));
         } else {
-            $query->whereHas('status', fn ($q) => $q->whereIn('key', ['issued', 'partially_collected', 'partially_paid', 'paid']));
+            $query->whereHas('status', fn ($q) => $q->whereIn('key', ['issued', 'partially_collected', 'partially_paid', 'collected', 'paid']));
         }
 
         if (isset($filters['start_date'])) {

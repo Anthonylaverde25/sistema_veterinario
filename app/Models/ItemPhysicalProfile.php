@@ -20,6 +20,7 @@ class ItemPhysicalProfile extends Model
         'dimension_unit',
         'is_inventoriable',
         'has_batches',
+        'has_serials',
         'stock_min',
         'has_stock_alert',
         'procurement_type',
@@ -32,6 +33,7 @@ class ItemPhysicalProfile extends Model
         'dimension_height' => 'decimal:1',
         'is_inventoriable' => 'boolean',
         'has_batches' => 'boolean',
+        'has_serials' => 'boolean',
         'stock_min' => 'decimal:4',
         'has_stock_alert' => 'boolean',
     ];

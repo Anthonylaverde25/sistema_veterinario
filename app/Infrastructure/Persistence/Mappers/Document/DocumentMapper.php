@@ -151,7 +151,14 @@ class DocumentMapper
 
     private static function summaryToDomain(EloquentDocumentTaxSummary $model): DocumentTaxSummary
     {
-        return DocumentTaxSummary::fromPrimitives($model->toArray());
+        $data = $model->toArray();
+        if ($model->relationLoaded('taxRate') && $model->taxRate && $model->taxRate->relationLoaded('taxType') && $model->taxRate->taxType) {
+            $data['tax_type_code'] = $model->taxRate->taxType->code;
+        } else {
+            $data['tax_type_code'] = null;
+        }
+
+        return DocumentTaxSummary::fromPrimitives($data);
     }
 
     public static function toEloquent(Document $entity): EloquentDocument

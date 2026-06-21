@@ -213,6 +213,10 @@ class DocumentStockService
                 }
             }
 
+            $lineMeta = $line->meta;
+            $meta = is_array($lineMeta) ? $lineMeta : json_decode((string) ($lineMeta ?? '{}'), true);
+            $serialNumbers = $meta['serial_numbers'] ?? [];
+
             $movementData = new RegisterStockMovementData(
                 item_id: $line->item_id,
                 batch_id: $batchId,
@@ -226,6 +230,7 @@ class DocumentStockService
                 notes: $document->notes,
                 origin_type: \App\Models\DocumentLine::class,
                 origin_id: $line->id,
+                serial_numbers: $serialNumbers,
             );
 
             $this->registerStockMovementUseCase->execute($movementData);
@@ -291,6 +296,18 @@ class DocumentStockService
 
             $available = $stock ? ((float) $stock->quantity_on_hand - (float) $stock->quantity_reserved) : 0.0;
 
+            $physicalProfile = DB::table('item_physical_profiles')->where('item_id', $line->item_id)->first();
+            $hasSerials = $physicalProfile ? (bool) $physicalProfile->has_serials : false;
+
+            if ($hasSerials) {
+                $serialsAvailable = DB::table('item_serials')
+                    ->where('item_id', $line->item_id)
+                    ->where('store_id', $storeId)
+                    ->where('status', 'available')
+                    ->count();
+                $available = min($available, (float) $serialsAvailable);
+            }
+
             if ($available < $quantity) {
                 // Fetch alternative stores with their available stock
                 $alternatives = DB::table('inventory_stock')
@@ -305,11 +322,23 @@ class DocumentStockService
                         DB::raw('inventory_stock.quantity_on_hand - inventory_stock.quantity_reserved as available_stock')
                     )
                     ->get()
-                    ->map(fn ($row) => [
-                        'store_id' => $row->store_id,
-                        'name' => $row->name,
-                        'available_stock' => (float) $row->available_stock,
-                    ])
+                    ->map(function ($row) use ($line, $hasSerials) {
+                        $rowAvailable = (float) $row->available_stock;
+                        if ($hasSerials) {
+                            $rowSerials = DB::table('item_serials')
+                                ->where('item_id', $line->item_id)
+                                ->where('store_id', $row->store_id)
+                                ->where('status', 'available')
+                                ->count();
+                            $rowAvailable = min($rowAvailable, (float) $rowSerials);
+                        }
+
+                        return [
+                            'store_id' => $row->store_id,
+                            'name' => $row->name,
+                            'available_stock' => $rowAvailable,
+                        ];
+                    })
                     ->toArray();
 
                 $targetStoreName = DB::table('stores')->where('id', $storeId)->value('name') ?? 'Por Defecto';

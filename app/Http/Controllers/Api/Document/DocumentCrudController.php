@@ -38,7 +38,7 @@ class DocumentCrudController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['operation', 'status', 'document_type_code', 'item_type', 'only_billable', 'start_date', 'end_date', 'exclude_active_routes', 'partner_id']);
+        $filters = $request->only(['operation', 'status', 'document_type_code', 'item_type', 'only_billable', 'start_date', 'end_date', 'exclude_active_routes', 'partner_id', 'per_page']);
 
         // Map frontend 'status' to backend 'status_key'
         if (isset($filters['status'])) {

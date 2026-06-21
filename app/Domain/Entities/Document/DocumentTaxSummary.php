@@ -12,7 +12,8 @@ class DocumentTaxSummary
         private readonly float $rate,
         private readonly string $tax_operation,
         private readonly float $base_amount,
-        private readonly float $tax_amount
+        private readonly float $tax_amount,
+        private readonly ?string $tax_type_code = null
     ) {}
 
     public static function fromPrimitives(array $data): self
@@ -25,7 +26,8 @@ class DocumentTaxSummary
             rate: (float) $data['rate'],
             tax_operation: $data['tax_operation'],
             base_amount: (float) $data['base_amount'],
-            tax_amount: (float) $data['tax_amount']
+            tax_amount: (float) $data['tax_amount'],
+            tax_type_code: $data['tax_type_code'] ?? null
         );
     }
 
@@ -40,6 +42,7 @@ class DocumentTaxSummary
             'tax_operation' => $this->tax_operation,
             'base_amount' => $this->base_amount,
             'tax_amount' => $this->tax_amount,
+            'tax_type_code' => $this->tax_type_code,
         ];
     }
 
@@ -81,6 +84,11 @@ class DocumentTaxSummary
     public function getTaxAmount(): float
     {
         return $this->tax_amount;
+    }
+
+    public function getTaxTypeCode(): ?string
+    {
+        return $this->tax_type_code;
     }
 
     public function toArray(): array

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('items')->group(function () {
     Route::get('/low-stock', [ItemActionsController::class, 'lowStock']);
     Route::get('/suppliers-matrix', [ItemActionsController::class, 'suppliersMatrix']);
+    Route::get('/pending-serialization', [ItemActionsController::class, 'pendingSerialization']);
 
     Route::get('/', [ItemCrudController::class, 'index']);
     Route::get('/search', [ItemCrudController::class, 'search']);

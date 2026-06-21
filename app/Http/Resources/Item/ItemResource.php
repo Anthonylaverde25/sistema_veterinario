@@ -66,6 +66,9 @@ class ItemResource extends JsonResource
             if ($physicalProfile && isset($physicalProfile['has_batches'])) {
                 $physicalProfile['has_batches'] = (bool) $physicalProfile['has_batches'];
             }
+            if ($physicalProfile && isset($physicalProfile['has_serials'])) {
+                $physicalProfile['has_serials'] = (bool) $physicalProfile['has_serials'];
+            }
             $data['physical_profile'] = $physicalProfile;
         } else {
             $data['service_profile'] = $item->getServiceProfile();
