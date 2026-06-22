@@ -44,14 +44,30 @@ class ModuleSeeder extends Seeder
 
         // Activate sales + pos for companies 2-5 (PLG demo)
         $salesPosIds = Module::whereIn('code', ['sales', 'pos'])->pluck('id')->toArray();
-        $otherCompanies = Company::whereNotIn('id', [1])->get();
+        $otherCompanies = Company::whereIn('id', [2, 3, 4, 5])->get();
 
         foreach ($otherCompanies as $company) {
             $company->modules()->syncWithoutDetaching($salesPosIds);
         }
 
         if ($otherCompanies->isNotEmpty()) {
-            $this->command->info("✅ Sales + POS activated for {$otherCompanies->count()} other companies.");
+            $this->command->info("✅ Sales + POS activated for {$otherCompanies->count()} other companies (2-5).");
+        }
+
+        // Company 6: Only sales module
+        $salesOnly = Module::where('code', 'sales')->pluck('id')->toArray();
+        $company6 = Company::find(6);
+        if ($company6 !== null) {
+            $company6->modules()->syncWithoutDetaching($salesOnly);
+            $this->command->info('✅ Only Sales activated for Company 6.');
+        }
+
+        // Company 7: Only purchases module
+        $purchasesOnly = Module::where('code', 'purchases')->pluck('id')->toArray();
+        $company7 = Company::find(7);
+        if ($company7 !== null) {
+            $company7->modules()->syncWithoutDetaching($purchasesOnly);
+            $this->command->info('✅ Only Purchases activated for Company 7.');
         }
     }
 }

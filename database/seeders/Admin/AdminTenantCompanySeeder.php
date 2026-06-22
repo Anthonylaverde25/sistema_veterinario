@@ -41,6 +41,8 @@ class AdminTenantCompanySeeder extends Seeder
             3 => 'Comercial Norte S.A.',
             4 => 'Logística Express S.A.',
             5 => 'Servicios Profesionales del Oeste',
+            6 => 'Distribuidora Solo Ventas S.A.',
+            7 => 'Importadora Solo Compras S.R.L.',
         ];
 
         // Register all demo companies in the central mirror
@@ -56,6 +58,8 @@ class AdminTenantCompanySeeder extends Seeder
         // Assign module licenses per company
         $allModules = Module::on('admin')->pluck('id')->toArray();
         $salesAndPos = Module::on('admin')->whereIn('code', ['sales', 'pos'])->pluck('id')->toArray();
+        $salesOnly = Module::on('admin')->where('code', 'sales')->pluck('id')->toArray();
+        $purchasesOnly = Module::on('admin')->where('code', 'purchases')->pluck('id')->toArray();
 
         $tenantCompanies = TenantCompany::where('tenant_id', $tenant->id)->get();
 
@@ -63,12 +67,18 @@ class AdminTenantCompanySeeder extends Seeder
             if ($company->local_company_id === 1) {
                 // Company 1: All modules licensed (full access)
                 $company->modules()->syncWithoutDetaching($allModules);
-            } else {
-                // Other companies: Only sales + pos (PLG demo scenario)
+            } elseif (in_array($company->local_company_id, [2, 3, 4, 5])) {
+                // Other companies (2-5): Only sales + pos (PLG demo scenario)
                 $company->modules()->syncWithoutDetaching($salesAndPos);
+            } elseif ($company->local_company_id === 6) {
+                // Company 6: Only sales module
+                $company->modules()->syncWithoutDetaching($salesOnly);
+            } elseif ($company->local_company_id === 7) {
+                // Company 7: Only purchases module
+                $company->modules()->syncWithoutDetaching($purchasesOnly);
             }
         }
 
-        $this->command->info('✅ Admin: Module licenses assigned (Company 1: all, others: sales+pos).');
+        $this->command->info('✅ Admin: Module licenses assigned.');
     }
 }

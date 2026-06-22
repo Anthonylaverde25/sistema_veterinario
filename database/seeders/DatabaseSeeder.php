@@ -41,6 +41,8 @@ class DatabaseSeeder extends Seeder
             CancellationReasonSeeder::class,
             RectificationTypeSeeder::class,
             RectificationModalitySeeder::class,
+            \Database\Seeders\Admin\AdminModuleSeeder::class,
+            \Database\Seeders\Admin\AdminTenantCompanySeeder::class,
         ]);
     }
 }

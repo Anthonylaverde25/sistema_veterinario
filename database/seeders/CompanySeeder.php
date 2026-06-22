@@ -301,7 +301,65 @@ class CompanySeeder extends Seeder
             ],
         ]);
 
-        $this->command->info('✅ Se crearon 5 empresas con sus direcciones y contactos asociados');
+        // Empresa 6: Distribuidora Solo Ventas S.A.
+        $company6 = Company::create([
+            'name' => 'Distribuidora Solo Ventas S.A.',
+            'cif' => '30-11111111-6',
+            'website' => 'https://soloventas.com.ar',
+            'brand_color' => '#6f42c1',
+            'base_currency_id' => $ars->id ?? null,
+        ]);
+
+        $company6->settings()->create([
+            'max_users' => 5,
+        ]);
+
+        $company6->addresses()->create([
+            'street' => 'Av. Independencia 600',
+            'street_2' => null,
+            'city' => 'Mar del Plata',
+            'state' => 'Buenos Aires',
+            'postal_code' => '7600',
+            'country' => 'Argentina',
+            'default' => true,
+        ]);
+
+        $company6->contacts()->create([
+            'email' => 'administracion@soloventas.com.ar',
+            'phone' => '+54 223 456-7890',
+            'default' => true,
+        ]);
+
+        // Empresa 7: Importadora Solo Compras S.R.L.
+        $company7 = Company::create([
+            'name' => 'Importadora Solo Compras S.R.L.',
+            'cif' => '30-22222222-7',
+            'website' => 'https://solocompras.com.ar',
+            'brand_color' => '#fd7e14',
+            'base_currency_id' => $ars->id ?? null,
+        ]);
+
+        $company7->settings()->create([
+            'max_users' => 5,
+        ]);
+
+        $company7->addresses()->create([
+            'street' => 'Av. de Mayo 700',
+            'street_2' => null,
+            'city' => 'Buenos Aires',
+            'state' => 'CABA',
+            'postal_code' => '1084',
+            'country' => 'Argentina',
+            'default' => true,
+        ]);
+
+        $company7->contacts()->create([
+            'email' => 'compras@solocompras.com.ar',
+            'phone' => '+54 11 9876-5432',
+            'default' => true,
+        ]);
+
+        $this->command->info('✅ Se crearon 7 empresas con sus direcciones y contactos asociados');
         $this->command->info('📍 Total de direcciones creadas: '.Address::count());
         $this->command->info('📧 Total de contactos creados: '.Contact::count());
     }
