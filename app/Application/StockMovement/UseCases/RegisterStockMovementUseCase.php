@@ -73,22 +73,55 @@ class RegisterStockMovementUseCase
 
             foreach ($serialsToCreate as $serialNum) {
                 // Check if serial already exists for this item
-                $exists = \App\Models\ItemSerial::where('item_id', $data->item_id)
+                $itemSerial = \App\Models\ItemSerial::where('item_id', $data->item_id)
                     ->where('serial_number', $serialNum)
-                    ->exists();
+                    ->first();
 
-                if ($exists) {
-                    throw new Exception("El número de serie {$serialNum} ya está registrado para este artículo.");
+                if ($itemSerial) {
+                    if ($itemSerial->status !== 'sold') {
+                        throw new Exception("El número de serie {$serialNum} ya está registrado y activo con estado '{$itemSerial->status}'.");
+                    }
+
+                    // Re-activate as under_review
+                    $itemSerial->update([
+                        'store_id' => $data->destination_store_id,
+                        'status' => 'under_review',
+                        'sale_line_id' => null, // clear previous sale association
+                    ]);
+
+                    // Register in item_serial_returns
+                    if ($originLineId) {
+                        $originLine = \App\Models\DocumentLine::find($originLineId);
+                        $documentId = $originLine ? $originLine->document_id : null;
+
+                        $lineMeta = $originLine ? $originLine->meta : null;
+                        $metaArray = is_array($lineMeta) ? $lineMeta : json_decode((string) ($lineMeta ?? '{}'), true);
+                        $serialComments = $metaArray['serial_comments'] ?? [];
+                        $customerNote = $serialComments[$serialNum] ?? null;
+
+                        if (empty($customerNote)) {
+                            $customerNote = $originLine && $originLine->document ? $originLine->document->notes : null;
+                        }
+
+                        if ($documentId) {
+                            \App\Models\ItemSerialReturn::create([
+                                'item_serial_id' => $itemSerial->id,
+                                'document_id' => $documentId,
+                                'customer_notes' => $customerNote,
+                                'is_processed' => false,
+                            ]);
+                        }
+                    }
+                } else {
+                    $itemSerial = \App\Models\ItemSerial::create([
+                        'item_id' => $data->item_id,
+                        'batch_id' => $data->batch_id,
+                        'serial_number' => $serialNum,
+                        'store_id' => $data->destination_store_id,
+                        'status' => 'available',
+                        'purchase_line_id' => $originLineId,
+                    ]);
                 }
-
-                $itemSerial = \App\Models\ItemSerial::create([
-                    'item_id' => $data->item_id,
-                    'batch_id' => $data->batch_id,
-                    'serial_number' => $serialNum,
-                    'store_id' => $data->destination_store_id,
-                    'status' => 'available',
-                    'purchase_line_id' => $originLineId,
-                ]);
 
                 $movement->serials()->attach($itemSerial->id);
             }

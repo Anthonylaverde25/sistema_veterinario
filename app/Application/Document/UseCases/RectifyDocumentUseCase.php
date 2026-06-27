@@ -38,9 +38,10 @@ class RectifyDocumentUseCase
         ?int $reasonId = null,
         int $userId = 1,
         ?int $rectificationTypeId = null,
-        ?int $rectificationModalityId = null
+        ?int $rectificationModalityId = null,
+        ?array $serialComments = null
     ): Document {
-        return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId, $rectificationTypeId, $rectificationModalityId) {
+        return DB::transaction(function () use ($sourceId, $numberSeriesId, $note, $reasonId, $userId, $rectificationTypeId, $rectificationModalityId, $serialComments) {
             $source = $this->repository->show($sourceId);
             $sourceCode = $source->getDocumentTypeCode();
             $statusKey = $source->getStatus()['key'] ?? '';
@@ -59,7 +60,22 @@ class RectifyDocumentUseCase
             // 3. Mapear líneas para la Factura Rectificativa (CRN)
             $lines = [];
             foreach ($source->getLines() as $line) {
-                $lines[] = [
+                $lineMeta = $line->getMeta() ?? [];
+
+                $serialNumbers = $lineMeta['serial_numbers'] ?? [];
+                if (!empty($serialNumbers) && !empty($serialComments)) {
+                    $commentsForLine = [];
+                    foreach ($serialNumbers as $sn) {
+                        if (isset($serialComments[$sn])) {
+                            $commentsForLine[$sn] = $serialComments[$sn];
+                        }
+                    }
+                    if (!empty($commentsForLine)) {
+                        $lineMeta['serial_comments'] = $commentsForLine;
+                    }
+                }
+
+                $lines[] = array_merge([
                     'item_id' => $line->getItemId(),
                     'name' => $line->getName(),
                     'quantity' => $line->getQuantity(),
@@ -68,7 +84,8 @@ class RectifyDocumentUseCase
                     'tax_rates' => $line->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                     'source_line_id' => $line->getId(),
                     'source_document_id' => $source->getId(),
-                ];
+                    'store_id' => $line->getStoreId(),
+                ], $lineMeta);
             }
 
             if (empty($lines)) {

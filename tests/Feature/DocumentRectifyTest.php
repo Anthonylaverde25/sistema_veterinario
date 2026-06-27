@@ -247,4 +247,119 @@ class DocumentRectifyTest extends TestCase
             'message' => 'No se pueden registrar pagos a facturas rectificativas o notas de crédito.',
         ]);
     }
+
+    /** @test */
+    public function it_can_rectify_an_issued_invoice_with_serial_comments()
+    {
+        // 1. Setup: Create Partner, Currency, and physical serial item
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        Currency::factory()->create(['id' => 1]);
+
+        $unitType = \App\Models\UnitType::create(['company_id' => $this->company->id, 'name' => 'Quantity', 'is_active' => true]);
+        $unit = \App\Models\Unit::create(['company_id' => $this->company->id, 'unit_type_id' => $unitType->id, 'code' => 'und', 'name' => 'Unit']);
+
+        $item = \App\Models\Item::create([
+            'company_id' => $this->company->id,
+            'unit_id' => $unit->id,
+            'name' => 'Serialized Laptop',
+            'sku' => 'LAP-001',
+            'type' => 'physical',
+        ]);
+        \App\Models\ItemPhysicalProfile::create([
+            'item_id' => $item->id,
+            'is_inventoriable' => true,
+            'has_serials' => true,
+        ]);
+
+        // Setup store
+        $store = \App\Models\Store::create([
+            'company_id' => $this->company->id,
+            'name' => 'Main Store',
+            'is_default' => true,
+            'is_active' => true,
+        ]);
+
+        // Create active serial
+        $serialNum = 'SN-LAP-001';
+        $itemSerial = \App\Models\ItemSerial::create([
+            'item_id' => $item->id,
+            'serial_number' => $serialNum,
+            'store_id' => null,
+            'status' => 'sold',
+        ]);
+
+        $issuedStatus = DocumentStatus::where('key', 'issued')->first();
+
+        // 2. Create an issued Sales Invoice
+        $invoice = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'INV')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => $issuedStatus->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        DocumentLine::create([
+            'document_id' => $invoice->id,
+            'item_id' => $item->id,
+            'name' => 'Serialized Laptop',
+            'quantity' => 1,
+            'unit_price' => 1000,
+            'line_subtotal' => 1000,
+            'line_taxable_base' => 1000,
+            'line_total' => 1000,
+            'store_id' => $store->id,
+            'meta' => ['serial_numbers' => [$serialNum]],
+        ]);
+
+        // Associate serial sold line to satisfy exit state
+        $itemSerial->update(['sale_line_id' => $invoice->lines()->first()->id]);
+
+        // 3. Setup number series for Credit Note (CRN)
+        $crnSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'CRN')->first()->id,
+            'serie' => 'RECT',
+            'year' => date('Y'),
+            'current_number' => 0,
+        ]);
+
+        $reason = \App\Models\CancellationReason::first();
+        $type = \App\Models\RectificationType::first();
+        $modality = \App\Models\RectificationModality::first();
+
+        $payload = [
+            'number_series_id' => $crnSeries->id,
+            'reason_id' => $reason->id,
+            'rectification_type_id' => $type->id,
+            'rectification_modality_id' => $modality->id,
+            'user_note' => 'Notas globales',
+            'serial_comments' => [
+                $serialNum => 'Defectuoso de fábrica en pantalla',
+            ],
+        ];
+
+        // 4. Action: Post request to rectify the invoice
+        $response = $this->postJson("/api/documents/{$invoice->id}/rectify", $payload);
+
+        // 5. Assertions
+        $response->assertStatus(201);
+        $rectifiedDocId = $response->json('data.id');
+
+        // Check if meta contains serial comments
+        $rectLine = \App\Models\DocumentLine::where('document_id', $rectifiedDocId)->first();
+        $this->assertNotNull($rectLine);
+        $this->assertEquals('Defectuoso de fábrica en pantalla', $rectLine->meta['serial_comments'][$serialNum]);
+
+        // Check if item_serial_returns has custom customer_notes
+        $this->assertDatabaseHas('item_serial_returns', [
+            'document_id' => $rectifiedDocId,
+            'item_serial_id' => $itemSerial->id,
+            'customer_notes' => 'Defectuoso de fábrica en pantalla',
+            'is_processed' => false,
+        ]);
+    }
 }

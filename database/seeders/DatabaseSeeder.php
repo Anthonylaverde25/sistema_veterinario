@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
             StockMovementSeeder::class,
             DocumentSeeder::class,
             CancellationReasonSeeder::class,
+            ItemReturnReasonSeeder::class,
             RectificationTypeSeeder::class,
             RectificationModalitySeeder::class,
             \Database\Seeders\Admin\AdminModuleSeeder::class,

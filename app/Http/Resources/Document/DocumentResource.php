@@ -39,7 +39,21 @@ class DocumentResource extends JsonResource
             'partner_id' => $document->getPartnerId(),
             'partner_snapshot' => $document->getPartnerSnapshot(),
             'billing_snapshot' => $document->getBillingSnapshot(),
-            'lines' => $document->getLines()->map(fn ($line) => $line->toArray()),
+            'lines' => $document->getLines()->map(function ($line) {
+                $lineArray = $line->toArray();
+                if ($line->getItemId()) {
+                    $profile = \Illuminate\Support\Facades\DB::table('item_physical_profiles')
+                        ->where('item_id', $line->getItemId())
+                        ->first();
+                    $lineArray['has_serials'] = $profile ? (bool) $profile->has_serials : false;
+                    $lineArray['has_batches'] = $profile ? (bool) $profile->has_batches : false;
+                } else {
+                    $lineArray['has_serials'] = false;
+                    $lineArray['has_batches'] = false;
+                }
+
+                return $lineArray;
+            }),
             'tax_summaries' => $document->getTaxSummaries()->map(fn ($summary) => $summary->toArray()),
             // Relaciones faltantes para el frontend
             'partner_name' => $document->getPartnerSnapshot()['name'] ?? 'N/A',

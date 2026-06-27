@@ -52,4 +52,9 @@ class ItemSerial extends Model
     {
         return $this->belongsToMany(StockMovement::class, 'stock_movement_serials');
     }
+
+    public function returns(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ItemSerialReturn::class, 'item_serial_id');
+    }
 }

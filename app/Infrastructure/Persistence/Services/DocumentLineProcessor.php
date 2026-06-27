@@ -173,7 +173,7 @@ class DocumentLineProcessor
             'line_total' => $taxableBase,
             'source_document_id' => $lineData['source_document_id'] ?? null,
             'store_id' => $lineData['store_id'] ?? null,
-            'meta' => array_intersect_key($lineData, array_flip(['supplier_batch_number', 'manufactured_date', 'expiry_date'])) ?: null,
+            'meta' => array_intersect_key($lineData, array_flip(['supplier_batch_number', 'manufactured_date', 'expiry_date', 'serial_numbers', 'serial_comments'])) ?: null,
         ]);
 
         return [

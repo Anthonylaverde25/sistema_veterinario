@@ -95,7 +95,8 @@ class ConvertDocumentUseCase
 
                 if ($qtyToProcess > 0) {
                     // Preparar línea para el documento destino
-                    $targetLines[] = [
+                    $lineMeta = $sourceLine->getMeta() ?? [];
+                    $targetLines[] = array_merge([
                         'item_id' => $sourceLine->getItemId(),
                         'name' => $sourceLine->getName(),
                         'quantity' => $qtyToProcess,
@@ -104,7 +105,9 @@ class ConvertDocumentUseCase
                         'tax_ids' => $sourceLine->getTaxes()->map(fn ($t) => $t->getTaxRateId())->filter()->values()->toArray(),
                         'source_line_id' => $sourceLineId,
                         'source_document_id' => $source->getId(),
-                    ];
+                        'store_id' => $sourceLine->getStoreId(),
+                        'batch_id' => $sourceLine->getBatchId(),
+                    ], $lineMeta);
 
                     // Actualizar cantidad procesada en el origen (Eloquent directo para rapidez en transacción)
                     \App\Models\DocumentLine::where('id', $sourceLineId)->increment('processed_quantity', $qtyToProcess);

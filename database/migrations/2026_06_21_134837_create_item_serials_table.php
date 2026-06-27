@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('batch_id')->nullable()->constrained('batches')->nullOnDelete();
             $table->string('serial_number');
             $table->foreignId('store_id')->nullable()->constrained('stores')->nullOnDelete();
-            $table->enum('status', ['available', 'reserved', 'sold', 'damaged', 'maintenance'])->default('available');
+            $table->enum('status', ['available', 'reserved', 'sold', 'damaged', 'maintenance', 'under_review'])->default('available');
             $table->foreignId('purchase_line_id')->nullable()->constrained('document_lines')->nullOnDelete();
             $table->foreignId('sale_line_id')->nullable()->constrained('document_lines')->nullOnDelete();
             $table->timestamps();

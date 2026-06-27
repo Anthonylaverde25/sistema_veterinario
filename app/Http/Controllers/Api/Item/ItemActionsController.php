@@ -67,13 +67,21 @@ class ItemActionsController extends Controller
             ->where('item_id', $id)
             ->value('has_serials') ?? false;
 
+        $serialsAvailableCount = 0;
+        $availableSerialNumbers = [];
+        $physicalStockAvailable = $stock
+            ? ((float) $stock->quantity_on_hand - (float) $stock->quantity_reserved)
+            : 0.0;
+
         if ($hasSerials) {
-            $serialsAvailable = DB::table('item_serials')
+            $availableSerialNumbers = DB::table('item_serials')
                 ->where('item_id', $id)
                 ->where('store_id', $storeId)
                 ->where('status', 'available')
-                ->count();
-            $available = min($available, (float) $serialsAvailable);
+                ->pluck('serial_number')
+                ->toArray();
+            $serialsAvailableCount = count($availableSerialNumbers);
+            $available = min($available, (float) $serialsAvailableCount);
         }
 
         $isInsufficient = $available < $quantity;
@@ -81,6 +89,8 @@ class ItemActionsController extends Controller
         $deficit = $isInsufficient
             ? ($quantity - $available)
             : 0.0;
+
+        $isFullySerialized = $hasSerials && ($serialsAvailableCount >= $physicalStockAvailable);
 
         $alternatives = [];
 
@@ -129,6 +139,13 @@ class ItemActionsController extends Controller
             'is_insufficient' => $isInsufficient,
             'deficit' => $deficit,
             'alternative_stores' => $alternatives,
+            'serialization' => [
+                'has_serials' => (bool) $hasSerials,
+                'available_serials_count' => $serialsAvailableCount,
+                'physical_stock' => $stock ? (float) $stock->quantity_on_hand : 0.0,
+                'is_fully_serialized' => $isFullySerialized,
+                'available_serial_numbers' => $availableSerialNumbers,
+            ],
         ]);
     }
 
@@ -438,6 +455,83 @@ class ItemActionsController extends Controller
 
         return response()->json([
             'pending_items' => $items,
+        ]);
+    }
+
+    public function registerSerials(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'store_id' => 'required|integer|exists:stores,id',
+            'serial_numbers' => 'required|array',
+            'serial_numbers.*' => 'required|string|distinct',
+        ]);
+
+        $storeId = (int) $validated['store_id'];
+        $serialNumbers = $validated['serial_numbers'];
+
+        $item = Item::findOrFail($id);
+
+        // Verify if the item is serialized
+        $hasSerials = DB::table('item_physical_profiles')
+            ->where('item_id', $id)
+            ->value('has_serials') ?? false;
+
+        if (! $hasSerials) {
+            return response()->json([
+                'message' => 'Este artículo no se maneja con lógica de números seriales.',
+            ], 422);
+        }
+
+        // Calculate pending serials for this item in this store
+        $stock = DB::table('inventory_stock')
+            ->where('item_id', $id)
+            ->where('store_id', $storeId)
+            ->first();
+
+        $physicalStock = $stock ? (float) $stock->quantity_on_hand : 0.0;
+
+        $existingSerialsCount = DB::table('item_serials')
+            ->where('item_id', $id)
+            ->where('store_id', $storeId)
+            ->where('status', 'available')
+            ->count();
+
+        $pendingCount = max(0, $physicalStock - $existingSerialsCount);
+
+        if (count($serialNumbers) > $pendingCount) {
+            return response()->json([
+                'message' => 'La cantidad de series a registrar ('.count($serialNumbers).") supera el stock pendiente de serializar ({$pendingCount}) para este almacén.",
+            ], 422);
+        }
+
+        // Verify if any of the serials are already registered
+        $duplicates = DB::table('item_serials')
+            ->where('item_id', $id)
+            ->whereIn('serial_number', $serialNumbers)
+            ->pluck('serial_number')
+            ->toArray();
+
+        if (! empty($duplicates)) {
+            return response()->json([
+                'message' => 'Los siguientes números de serie ya están registrados para este artículo: '.implode(', ', $duplicates),
+                'duplicates' => $duplicates,
+            ], 422);
+        }
+
+        // Insert serials transactionally using Eloquent model
+        DB::transaction(function () use ($id, $storeId, $serialNumbers) {
+            foreach ($serialNumbers as $serial) {
+                \App\Models\ItemSerial::create([
+                    'item_id' => $id,
+                    'store_id' => $storeId,
+                    'serial_number' => $serial,
+                    'status' => 'available',
+                ]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Números de serie registrados exitosamente.',
         ]);
     }
 }

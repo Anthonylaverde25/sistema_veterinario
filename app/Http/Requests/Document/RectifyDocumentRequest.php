@@ -19,6 +19,8 @@ class RectifyDocumentRequest extends FormRequest
             'rectification_type_id' => 'required|exists:rectification_types,id',
             'rectification_modality_id' => 'required|exists:rectification_modalities,id',
             'user_note' => 'nullable|string|max:255',
+            'serial_comments' => 'nullable|array',
+            'serial_comments.*' => 'nullable|string',
         ];
     }
 

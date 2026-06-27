@@ -337,4 +337,122 @@ class DocumentConversionTest extends TestCase
         // The ticket should now have 0 payments in database
         $this->assertEquals(0, $ticket->payments()->count());
     }
+
+    /** @test */
+    public function test_conversion_preserves_serial_numbers_and_metadata()
+    {
+        // 1. Setup: Create Store, Unit, and Serialized Item
+        $store = \App\Models\Store::create([
+            'company_id' => $this->company->id,
+            'name' => 'Test Store',
+            'is_default' => true,
+            'is_active' => true,
+        ]);
+        $unitType = \App\Models\UnitType::create(['company_id' => $this->company->id, 'name' => 'Quantity', 'is_active' => true]);
+        $unit = \App\Models\Unit::create(['company_id' => $this->company->id, 'unit_type_id' => $unitType->id, 'code' => 'und', 'name' => 'Unit']);
+
+        $item = \App\Models\Item::create([
+            'company_id' => $this->company->id,
+            'unit_id' => $unit->id,
+            'name' => 'Macbook Pro M5',
+            'sku' => 'MB-M5-TEST',
+            'type' => 'physical',
+        ]);
+        \App\Models\ItemPhysicalProfile::create([
+            'item_id' => $item->id,
+            'is_inventoriable' => true,
+            'has_batches' => false,
+            'has_serials' => true,
+            'procurement_type' => 'buy',
+        ]);
+
+        $partner = Partner::factory()->create(['company_id' => $this->company->id]);
+        $currency = Currency::factory()->create(['id' => 1]);
+
+        $pquoType = DocumentType::where('code', 'PQUO')->first();
+        $approvedStatus = DocumentStatus::where('key', 'approved')->first();
+
+        // 2. Create Purchase Quote (PQUO) with serials in line meta
+        $pquo = Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => $pquoType->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => $approvedStatus->id,
+            'currency_id' => $currency->id,
+            'operation' => 'purchase',
+            'issue_date' => now()->toDateString(),
+        ]);
+
+        $line = DocumentLine::create([
+            'document_id' => $pquo->id,
+            'item_id' => $item->id,
+            'name' => 'Macbook Pro M5',
+            'quantity' => 2,
+            'unit_price' => 1200,
+            'line_subtotal' => 2400,
+            'line_taxable_base' => 2400,
+            'line_total' => 2400,
+            'store_id' => $store->id,
+            'meta' => [
+                'serial_numbers' => ['SN-M5-001', 'SN-M5-002'],
+            ],
+        ]);
+
+        // 3. Convert PQUO -> PDLV (Purchase Delivery Note) with 'received' status
+        $pdlvSeries = NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => DocumentType::where('code', 'PDLV')->first()->id,
+            'serie' => 'ALBC',
+            'year' => 2026,
+            'current_number' => 0,
+        ]);
+
+        $payload = [
+            'number_series_id' => $pdlvSeries->id,
+            'status_key' => 'received',
+        ];
+
+        $response = $this->postJson("/api/documents/{$pquo->id}/convert", $payload);
+
+        // 4. Assertions
+        $response->assertStatus(201);
+        $newDocId = $response->json('data.id');
+
+        // Check that the new document is a PDLV (Purchase Delivery Note)
+        $this->assertDatabaseHas('documents', [
+            'id' => $newDocId,
+            'document_type_id' => DocumentType::where('code', 'PDLV')->first()->id,
+        ]);
+
+        // Verify that the new document line has the copied meta and store_id
+        $this->assertDatabaseHas('document_lines', [
+            'document_id' => $newDocId,
+            'item_id' => $item->id,
+            'store_id' => $store->id,
+            'meta' => json_encode([
+                'serial_numbers' => ['SN-M5-001', 'SN-M5-002'],
+            ]),
+        ]);
+
+        // Verify that stock is updated in inventory_stock
+        $this->assertDatabaseHas('inventory_stock', [
+            'item_id' => $item->id,
+            'store_id' => $store->id,
+            'quantity_on_hand' => 2.0,
+        ]);
+
+        // Verify that the serial numbers are created in the database and linked
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'store_id' => $store->id,
+            'serial_number' => 'SN-M5-001',
+            'status' => 'available',
+        ]);
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'store_id' => $store->id,
+            'serial_number' => 'SN-M5-002',
+            'status' => 'available',
+        ]);
+    }
 }

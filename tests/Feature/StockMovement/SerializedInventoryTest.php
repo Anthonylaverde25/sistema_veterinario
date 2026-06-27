@@ -385,4 +385,221 @@ class SerializedInventoryTest extends TestCase
         $response->assertJsonPath('pending_items.0.pending_count', 3);
         $response->assertJsonPath('pending_items.0.serials_count', 0);
     }
+
+    public function test_cancellation_and_technical_review_workflow()
+    {
+        // 1. Setup: Seed Document dependencies
+        $this->seed(\Database\Seeders\DocumentStatusSeeder::class);
+        $this->seed(\Database\Seeders\DocumentTypeSeeder::class);
+        $this->seed(\Database\Seeders\CancellationReasonSeeder::class);
+        $this->seed(\Database\Seeders\RectificationTypeSeeder::class);
+        $this->seed(\Database\Seeders\RectificationModalitySeeder::class);
+        $this->seed(\Database\Seeders\ItemReturnReasonSeeder::class);
+
+        // Ensure Document Statuses are attached to relevant Document Types
+        $allStatuses = \App\Models\DocumentStatus::all();
+        \App\Models\DocumentType::all()->each(function ($type) use ($allStatuses) {
+            $type->statuses()->sync($allStatuses->pluck('id'));
+        });
+
+        // 2. Create physical serial item
+        $item = $this->createSerializedItem('MB-TEST-RMA');
+
+        // 3. Create initial inventory entry with serial
+        $entryData = new RegisterStockMovementData(
+            item_id: $item->id,
+            destination_store_id: $this->store->id,
+            quantity: 1.0,
+            type: StockMovementType::ENTRY,
+            reason: 'purchase',
+            user_id: $this->user->id,
+            serial_numbers: ['SN-TEST-RMA']
+        );
+        $this->registerUseCase->execute($entryData);
+
+        // Confirm serial is available in database
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-TEST-RMA',
+            'store_id' => $this->store->id,
+            'status' => 'available',
+        ]);
+
+        // 4. Create an Invoice to sell this item
+        $partner = \App\Models\Partner::factory()->create(['company_id' => $this->company->id]);
+        \App\Models\Currency::factory()->create(['id' => 1]);
+        $issuedStatus = \App\Models\DocumentStatus::where('key', 'issued')->first();
+
+        $invoice = \App\Models\Document::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => \App\Models\DocumentType::where('code', 'INV')->first()->id,
+            'partner_id' => $partner->id,
+            'document_status_id' => $issuedStatus->id,
+            'currency_id' => 1,
+            'operation' => 'sale',
+            'issue_date' => now()->toDateString(),
+            'created_by' => $this->user->id,
+        ]);
+
+        $invoiceLine = \App\Models\DocumentLine::create([
+            'document_id' => $invoice->id,
+            'item_id' => $item->id,
+            'name' => 'Macbook Test',
+            'quantity' => 1,
+            'unit_price' => 1000,
+            'line_subtotal' => 1000,
+            'line_taxable_base' => 1000,
+            'line_total' => 1000,
+            'store_id' => $this->store->id,
+            'meta' => ['serial_numbers' => ['SN-TEST-RMA']],
+        ]);
+
+        // Trigger exit stock movement manually
+        $stockService = app(\App\Application\Document\Services\DocumentStockService::class);
+        $stockService->handleStockImpact($invoice);
+
+        // Verify serial status is 'sold'
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-TEST-RMA',
+            'store_id' => null,
+            'status' => 'sold',
+        ]);
+
+        // 5. Setup number series for Credit Note (CRN)
+        $crnSeries = \App\Models\NumberSeries::create([
+            'company_id' => $this->company->id,
+            'document_type_id' => \App\Models\DocumentType::where('code', 'CRN')->first()->id,
+            'serie' => 'RECT',
+            'year' => date('Y'),
+            'current_number' => 0,
+        ]);
+
+        $reason = \App\Models\CancellationReason::first();
+        $rectType = \App\Models\RectificationType::first();
+        $modality = \App\Models\RectificationModality::first();
+
+        $payload = [
+            'number_series_id' => $crnSeries->id,
+            'reason_id' => $reason->id,
+            'rectification_type_id' => $rectType->id,
+            'rectification_modality_id' => $modality->id,
+            'user_note' => 'Cliente indica pantalla rayada',
+        ];
+
+        // Action: Rectify the invoice to generate CRN
+        $response = $this->postJson("/api/documents/{$invoice->id}/rectify", $payload);
+        $response->assertStatus(201);
+        $crnId = $response->json('data.id');
+
+        // Assert: Invoice is cancelled
+        $invoice->refresh();
+        $this->assertEquals('cancelled', $invoice->status->key);
+
+        // Assert: Serial is now in status 'under_review' and has store_id restored
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-TEST-RMA',
+            'store_id' => $this->store->id,
+            'status' => 'under_review',
+        ]);
+
+        // Assert: Entry in item_serial_returns exists with is_processed = false
+        $this->assertDatabaseHas('item_serial_returns', [
+            'document_id' => $crnId,
+            'is_processed' => false,
+        ]);
+
+        $serialReturn = \App\Models\ItemSerialReturn::where('document_id', $crnId)->first();
+        $this->assertNotNull($serialReturn);
+
+        // 6. Test GET /api/serial-returns list
+        $listResponse = $this->getJson('/api/serial-returns?is_processed=false');
+        $listResponse->assertStatus(200);
+        $listResponse->assertJsonCount(1, 'returns');
+
+        // Test GET /api/item-return-reasons list
+        $reasonsResponse = $this->getJson('/api/item-return-reasons');
+        $reasonsResponse->assertStatus(200);
+        $reasonsResponse->assertJsonCount(5, 'reasons');
+
+        $returnReason = \App\Models\ItemReturnReason::first();
+
+        // 7. Test POST /api/serial-returns/{id}/process (Approve)
+        $processPayload = [
+            'decision' => 'approve',
+            'item_return_reason_id' => $returnReason->id,
+            'technical_notes' => 'El equipo enciende bien, se limpia y se reingresa.',
+        ];
+        $processResponse = $this->postJson("/api/serial-returns/{$serialReturn->id}/process", $processPayload);
+        $processResponse->assertStatus(200);
+
+        // Assert: Serial is now 'available'
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-TEST-RMA',
+            'status' => 'available',
+        ]);
+
+        // Assert: Return log is processed
+        $this->assertDatabaseHas('item_serial_returns', [
+            'id' => $serialReturn->id,
+            'is_processed' => true,
+            'item_return_reason_id' => $returnReason->id,
+            'technical_notes' => 'El equipo enciende bien, se limpia y se reingresa.',
+        ]);
+    }
+
+    public function test_register_pending_serials_manually()
+    {
+        // 1. Create serialized item (procurement: buy)
+        $item = $this->createSerializedItem('MB-M5-007', 'buy');
+
+        // 2. Perform deferred entry of 2 units (no serials)
+        $entryData = new RegisterStockMovementData(
+            item_id: $item->id,
+            destination_store_id: $this->store->id,
+            quantity: 2.0,
+            type: StockMovementType::ENTRY,
+            reason: 'purchase',
+            user_id: $this->user->id,
+            serial_numbers: []
+        );
+        $this->registerUseCase->execute($entryData);
+
+        // 3. Register serial numbers manually via POST endpoint
+        $payload = [
+            'store_id' => $this->store->id,
+            'serial_numbers' => ['SN-MANUAL-1', 'SN-MANUAL-2'],
+        ];
+
+        $response = $this->postJson("/api/items/{$item->id}/register-serials", $payload);
+        $response->assertStatus(200);
+
+        // 4. Assert: Serials are created and marked 'available'
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-MANUAL-1',
+            'store_id' => $this->store->id,
+            'status' => 'available',
+        ]);
+        $this->assertDatabaseHas('item_serials', [
+            'item_id' => $item->id,
+            'serial_number' => 'SN-MANUAL-2',
+            'store_id' => $this->store->id,
+            'status' => 'available',
+        ]);
+
+        // 5. Assert: Trying to register duplicates fails
+        $dupResponse = $this->postJson("/api/items/{$item->id}/register-serials", $payload);
+        $dupResponse->assertStatus(422);
+
+        // 6. Assert: Trying to register more serials than pending count fails
+        $extraPayload = [
+            'store_id' => $this->store->id,
+            'serial_numbers' => ['SN-MANUAL-3'],
+        ];
+        $extraResponse = $this->postJson("/api/items/{$item->id}/register-serials", $extraPayload);
+        $extraResponse->assertStatus(422);
+    }
 }
