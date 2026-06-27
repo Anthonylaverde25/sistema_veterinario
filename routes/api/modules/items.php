@@ -9,6 +9,7 @@ Route::prefix('items')->group(function () {
     Route::get('/low-stock', [ItemActionsController::class, 'lowStock']);
     Route::get('/suppliers-matrix', [ItemActionsController::class, 'suppliersMatrix']);
     Route::get('/pending-serialization', [ItemActionsController::class, 'pendingSerialization']);
+    Route::get('/serials', [ItemActionsController::class, 'serialsList']);
 
     Route::get('/', [ItemCrudController::class, 'index']);
     Route::get('/search', [ItemCrudController::class, 'search']);

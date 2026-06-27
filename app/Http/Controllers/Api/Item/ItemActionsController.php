@@ -534,4 +534,91 @@ class ItemActionsController extends Controller
             'message' => 'Números de serie registrados exitosamente.',
         ]);
     }
+
+    public function serialsList(Request $request)
+    {
+        $companyId = null;
+        if (auth()->check()) {
+            $user = auth()->user();
+            if ($user instanceof \App\Models\Employee) {
+                $companyId = $user->company_id;
+            } else {
+                $companyId = $user->active_company_id;
+            }
+        }
+        if ($companyId === null) {
+            $companyId = 1;
+        }
+
+        $query = DB::table('item_serials')
+            ->join('items', 'item_serials.item_id', '=', 'items.id')
+            ->leftJoin('stores', 'item_serials.store_id', '=', 'stores.id')
+            ->leftJoin('document_lines as purchase_lines', 'item_serials.purchase_line_id', '=', 'purchase_lines.id')
+            ->leftJoin('documents as purchase_docs', 'purchase_lines.document_id', '=', 'purchase_docs.id')
+            ->leftJoin('document_lines as sale_lines', 'item_serials.sale_line_id', '=', 'sale_lines.id')
+            ->leftJoin('documents as sale_docs', 'sale_lines.document_id', '=', 'sale_docs.id')
+            ->where('items.company_id', $companyId)
+            ->select(
+                'item_serials.id',
+                'item_serials.serial_number',
+                'item_serials.status',
+                'item_serials.item_id',
+                'items.name as item_name',
+                'items.sku as item_sku',
+                'item_serials.store_id',
+                'stores.name as store_name',
+                'item_serials.purchase_line_id',
+                'purchase_docs.number_serie as purchase_doc_number',
+                'item_serials.sale_line_id',
+                'sale_docs.number_serie as sale_doc_number',
+                'item_serials.created_at'
+            );
+
+        // Filtro por buscador (Número de Serie, Nombre de Artículo o SKU)
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function($q) use ($search) {
+                $q->where('item_serials.serial_number', 'like', "%{$search}%")
+                  ->orWhere('items.name', 'like', "%{$search}%")
+                  ->orWhere('items.sku', 'like', "%{$search}%");
+            });
+        }
+
+        // Filtro por Estado
+        if ($request->filled('status')) {
+            $query->where('item_serials.status', $request->input('status'));
+        }
+
+        // Filtro por Tipo de Documento
+        if ($request->filled('document_type')) {
+            $docType = $request->input('document_type');
+            if ($docType === 'purchase') {
+                $query->whereNotNull('item_serials.purchase_line_id');
+            } elseif ($docType === 'sale') {
+                $query->whereNotNull('item_serials.sale_line_id');
+            }
+        }
+
+        // Filtro de Rango de Fechas
+        if ($request->filled('start_date')) {
+            $query->whereDate('item_serials.created_at', '>=', $request->input('start_date'));
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('item_serials.created_at', '<=', $request->input('end_date'));
+        }
+
+        // Paginación
+        $perPage = $request->input('per_page', 15);
+        $serials = $query->orderBy('item_serials.created_at', 'desc')->paginate($perPage);
+
+        return response()->json([
+            'data' => $serials->items(),
+            'meta' => [
+                'current_page' => $serials->currentPage(),
+                'last_page' => $serials->lastPage(),
+                'per_page' => $serials->perPage(),
+                'total' => $serials->total(),
+            ]
+        ]);
+    }
 }
